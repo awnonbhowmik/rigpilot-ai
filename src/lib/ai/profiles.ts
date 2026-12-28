@@ -16,6 +16,7 @@ export const workloadNames: Record<Workload, string> = {
   analytics: "Data analytics",
   virtualization: "Virtualization",
   "video-editing": "Video editing",
+  rendering: "Rendering",
   streaming: "Streaming",
   scientific: "Scientific computing",
 };
@@ -55,6 +56,11 @@ export const profiles: Record<string, Profile> = {
     name: "Data analytics workstation",
     workloads: ["analytics"],
     priorities: ["ram", "cpu", "storage"],
+  },
+  rendering: {
+    name: "Rendering workstation",
+    workloads: ["rendering"],
+    priorities: ["gpu", "cpu", "ram"],
   },
   virtualization: {
     name: "Virtualization workstation",

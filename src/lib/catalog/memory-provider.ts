@@ -1,4 +1,5 @@
 import { componentSchema } from "@/schemas/domain";
+import { bundledBenchmarks } from "@/lib/performance/bundled";
 import { catalogSearchSchema } from "@/schemas/catalog";
 import { normalizeSearch, normalizeSocket, specFilters } from "./categories";
 import type { CatalogProvider } from "./provider";
@@ -106,8 +107,12 @@ export function createMemoryCatalog(
       signal?.throwIfAborted();
       return byId.get(partId) ?? null;
     },
-    async getBenchmarks() {
-      return [];
+    async getBenchmarks(componentId, signal) {
+      signal?.throwIfAborted();
+      if (id === "demo") return [];
+      return (await bundledBenchmarks()).filter(
+        (record) => record.componentId === componentId,
+      );
     },
   };
 }

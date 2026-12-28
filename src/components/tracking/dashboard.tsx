@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useOwnerPerformance } from "@/components/performance/client";
+import { estimateEnergy, ownershipCost } from "@/lib/performance/energy";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -111,6 +113,7 @@ export function ReadinessPanel() {
 
 export function OwnerDashboard() {
   const state = useTracking();
+  const performance = useOwnerPerformance(true, false);
   const [at] = useState(Date.now);
   const current = state.value;
   if (!current)
@@ -303,6 +306,44 @@ export function OwnerDashboard() {
           )}
         </Card>
       </div>
+      <Card className="feature-card">
+        <h2>Existing systems and upgrade plans</h2>
+        {performance.data ? (
+          <>
+            <p>
+              {performance.data.systems.length} systems ·{" "}
+              {performance.data.measurements.length} recorded benchmarks ·{" "}
+              {performance.data.scenarios.length} saved ownership comparisons.
+            </p>
+            {!!performance.data.scenarios.length && (
+              <ul>
+                {performance.data.scenarios.slice(0, 3).map(({ id, data }) => {
+                  const energy = estimateEnergy(data.candidatePower);
+                  const totals = ownershipCost(data.candidate, energy);
+                  return (
+                    <li key={id}>
+                      {data.name} · Annual electricity{" "}
+                      {displayMoney(energy.annualCostCents?.high)} upper
+                      estimate · Projected total{" "}
+                      {displayMoney(totals.forward?.high)} upper estimate
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </>
+        ) : (
+          <p>{performance.error || "Loading your performance records…"}</p>
+        )}
+        <div className="draft-controls">
+          <Button asChild variant="outline">
+            <Link href="/systems">My Systems</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/upgrade">Upgrade Advisor</Link>
+          </Button>
+        </div>
+      </Card>
       <ReadinessPanel />
     </div>
   );

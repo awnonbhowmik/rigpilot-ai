@@ -111,6 +111,7 @@ const workloads: [z.infer<typeof workloadSchema>, RegExp][] = [
     "virtualization",
     /\b(?:virtuali[sz]ation|virtual machines?|homelab|hypervisor)\b/i,
   ],
+  ["rendering", /\b(?:blender|3d rendering|cycles rendering)\b/i],
   [
     "video-editing",
     /\b(?:video editing|edit(?:ing)? videos?|DaVinci Resolve|Premiere Pro)\b/i,

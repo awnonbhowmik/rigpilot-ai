@@ -1,6 +1,12 @@
 import type { Draft } from "@/lib/catalog/draft";
 import type { CompatibilityReport } from "@/lib/compatibility/result";
 import { normalizeObjectives, objective } from "@/schemas/planning";
+import {
+  benchmarkBasis,
+  benchmarkLabel,
+  ratePerDollar,
+} from "@/lib/performance/comparison";
+import { comparableBenchmarks, eligibleBenchmarks } from "./performance";
 import type { Benchmark } from "@/types/domain";
 import type { OptimizationContext } from "./context";
 import { compareText } from "./costing";
@@ -154,59 +160,51 @@ export function assessMetrics(
 function benchmarkAxes(
   candidates: Evaluated[],
   kind: "cpu" | "gpu",
-  records: readonly Benchmark[],
-  context: OptimizationContext,
+  records: Benchmark[],
 ) {
-  const now = Date.parse(context.evaluatedAt);
-  const ids = candidates.map(
-    (candidate) =>
-      candidate.draft.find(({ part }) => part.kind === kind)?.part.id,
+  const ids = new Set(
+    candidates.flatMap((candidate) =>
+      candidate.draft
+        .filter(({ part }) => part.kind === kind)
+        .map(({ part }) => part.id),
+    ),
   );
-  if (!ids.length || ids.some((id) => !id)) return;
-  const group = new Map<string, Map<string, Benchmark>>();
-  for (const bench of records) {
-    if (
-      !ids.includes(bench.componentId) ||
-      bench.workload !== context.requirements.workload ||
-      bench.source.mode !== "external" ||
-      !bench.source.verifiedAt ||
-      Date.parse(bench.source.retrievedAt) > now ||
-      Date.parse(bench.source.verifiedAt) > now ||
-      (bench.source.expiresAt && Date.parse(bench.source.expiresAt) <= now) ||
-      !/^(score|points|fps|samples\/s|ops\/s)$/i.test(bench.unit)
-    )
-      continue;
-    // Only documented higher-is-better benchmark units are supported in this phase.
-    const key = JSON.stringify([
-      bench.suite,
-      bench.version,
-      bench.workload,
-      bench.unit,
-    ]);
-    const prior = group.get(key) ?? new Map<string, Benchmark>();
-    const existing = prior.get(bench.componentId);
-    if (
-      !existing ||
-      compareText(bench.source.retrievedAt, existing.source.retrievedAt) > 0 ||
-      (bench.source.retrievedAt === existing.source.retrievedAt &&
-        compareText(bench.source.reference, existing.source.reference) < 0)
-    )
-      prior.set(bench.componentId, bench);
-    group.set(key, prior);
-  }
-  const match = [...group.entries()]
-    .sort(([a], [b]) => compareText(a, b))
-    .find(([, values]) => ids.every((id) => id && values.has(id)))?.[1];
-  if (!match) return;
-  for (let i = 0; i < candidates.length; i++) {
-    const item = match.get(ids[i] ?? "");
-    if (item)
-      candidates[i].metrics[kind] = {
-        value: item.score,
-        unit: item.unit,
-        direction: "max",
-        basis: `${item.suite} ${item.version} · ${item.workload}`,
-      };
+  const match = comparableBenchmarks(records, ids, kind);
+  for (const candidate of candidates) {
+    const componentId = candidate.draft.find(({ part }) => part.kind === kind)
+      ?.part.id;
+    const item = componentId ? match.get(componentId) : undefined;
+    if (!item?.evidence) continue;
+    candidate.metrics[kind] = {
+      value: item.score,
+      unit: item.unit,
+      direction: item.evidence.protocol.direction,
+      basis: benchmarkLabel(item),
+      cohortKey: benchmarkBasis(item),
+    };
+    const quote = candidate.purchases.find(
+      (line) => line.componentId === componentId,
+    );
+    const eligible =
+      candidate.budget.status === "verified" &&
+      quote?.offerClass === "eligible" &&
+      quote.purchase === 1;
+    candidate.performance = [
+      ...(candidate.performance ?? []),
+      {
+        metric: kind,
+        identity: item.evidence.identity.key,
+        source: item.source.url ?? item.source.provider,
+        basis: benchmarkLabel(item),
+        samples: item.evidence.distribution.count,
+        scope: item.evidence.identity.scope,
+        itemValue: eligible ? ratePerDollar(item, quote?.itemCents) : undefined,
+        deliveredValue:
+          eligible && quote?.itemCents != null && quote.shippingCents !== null
+            ? ratePerDollar(item, quote.itemCents + quote.shippingCents)
+            : undefined,
+      },
+    ];
   }
 }
 
@@ -224,6 +222,7 @@ export function dominates(
       !r ||
       l.unit !== r.unit ||
       l.basis !== r.basis ||
+      l.cohortKey !== r.cohortKey ||
       l.direction !== r.direction
     )
       return false;
@@ -243,8 +242,9 @@ export function scoreCohort(
     metrics: { ...item.metrics },
   }));
   if (!candidates.length) return [];
-  benchmarkAxes(candidates, "cpu", context.benchmarks, context);
-  benchmarkAxes(candidates, "gpu", context.benchmarks, context);
+  const benchmarks = eligibleBenchmarks(context);
+  benchmarkAxes(candidates, "cpu", benchmarks);
+  benchmarkAxes(candidates, "gpu", benchmarks);
   const axes = objective.options.filter((key) => {
     const first = candidates[0].metrics[key];
     return (
@@ -252,6 +252,7 @@ export function scoreCohort(
       candidates.every(
         ({ metrics }) =>
           metrics[key]?.basis === first.basis &&
+          metrics[key]?.cohortKey === first.cohortKey &&
           metrics[key]?.unit === first.unit &&
           metrics[key]?.direction === first.direction,
       )
@@ -340,8 +341,26 @@ export function recommend(
   // Select priorities within each comparable eligibility cohort. Reserve a slot for provisional alternatives only when fewer verified builds exist.
   const result: OptimizedBuild[] = [];
   for (const cohort of [verified, provisional]) {
-    const perform = cohort.some(({ comparableObjectives }) =>
-      comparableObjectives.some((key) => key === "cpu" || key === "gpu"),
+    const weights =
+      context.objectives ?? context.requirements.planning?.objectives;
+    const priority =
+      (weights?.gpu ?? 0) > (weights?.cpu ?? 0)
+        ? (["gpu", "cpu"] as const)
+        : (["cpu", "gpu"] as const);
+    const axis = priority.find((key) => {
+      const matched = cohort.filter(({ metrics }) => metrics[key]);
+      return (
+        new Set(
+          matched.map(
+            ({ performance }) =>
+              performance?.find(({ metric }) => metric === key)?.identity,
+          ),
+        ).size >= 2
+      );
+    });
+    const perform = axis !== undefined;
+    const assessedEnergy = cohort.filter(
+      ({ metrics }) => metrics.energy?.unit === "kWh/year",
     );
     const profiles = [
       {
@@ -365,22 +384,13 @@ export function recommend(
         profile: "maximum-performance" as const,
         label: perform ? "Performance evidence" : "Capacity focused",
         compare: (a: Scored, b: Scored) => {
-          if (perform) {
-            // Keep CPU and GPU units separate. Use confirmed weights to order available benchmark dimensions.
-            const weights =
-              context.objectives ?? context.requirements.planning?.objectives;
-            const order =
-              (weights?.gpu ?? 0) > (weights?.cpu ?? 0)
-                ? (["gpu", "cpu"] as const)
-                : (["cpu", "gpu"] as const);
-            for (const key of order) {
-              if (
-                !a.comparableObjectives.includes(key) ||
-                !b.comparableObjectives.includes(key)
-              )
-                continue;
+          if (axis) {
+            const first = a.metrics[axis],
+              second = b.metrics[axis];
+            if (first && second && first.cohortKey === second.cohortKey) {
               const delta =
-                high(b.metrics[key]?.value) - high(a.metrics[key]?.value);
+                (first.value - second.value) *
+                (first.direction === "max" ? -1 : 1);
               if (delta) return delta;
             }
           }
@@ -395,8 +405,30 @@ export function recommend(
           ? "Prioritizes comparable benchmark evidence from the confirmed workload."
           : "Prioritizes recorded RAM and storage. These capacities are planning metrics.",
       },
+      {
+        profile: "energy-efficient" as const,
+        label: assessedEnergy.length
+          ? "Energy efficient"
+          : "Energy evidence pending",
+        compare: (a: Scored, b: Scored) =>
+          known(a.metrics.energy?.value) - known(b.metrics.energy?.value) ||
+          stable(a, b),
+        why: assessedEnergy.length
+          ? "Prioritizes the upper estimate from a saved annual energy scenario."
+          : "Annual energy comparison needs operating-mode evidence.",
+      },
+      {
+        profile: "upgrade-focused" as const,
+        label: "Upgrade focused",
+        compare: (a: Scored, b: Scored) =>
+          (b.reuseUnits ?? 0) - (a.reuseUnits ?? 0) ||
+          high(b.facts.spareDimms) - high(a.facts.spareDimms) ||
+          stable(a, b),
+        why: "Prioritizes reused units and available DIMM slots.",
+      },
     ];
-    for (const profile of profiles) {
+    for (const name of context.profiles) {
+      const profile = profiles.find(({ profile }) => profile === name)!;
       if (result.length === 3) break;
       const available = cohort.filter(({ key }) => !selected.has(key));
       const withCost =
@@ -404,23 +436,50 @@ export function recommend(
           ? available.filter((item) => item.metrics.cost)
           : [];
       const frontier = available.filter(({ pareto }) => pareto === true);
-      const pool = withCost.length
-        ? withCost
-        : frontier.length
-          ? frontier
-          : available;
+      const withEvidence =
+        profile.profile === "maximum-performance" && axis
+          ? available.filter(({ metrics }) => metrics[axis])
+          : profile.profile === "energy-efficient"
+            ? available.filter(
+                ({ metrics }) =>
+                  metrics.energy?.unit === "kWh/year" &&
+                  metrics.energy.cohortKey ===
+                    assessedEnergy[0]?.metrics.energy?.cohortKey,
+              )
+            : [];
+      const pool = withEvidence.length
+        ? withEvidence
+        : withCost.length
+          ? withCost
+          : frontier.length
+            ? frontier
+            : available;
       const best = pool.sort(profile.compare)[0];
       if (!best) continue;
       selected.add(best.key);
       const priced = profile.profile !== "economical" || !!best.metrics.cost;
+      const missingPerformance =
+        profile.profile === "maximum-performance" && !withEvidence.length;
+      const missingEnergy =
+        profile.profile === "energy-efficient" && !withEvidence.length;
       result.push({
         ...best,
         profile: profile.profile,
-        label: priced ? profile.label : "Cost pending",
+        label: missingPerformance
+          ? "Capacity focused"
+          : missingEnergy
+            ? "Energy evidence pending"
+            : priced
+              ? profile.label
+              : "Cost pending",
         explanation:
-          (priced
-            ? profile.why
-            : "Current pricing is incomplete. Review the parts and collect eligible quotes.") +
+          (missingPerformance
+            ? "Prioritizes recorded RAM and storage. These capacities are planning metrics."
+            : missingEnergy
+              ? "Annual energy comparison needs operating-mode evidence and a shared schedule."
+              : priced
+                ? profile.why
+                : "Current pricing is incomplete. Review the parts and collect eligible quotes.") +
           (best.eligibility === "provisional"
             ? " Mandatory evidence or budget confirmation remains open."
             : ""),

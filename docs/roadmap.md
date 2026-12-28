@@ -9,7 +9,7 @@
 | 5     | AI requirements interpretation               | Implemented browser-local parsing, editable briefs, local Ollama, and persistent AI quota controls. Gemini is policy-disabled for personal use.                     |
 | 6     | Build optimization                           | Implemented bounded, evidence-aware build suggestions, selective quote discovery, comparison and Manual Builder handoff.                                            |
 | 7     | Price history, alerts, and inventory         | Implemented private build revisions, inventory allocation, purchase accounting, manual price history, watchlists, and opt-in in-app alerts.                         |
-| 8     | Performance benchmarking and ownership costs | Import versioned benchmarks with provenance. Estimate energy and operating costs with disclosed inputs.                                                             |
-| 9     | Security hardening and comprehensive testing | Review account recovery, authorization, logging, provider failures, accessibility, and deployed end-to-end behavior.                                                |
+| 8     | Performance benchmarking and ownership costs | Implemented versioned Blender evidence, existing systems, upgrade comparisons, and energy and ownership scenarios.                                                  |
+| 9     | Security hardening and comprehensive testing | Stage the production schema and grants, verify OAuth and private operations, and test accessibility, logging, and provider failure recovery.                        |
 
 Authentication and usage controls are rollout gates for live calls and private data in earlier phases. Phase 9 covers broader review and verification.

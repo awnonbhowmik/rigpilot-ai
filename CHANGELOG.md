@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added versioned CC0 Blender aggregates, a Benchmark Explorer, and workload-aware optimizer search with benchmark coverage and value metrics.
+- Added private existing systems, recorded benchmarks, Upgrade Advisor, and electricity and ownership comparisons with reusable profiles.
+- Added the performance and ownership migration and a production rollout checklist.
+
 - Added private saved builds, revision history, inventory allocations, purchase tracking, refund adjustments, and delivery intake.
 - Added manual price observations, exact-product watchlists, price comparisons, in-app notifications, owner dashboard totals and private exports.
 - Added the tracking migration and an opt-in optimizer catalog tab for browsing all 131 curated parts.

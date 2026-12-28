@@ -21,6 +21,14 @@ export default async function ComparePage() {
           ) : undefined
         }
       />
+      <div className="draft-controls">
+        <Button asChild variant="outline">
+          <Link href="/upgrade">Compare with existing hardware</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/ownership">Compare ownership costs</Link>
+        </Button>
+      </div>
       <OptimizerComparison />
     </>
   );

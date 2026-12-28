@@ -3,6 +3,10 @@ import {
   Boxes,
   CircuitBoard,
   ClipboardList,
+  Gauge,
+  Monitor,
+  Zap,
+  TrendingUp,
   GitCompareArrows,
   LayoutDashboard,
   Settings,
@@ -43,6 +47,15 @@ export const navigation = [
       { label: "My Hardware", href: "/inventory", icon: Boxes },
       { label: "Price Watchlist", href: "/watchlist", icon: Bell },
       { label: "Purchase Tracker", href: "/purchases", icon: ClipboardList },
+    ],
+  },
+  {
+    title: "Performance",
+    links: [
+      { label: "Benchmark Explorer", href: "/benchmarks", icon: Gauge },
+      { label: "My Systems", href: "/systems", icon: Monitor },
+      { label: "Upgrade Advisor", href: "/upgrade", icon: TrendingUp },
+      { label: "Energy and Ownership", href: "/ownership", icon: Zap },
     ],
   },
   {

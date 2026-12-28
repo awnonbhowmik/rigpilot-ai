@@ -54,6 +54,10 @@ export default async function PartDetails({
     );
   }
   if (!part) notFound();
+  const evidence =
+    part.source.mode === "external" && ["cpu", "gpu"].includes(part.kind)
+      ? await provider.getBenchmarks(part.id).catch(() => [])
+      : [];
   const owner = part.source.mode === "external" && Boolean(await getOwner());
 
   return (
@@ -154,6 +158,20 @@ export default async function PartDetails({
           </div>
         </Card>
       </div>
+      {part.source.mode === "external" &&
+        ["cpu", "gpu"].includes(part.kind) && (
+          <Card className="feature-card">
+            <h2>Benchmark evidence</h2>
+            <p>
+              {evidence && evidence.length
+                ? `${evidence.length} published rendering cohorts for this processor identity.`
+                : "No eligible benchmark aggregates are available for this model."}
+            </p>
+            <Button asChild variant="outline">
+              <Link href="/benchmarks">Explore benchmarks</Link>
+            </Button>
+          </Card>
+        )}
       {part.source.mode === "external" && <CatalogAttribution />}
     </>
   );

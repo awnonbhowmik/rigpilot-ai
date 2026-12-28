@@ -22,6 +22,8 @@ import {
   type OptimizationContext,
   type OptimizationInput,
 } from "./context";
+import { benchmarkPriorities, eligibleBenchmarks } from "./performance";
+import { estimateEnergy, ownershipCost } from "@/lib/performance/energy";
 import { assessMetrics, recommend, type Evaluated } from "./objectives";
 import {
   detailedOptimizationSchema,
@@ -49,6 +51,7 @@ type State = {
   coverage: number;
   evidence: number;
   preference: number;
+  benchmark: number;
 };
 
 const safePartial = new Set([
@@ -140,6 +143,7 @@ function hash(key: string) {
 function compareState(a: State, b: State) {
   return (
     b.preference - a.preference ||
+    b.benchmark - a.benchmark ||
     b.evidence - a.evidence ||
     b.coverage - a.coverage ||
     (a.coverage && b.coverage ? a.floor - b.floor : 0) ||
@@ -165,15 +169,32 @@ function selectBeam(states: State[], size: number) {
     groups.set(key, group);
   }
   const result: State[] = [];
-  for (
-    let rank = 0;
-    result.length < size && result.length < states.length;
-    rank++
-  ) {
-    for (const group of groups.values()) {
-      if (group[rank]) result.push(group[rank]);
-      if (result.length >= size) break;
+  const covered = [...groups.values()].flatMap((group) => {
+    const rows = group.filter(({ benchmark }) => benchmark > 0);
+    return rows.length ? [rows] : [];
+  });
+  const unmeasured = [...groups.values()].flatMap((group) => {
+    const rows = group.filter(({ benchmark }) => benchmark === 0);
+    return rows.length ? [rows] : [];
+  });
+  function* roundRobin(lanes: State[][]) {
+    for (let rank = 0; lanes.some((lane) => lane.length > rank); rank++)
+      for (const lane of lanes) if (lane[rank]) yield lane[rank];
+  }
+  const knownStates = roundRobin(covered);
+  const otherStates = roundRobin(unmeasured);
+  while (result.length < size) {
+    const before = result.length;
+    for (let i = 0; i < 3 && result.length < size; i++) {
+      const next = knownStates.next();
+      if (next.done) break;
+      result.push(next.value);
     }
+    if (result.length < size) {
+      const next = otherStates.next();
+      if (!next.done) result.push(next.value);
+    }
+    if (result.length === before) break;
   }
   return result;
 }
@@ -254,7 +275,19 @@ export function createOptimizationEngine(
       const costs = buildCosts(context);
       const bounds = budgetBounds(context);
       const fixed = fixedDraft(context);
-      const catalog = candidatePools(context, costs, reject);
+      const priorities = benchmarkPriorities(context);
+      const partsInSearch = new Set([
+        ...context.components.map(({ id }) => id),
+        ...context.draft.map(({ part }) => part.id),
+        ...context.owned.map(({ part }) => part.id),
+      ]);
+      const measured = eligibleBenchmarks(context).filter(({ componentId }) =>
+        partsInSearch.has(componentId),
+      );
+      const benchmarkParts = new Set(
+        measured.map(({ componentId }) => componentId),
+      );
+      const catalog = candidatePools(context, costs, reject, priorities);
       diagnostics.pool = catalog.total;
       if (catalog.truncated) limits.add("catalog");
       const fixedConflict = fixed.entries.find(({ part }) =>
@@ -272,6 +305,7 @@ export function createOptimizationEngine(
           coverage: 0,
           evidence: 0,
           preference: 0,
+          benchmark: 0,
         },
       ];
       if (fixed.missing.length) {
@@ -481,6 +515,54 @@ export function createOptimizationEngine(
                   ? "met"
                   : "unmet",
           });
+        const plannedCost = context.ownershipInputs.find(
+          ({ key }) => key === state.key,
+        );
+        let ownershipProjection: Evaluated["ownershipProjection"];
+        if (plannedCost) {
+          const energy = estimateEnergy(plannedCost.energy);
+          const basis = JSON.stringify({
+            activeDays: plannedCost.energy.activeDays,
+            yearDays: plannedCost.energy.yearDays,
+            modes: plannedCost.energy.modes
+              .map(({ mode, activeHours, inactiveHours }) => [
+                mode,
+                activeHours,
+                inactiveHours,
+              ])
+              .sort(),
+            scope: energy.includesAccessories ? "workstation" : "system",
+          });
+          if (
+            energy.annualKwh &&
+            energy.unmodeledActiveHours === 0 &&
+            (plannedCost.energy.activeDays === plannedCost.energy.yearDays ||
+              energy.unmodeledInactiveHours === 0)
+          ) {
+            facts.metrics.energy = {
+              value: energy.annualKwh.high,
+              unit: "kWh/year",
+              direction: "min",
+              basis: "Owner scenario annual upper estimate",
+              cohortKey: basis,
+            };
+            const cost = ownershipCost(plannedCost.costs, energy);
+            if (energy.monthlyCostCents)
+              ownershipProjection = {
+                monthlyElectricity: energy.monthlyCostCents,
+                forwardCost: cost.forward,
+                years: plannedCost.costs.years,
+              };
+            if (cost.forward)
+              facts.metrics.ownership = {
+                value: cost.forward.high,
+                unit: "USD cents",
+                direction: "min",
+                basis: `Owner scenario ${plannedCost.costs.years} years at ${plannedCost.energy.rateCentsPerKwh} cents/kWh`,
+                cohortKey: basis,
+              };
+          }
+        }
         complete.push({
           ...priced,
           ...facts,
@@ -505,6 +587,11 @@ export function createOptimizationEngine(
           eligibility: verified ? "verified" : "provisional",
           illustrative: illustrated,
           accessories: accessoryNotes(compatibility, context),
+          reuseUnits: priced.purchases.reduce(
+            (sum, item) => sum + item.owned,
+            0,
+          ),
+          ownershipProjection,
           unresolved: [...new Set([...unresolved, ...priced.budget.reasons])],
         });
       }
@@ -598,6 +685,12 @@ export function createOptimizationEngine(
                   ({ priority, value }) =>
                     priority !== "required" && value === true,
                 ).length;
+            const benchmark =
+              state.benchmark +
+              group.reduce(
+                (total, { part }) => total + (priorities.get(part.id) ?? 0),
+                0,
+              );
             if (finalStage) {
               addCompleted({
                 draft,
@@ -606,6 +699,7 @@ export function createOptimizationEngine(
                 coverage,
                 evidence: state.evidence,
                 preference,
+                benchmark,
               });
               continue;
             }
@@ -653,7 +747,15 @@ export function createOptimizationEngine(
             const evidence =
               state.evidence +
               findings.filter(({ status }) => status === "verified").length;
-            next.push({ draft, key, floor, coverage, evidence, preference });
+            next.push({
+              draft,
+              key,
+              floor,
+              coverage,
+              evidence,
+              preference,
+              benchmark,
+            });
           }
         }
         if (next.length > caps.beam) limits.add("beam");
@@ -666,6 +768,22 @@ export function createOptimizationEngine(
         });
       }
       const candidates = recommend(complete, context);
+      diagnostics.benchmarkCoverage = {
+        workload: context.benchmarkWorkload ?? context.requirements.workload,
+        cpu: new Set(
+          measured
+            .filter(({ evidence }) => evidence?.identity.kind === "cpu")
+            .map(({ componentId }) => componentId),
+        ).size,
+        gpu: new Set(
+          measured
+            .filter(({ evidence }) => evidence?.identity.kind === "gpu")
+            .map(({ componentId }) => componentId),
+        ).size,
+        completedWithEvidence: complete.filter(({ draft }) =>
+          draft.some(({ part }) => benchmarkParts.has(part.id)),
+        ).length,
+      };
       diagnostics.elapsedMs = Number(Math.max(0, now() - started).toFixed(2));
       diagnostics.status = candidates.length
         ? "found"

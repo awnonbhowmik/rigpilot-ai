@@ -63,4 +63,4 @@ The 131-part run reached the category, beam, combination, iteration and complete
 
 The Ubuntu scenario preserves the strict $800 ceiling, four monitors plus one Wacom One 14, CUDA, Ubuntu, preferred 64 GiB and Micro-ATX, new parts, free home delivery and Micro Center exclusion. Missing display, compatibility and purchase evidence left the real configurations provisional. The fictional fixture produced a $496.00 parts-and-delivery example with a Sample Socket A Processor, 32 GiB DDR5 and a 2 TB SSD.
 
-Phase 7 can connect private inventory and time-stamped manual or permitted historical quotes to the existing optimizer inputs. Phase 8 can supply comparable benchmark cohorts and observed energy inputs under separate provenance and licensing rules.
+Phase 7 connects private inventory and time-stamped manual or permitted historical quotes to optimizer inputs. Phase 8 supplies comparable rendering cohorts and owner energy scenarios under separate provenance and licensing rules. See the [performance and ownership guide](performance-ownership.md) for benchmark-aware search, supported objectives, and measured coverage.

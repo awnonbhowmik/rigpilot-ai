@@ -27,3 +27,5 @@ The compatibility interface models verified, incompatible, warning, and insuffic
 The Build Optimizer takes confirmed requirements, validated parts, benchmark records and retailer offers. It preserves the draft's locked and owned hardware. A bounded browser worker checks Phase 4 compatibility, evaluates purchases, and ranks comparable objectives. The UI exposes verified eligibility, provisional findings, rejected constraints, and the limits of the search. The [optimizer architecture](build-optimization.md) describes the model and handoff.
 
 The [private tracking workspace](private-tracking.md) stores owner record revisions, inventory allocations, purchase adjustments, watch preferences, price observations, and alerts in PostgreSQL. Owner views use durable records and explicit checks. Public views use labeled demonstrations.
+
+The [performance and ownership workspace](performance-ownership.md) separates the reviewed public benchmark dataset from owner measurements and energy assumptions. It provides test-specific comparisons, existing-system profiles, and costs derived from entered operating schedules and purchase facts.
