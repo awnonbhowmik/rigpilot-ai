@@ -29,6 +29,13 @@
       "when": 1798435805973,
       "tag": "0003_ai_usage_controls",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798471085675,
+      "tag": "0004_private_tracking",
+      "breakpoints": true
     }
   ]
 }

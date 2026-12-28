@@ -28,7 +28,20 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const ownerArea =
-    owner && ["/deals", "/builder/manual", "/settings"].includes(pathname);
+    owner &&
+    [
+      "/dashboard",
+      "/builds",
+      "/inventory",
+      "/purchases",
+      "/watchlist",
+      "/notifications",
+      "/workspace-data",
+      "/optimizer",
+      "/deals",
+      "/builder/manual",
+      "/settings",
+    ].includes(pathname);
   const active = allLinks.find(({ href }) => href === pathname) ?? allLinks[0];
   const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -141,7 +154,7 @@ export function AppShell({
             <strong>{ownerArea ? "Owner workspace" : "Demo workspace"}</strong>
             <small>
               {ownerArea
-                ? "Prices on request"
+                ? "Private records"
                 : pathname.startsWith("/catalog") ||
                     pathname === "/builder/manual"
                   ? "Live prices disabled"

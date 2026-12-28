@@ -13,8 +13,15 @@ const base: Draft = [];
 let snapshot = base;
 let previous: string | null | undefined;
 let fallback: Draft | undefined;
+let privateDraft: Draft | undefined;
+
+export function setPrivateDraft(draft: Draft | undefined) {
+  privateDraft = draft;
+  window.dispatchEvent(new Event(storageKey));
+}
 
 function read() {
+  if (privateDraft) return privateDraft;
   if (fallback) return fallback;
   try {
     const current = localStorage.getItem(storageKey);
@@ -89,6 +96,10 @@ export function applyGeneratedDraft(
 }
 
 function writeDraft(next: Draft): { persisted: boolean; error?: string } {
+  if (privateDraft) {
+    setPrivateDraft(next);
+    return { persisted: true };
+  }
   try {
     const serialized = JSON.stringify(next);
     localStorage.setItem(storageKey, serialized);

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DraftSaveButton } from "@/components/tracking/builds";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -47,9 +48,11 @@ const formatQuantity = (
 export function OptimizeResults({
   result,
   onApply,
+  showSave = false,
 }: {
   result: DetailedOptimization;
   onApply?: (item: OptimizedBuild) => void;
+  showSave?: boolean;
 }) {
   const { selected } = useOptimizerSession();
   const { diagnostics } = result;
@@ -174,6 +177,9 @@ export function OptimizeResults({
               <summary>Objectives and preference evidence</summary>
               <ObjectiveDetails build={build} />
             </details>
+            {showSave && !build.illustrative && (
+              <DraftSaveButton draft={build.draft} />
+            )}
             <details>
               <summary>Compatibility report</summary>
               <CompatibilityFindings

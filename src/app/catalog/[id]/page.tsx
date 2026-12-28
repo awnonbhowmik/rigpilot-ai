@@ -37,6 +37,8 @@ export default async function PartDetails({
   let part;
   try {
     part = await provider.get(id.data);
+    if (!part && view === "hardware")
+      part = await catalogFor("optimizer").get(id.data);
   } catch {
     return (
       <EmptyState
@@ -75,6 +77,20 @@ export default async function PartDetails({
               </Button>
             )}
             <AddToBuild part={part} />
+            {owner &&
+              (["inventory", "watchlist", "purchases"] as const).map(
+                (page, index) => (
+                  <Button key={page} asChild size="sm" variant="outline">
+                    <Link prefetch={false} href={`/${page}?part=${part.id}`}>
+                      {
+                        ["Add to inventory", "Watch price", "Record purchase"][
+                          index
+                        ]
+                      }
+                    </Link>
+                  </Button>
+                ),
+              )}
           </div>
         }
       />

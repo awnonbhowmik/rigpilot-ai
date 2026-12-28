@@ -3,6 +3,7 @@ import "server-only";
 import { createDatabase } from "@/lib/database/client";
 import { serverEnvironment } from "@/lib/security/environment";
 import snapshot from "../../../public/catalog-data/sample.json";
+import { optimizerCatalog } from "./optimizer-pool";
 import { demoCatalog } from "./demo-provider";
 import { createMemoryCatalog } from "./memory-provider";
 import { createPostgresCatalog } from "./sql-reader";
@@ -24,6 +25,7 @@ const postgres = guardCatalog(
 );
 
 export function catalogFor(view: CatalogView) {
+  if (view === "optimizer") return optimizerCatalog;
   return selectCatalog(view, serverEnvironment().CATALOG_BACKEND, {
     sample,
     demo: demoCatalog,

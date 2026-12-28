@@ -1,3 +1,5 @@
+import { OwnerDashboard } from "@/components/tracking/dashboard";
+import { getOwner } from "@/lib/auth/auth.server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -67,7 +69,17 @@ const stats = [
   },
 ];
 
-export default function Dashboard() {
+export default async function Dashboard() {
+  if (await getOwner())
+    return (
+      <>
+        <PageHeading
+          title="Dashboard"
+          description="Your builds, hardware, and purchase records."
+        />
+        <OwnerDashboard />
+      </>
+    );
   return (
     <>
       <PageHeading

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added private saved builds, revision history, inventory allocations, purchase tracking, refund adjustments, and delivery intake.
+- Added manual price observations, exact-product watchlists, price comparisons, in-app notifications, owner dashboard totals and private exports.
+- Added the tracking migration and an opt-in optimizer catalog tab for browsing all 131 curated parts.
+
 - Added a bounded browser-based optimizer with verified and provisional results, price evidence, Pareto rankings, comparison and reviewed Manual Builder application.
 - Bundled 131 real optimizer candidates and validated a disposable full pinned catalog import containing 26,377 hardware records.
 

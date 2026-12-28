@@ -82,8 +82,17 @@ export default async function CatalogPage({
     <>
       {heading}
       <nav className="catalog-tabs" aria-label="Catalog data source">
-        <Link href="/catalog" aria-current={!demo ? "page" : undefined}>
+        <Link
+          href="/catalog"
+          aria-current={result.data.source === "hardware" ? "page" : undefined}
+        >
           Real hardware
+        </Link>
+        <Link
+          href="/catalog?source=optimizer"
+          aria-current={result.data.source === "optimizer" ? "page" : undefined}
+        >
+          Optimizer pool
         </Link>
         <Link
           href="/catalog?source=demo"
@@ -97,7 +106,6 @@ export default async function CatalogPage({
           key={queries}
           query={result.data}
           manufacturers={response?.manufacturers ?? []}
-          demo={result.data.source === "demo"}
         />
       </Card>
       {!response ? (

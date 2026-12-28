@@ -38,6 +38,8 @@ export const navigation = [
   {
     title: "Tracking",
     links: [
+      { label: "My Builds", href: "/builds", icon: CircuitBoard },
+      { label: "Notifications", href: "/notifications", icon: Bell },
       { label: "My Hardware", href: "/inventory", icon: Boxes },
       { label: "Price Watchlist", href: "/watchlist", icon: Bell },
       { label: "Purchase Tracker", href: "/purchases", icon: ClipboardList },

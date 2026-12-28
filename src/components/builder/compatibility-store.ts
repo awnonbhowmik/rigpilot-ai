@@ -11,8 +11,17 @@ const defaults: CompatibilitySettings = { options: {}, userEvidence: [] };
 let last: string | null | undefined;
 let settings = defaults;
 let fallback: CompatibilitySettings | undefined;
+let privateSettings: CompatibilitySettings | undefined;
+
+export function setPrivateCompatibility(
+  value: CompatibilitySettings | undefined,
+) {
+  privateSettings = value;
+  window.dispatchEvent(new Event(key));
+}
 
 function read() {
+  if (privateSettings) return privateSettings;
   if (fallback) return fallback;
   try {
     const value = localStorage.getItem(key);
@@ -58,6 +67,10 @@ export function saveCompatibilitySettings(
   const value = JSON.stringify(result.data);
   if (value.length > 180_000)
     return { error: "The saved evidence exceeds the browser settings limit." };
+  if (privateSettings) {
+    setPrivateCompatibility(result.data);
+    return { persisted: true };
+  }
   try {
     localStorage.setItem(key, value);
     last = value;

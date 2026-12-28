@@ -1,28 +1,30 @@
 import type { Metadata } from "next";
-import { Boxes } from "lucide-react";
-import Link from "next/link";
-import { EmptyState } from "@/components/layout/empty-state";
+import { getOwner } from "@/lib/auth/auth.server";
 import { PageHeading } from "@/components/layout/page-heading";
-import { Button } from "@/components/ui/button";
+import { InventoryWorkspace } from "@/components/tracking/inventory";
+import { OwnerGate } from "@/components/tracking/shared";
+import { trackingPart } from "@/lib/tracking/catalog.server";
 
 export const metadata: Metadata = { title: "My Hardware" };
-export default function InventoryPage() {
+export default async function TrackingPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const owner = await getOwner();
   return (
     <>
       <PageHeading
         title="My Hardware"
-        description="Keep track of parts you own and plan to reuse."
+        description="Keep track of hardware and allocate owned quantities to a saved build."
       />
-      <EmptyState
-        icon={Boxes}
-        title="No hardware recorded"
-        description="Inventory storage arrives with the catalog and tracking milestones."
-        action={
-          <Button asChild variant="outline">
-            <Link href="/builder/manual">Browse sample parts</Link>
-          </Button>
-        }
-      />
+      {owner ? (
+        <InventoryWorkspace
+          initial={await trackingPart((await searchParams).part)}
+        />
+      ) : (
+        <OwnerGate />
+      )}
     </>
   );
 }

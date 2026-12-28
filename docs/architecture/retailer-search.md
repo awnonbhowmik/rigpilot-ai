@@ -51,6 +51,8 @@ The default `RETAILER_RESULT_RETENTION=none` stores no normalized provider resul
 
 SerpApi's terms restrict copying or exploiting its service and note third-party rights in returned material. The feature shows attributable offer facts to the authenticated owner and excludes raw responses, storefront images, reviews, and public redistribution. After reviewing applicable permissions, `RETAILER_RESULT_RETENTION=normalized` optionally allows an owner-selected cache TTL up to 900 seconds and private selected-quote retention until expiration. Expired results are excluded from reads and purged on later administrative or search activity. To stop retention, revert to `none` and clear prior provider snapshots with the administrator. The app never stores the raw Account API response or API keys. [SerpApi legal terms](https://serpapi.com/legal) · [Shopping API](https://serpapi.com/google-shopping-api) · [Immersive Product API](https://serpapi.com/google-immersive-product-api)
 
+Phase 7 watch refreshes reuse this interactive path and can consume up to two outbound searches. The long-term private history records owner observations and receipts. The existing adapter retention switch only governs its short-lived cache and selected quotes. [Private price history and alerts](private-tracking.md)
+
 ## Troubleshooting
 
 - **No imported parts.** Verify the pinned catalog import reached the same database as `PRIVATE_DATABASE_URL`. The public bundled sample can work independently.

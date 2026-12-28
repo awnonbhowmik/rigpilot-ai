@@ -13,17 +13,17 @@ import { Button } from "@/components/ui/button";
 export function CatalogFilters({
   query,
   manufacturers,
-  demo,
 }: {
   query: CatalogSearch;
   manufacturers: string[];
-  demo: boolean;
 }) {
   const [kind, setKind] = useState(query.kind);
   const filter = kind ? specFilters[kind] : undefined;
   return (
     <form className="catalog-filters" action="/catalog" method="get">
-      {demo && <input type="hidden" name="source" value="demo" />}
+      {query.source !== "hardware" && (
+        <input type="hidden" name="source" value={query.source} />
+      )}
       <label className="feature-input">
         Search parts
         <input

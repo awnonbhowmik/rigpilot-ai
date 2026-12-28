@@ -1,6 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import {
+  acquisitionRequirements,
+  getPrivateBuild,
+  usePrivateBuild,
+} from "@/components/tracking/session";
+import { trackingRequest } from "@/components/tracking/client";
+import {
+  availableUnits,
+  buildBudget,
+  optimizationStock,
+} from "@/lib/tracking/accounting";
+import { componentOf, hardwareName } from "@/lib/tracking/model";
+import type { Workspace } from "@/lib/tracking/store";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { Badge } from "@/components/ui/badge";
@@ -89,6 +102,10 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
   const settings = useCompatibilitySettings();
   const draft = useManualDraft();
   const { result, input } = useOptimizerSession();
+  const resumed = usePrivateBuild();
+  const [inventory, setInventory] = useState<Workspace>();
+  const [picked, setPicked] = useState(resumed.selected);
+  const [inventoryError, setInventoryError] = useState("");
   const [catalog, setCatalog] = useState<Component[]>([]);
   const [catalogNote, setCatalogNote] = useState("");
   const [scope, setScope] = useState<keyof typeof scopes>("standard");
@@ -241,6 +258,55 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
       setError("This browser could not start the optimizer worker.");
     }
   }
+  useEffect(() => {
+    if (!owner) return;
+    const controller = new AbortController();
+    trackingRequest<Workspace>("", undefined, controller.signal)
+      .then(setInventory)
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setInventoryError("Stored inventory is unavailable.");
+      });
+    return () => controller.abort();
+  }, [owner, resumed.build]);
+
+  async function purchasingContext(signal?: AbortSignal) {
+    const active = getPrivateBuild().build;
+    const current = getCompatibilitySettings();
+    if (!current.requirements)
+      throw new Error("Confirm build requirements before optimizing.");
+    if (!owner || (!active && !picked.length))
+      return {
+        requirements: current.requirements,
+        owned: owner ? [] : stock,
+        draft: getManualDraft(),
+      };
+
+    const ledger = await trackingRequest<Workspace>("", undefined, signal);
+    const latest = ledger.builds.find(({ id }) => id === active?.id);
+    if (active && latest?.revision !== active.revision)
+      throw new Error(
+        "The saved build changed. Resume its latest revision in My Builds.",
+      );
+    const { owned, pinned } = optimizationStock(latest, ledger, picked);
+    const working = getManualDraft();
+    const draft = working.slice();
+    for (const entry of pinned) {
+      const index = draft.findIndex(({ part }) => part.id === entry.part.id);
+      if (index < 0) draft.push(entry);
+      else if (draft[index].quantity < entry.quantity)
+        throw new Error(
+          "A recorded purchase has more units than the current draft. Resume the build again.",
+        );
+      else draft[index] = { ...draft[index], locked: true };
+    }
+    const requirements = acquisitionRequirements(
+      current.requirements,
+      latest ? buildBudget(latest, ledger).spentCents : 0,
+    );
+    return { requirements, owned, draft };
+  }
+
   async function generate() {
     const current = getCompatibilitySettings();
     if (!current.requirements || !catalog.length) return;
@@ -265,32 +331,57 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
     setMessage("");
     setProgress("Checking known prices…");
     let availableQuotes = quotes;
-    let prefs = current.requirements.preferences;
+    let purchasing: Awaited<ReturnType<typeof purchasingContext>>;
+    try {
+      purchasing = await purchasingContext(abort.signal);
+    } catch (failure) {
+      if (!abort.signal.aborted) {
+        setRunning(false);
+        setProgress("");
+        setError(
+          failure instanceof Error
+            ? failure.message
+            : "Inventory could not be validated.",
+        );
+      }
+      return;
+    }
+    if (abort.signal.aborted) return;
+    let prefs = purchasing.requirements.preferences;
     if (owner) {
       try {
-        const [config, saved] = await Promise.all([
-          ownerRequest<OwnerSettings>("settings", undefined, abort.signal),
-          ownerRequest<{ offers: RetailerResult[] }>(
+        const config = await ownerRequest<OwnerSettings>(
+          "settings",
+          undefined,
+          abort.signal,
+        ).catch(() => undefined);
+        if (abort.signal.aborted) return;
+        setShopping(config);
+        let savedQuotes: OptimizerOffer[] = [];
+        if (config) {
+          const restricted = restrictPurchasing(prefs, config.preferences);
+          if (!restricted)
+            throw new Error(
+              "The brief and owner purchasing settings disagree on retailers, condition or delivery ZIP.",
+            );
+          prefs = restricted;
+          const saved = await ownerRequest<{ offers: RetailerResult[] }>(
             "offers",
             undefined,
             abort.signal,
-          ),
-        ]);
-        if (abort.signal.aborted) return;
-        setShopping(config);
-        const restricted = restrictPurchasing(prefs, config.preferences);
-        if (!restricted)
-          throw new Error(
-            "The brief and owner purchasing settings disagree on retailers, condition or delivery ZIP.",
-          );
-        prefs = restricted;
-        const savedQuotes = normalizeSavedOffers([
-          ...temporaryOffers.read(),
-          ...saved.offers,
-        ]);
+          ).catch(() => undefined);
+          if (abort.signal.aborted) return;
+          savedQuotes = normalizeSavedOffers([
+            ...temporaryOffers.read(),
+            ...(saved?.offers ?? []),
+          ]);
+        }
+        const relevant = config
+          ? quotes
+          : quotes.filter(({ offer }) => offer.source.mode === "user");
         availableQuotes = [
           ...new Map(
-            [...savedQuotes, ...quotes].map((item) => [item.offer.id, item]),
+            [...savedQuotes, ...relevant].map((item) => [item.offer.id, item]),
           ).values(),
         ].slice(-quoteLimit);
       } catch (failure) {
@@ -308,9 +399,8 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
     }
     launch({
       ...current,
-      requirements: { ...current.requirements, preferences: prefs },
-      draft: getManualDraft(),
-      owned: stock,
+      ...purchasing,
+      requirements: { ...purchasing.requirements, preferences: prefs },
       components: catalog,
       offers: availableQuotes,
       evaluatedAt: new Date().toISOString(),
@@ -367,7 +457,18 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
     if (!review || !input || review.build.illustrative) return;
     const current = getCompatibilitySettings();
     const currentDraft = getManualDraft();
-    const req = current.requirements;
+    let freshContext: Awaited<ReturnType<typeof purchasingContext>>;
+    try {
+      freshContext = await purchasingContext();
+    } catch (failure) {
+      setError(
+        failure instanceof Error
+          ? failure.message
+          : "Inventory could not be validated.",
+      );
+      return;
+    }
+    const req = freshContext.requirements;
     if (
       !req ||
       JSON.stringify({
@@ -377,7 +478,8 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
       JSON.stringify(current.options) !== JSON.stringify(input.options) ||
       JSON.stringify(current.userEvidence) !==
         JSON.stringify(input.userEvidence) ||
-      JSON.stringify(stock) !== JSON.stringify(input.owned ?? []) ||
+      JSON.stringify(freshContext.owned) !==
+        JSON.stringify(input.owned ?? []) ||
       JSON.stringify(currentDraft) !== review.expected
     ) {
       setError(
@@ -388,15 +490,23 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
     let preferences = req.preferences;
     if (owner) {
       const config = await refreshStatus();
-      const restricted =
-        config && restrictPurchasing(preferences, config.preferences);
-      if (!restricted) {
+      if (config) {
+        const restricted = restrictPurchasing(preferences, config.preferences);
+        if (!restricted) {
+          setError("Owner pricing settings no longer match the brief.");
+          return;
+        }
+        preferences = restricted;
+      } else if (
+        review.build.purchases.some(
+          ({ offer }) => offer?.source.mode === "external",
+        )
+      ) {
         setError(
-          "Owner pricing settings are unavailable or no longer match the brief.",
+          "Availability of owner pricing could not be verified. Re-optimize with current prices.",
         );
         return;
       }
-      preferences = restricted;
     }
     if (
       getCompatibilitySettings() !== current ||
@@ -649,7 +759,60 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
                 </li>
               ))}
             </ul>
-            {!!stock.length && (
+            {owner && (
+              <>
+                {resumed.build && (
+                  <p>
+                    Working on {resumed.build.data.name}. Recorded spending
+                    reduces the remaining acquisition budget.
+                  </p>
+                )}
+                {inventoryError && <p>{inventoryError}</p>}
+                {inventory?.inventory
+                  .filter(({ data }) => Boolean(componentOf(data.hardware)))
+                  .map((item) => {
+                    const available = availableUnits(
+                      item,
+                      inventory.allocations,
+                      resumed.build?.id,
+                    );
+                    const currentQuantity =
+                      picked.find(({ id }) => id === item.id)?.quantity ?? 0;
+                    return available > 0 ? (
+                      <label key={item.id}>
+                        {hardwareName(item.data.hardware)} · {available}{" "}
+                        available
+                        <input
+                          type="number"
+                          min={0}
+                          max={available}
+                          disabled={running}
+                          value={currentQuantity}
+                          onChange={({ target }) => {
+                            const quantity = Number(target.value);
+                            if (
+                              Number.isInteger(quantity) &&
+                              quantity >= 0 &&
+                              quantity <= available
+                            )
+                              setPicked((previous) => [
+                                ...previous.filter(({ id }) => id !== item.id),
+                                ...(quantity
+                                  ? [{ id: item.id, quantity }]
+                                  : []),
+                              ]);
+                          }}
+                        />
+                      </label>
+                    ) : null;
+                  })}
+                <p>
+                  Selected units apply to this search. Save assignments
+                  separately in <Link href="/inventory">My Hardware</Link>.
+                </p>
+              </>
+            )}
+            {!owner && !!stock.length && (
               <ul className="optimizer-lines">
                 {stock.map(({ part, quantity }) => (
                   <li key={part.id}>
@@ -669,48 +832,50 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
                 ))}
               </ul>
             )}
-            <form className="feature-form" onSubmit={saveOwned}>
-              <div className="compatibility-inputs">
-                <label>
-                  Owned part
-                  <select name="component" required>
-                    {draft.map(({ part }) => (
-                      <option key={part.id} value={part.id}>
-                        {part.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Owned quantity
-                  <input
-                    name="quantity"
-                    type="number"
-                    min={1}
-                    max={16}
-                    defaultValue={1}
-                    required
-                  />
-                </label>
-                <label>
-                  Previously paid per unit
-                  <input name="paid" inputMode="decimal" />
-                </label>
-                <label>
-                  Known replacement cost per unit
-                  <input name="replacement" inputMode="decimal" />
-                </label>
-              </div>
-              <div>
-                <Button
-                  variant="outline"
-                  type="submit"
-                  disabled={!draft.length}
-                >
-                  Confirm owned quantity
-                </Button>
-              </div>
-            </form>
+            {!owner && (
+              <form className="feature-form" onSubmit={saveOwned}>
+                <div className="compatibility-inputs">
+                  <label>
+                    Owned part
+                    <select name="component" required>
+                      {draft.map(({ part }) => (
+                        <option key={part.id} value={part.id}>
+                          {part.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Owned quantity
+                    <input
+                      name="quantity"
+                      type="number"
+                      min={1}
+                      max={16}
+                      defaultValue={1}
+                      required
+                    />
+                  </label>
+                  <label>
+                    Previously paid per unit
+                    <input name="paid" inputMode="decimal" />
+                  </label>
+                  <label>
+                    Known replacement cost per unit
+                    <input name="replacement" inputMode="decimal" />
+                  </label>
+                </div>
+                <div>
+                  <Button
+                    variant="outline"
+                    type="submit"
+                    disabled={!draft.length}
+                  >
+                    Confirm owned quantity
+                  </Button>
+                </div>
+              </form>
+            )}
             <Link href="/builder/manual">Open Manual Builder</Link>
           </details>
           <div className="draft-controls">
@@ -764,6 +929,7 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
       {result && (
         <OptimizeResults
           result={result}
+          showSave={owner}
           onApply={(build) => {
             setMessage("");
             setReview({ build, expected: JSON.stringify(getManualDraft()) });
