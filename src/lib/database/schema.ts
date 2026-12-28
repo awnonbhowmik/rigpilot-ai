@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   bigserial,
   bigint,
+  boolean,
   check,
   foreignKey,
   index,
@@ -18,6 +19,7 @@ import type {
   BuildConfiguration,
   Component,
   RetailerOffer,
+  UserPreferences,
 } from "@/types/domain";
 
 export const catalogDatasets = pgTable(
@@ -198,4 +200,206 @@ export const providerUsage = pgTable(
     requests: integer().notNull().default(0),
   },
   (table) => [primaryKey({ columns: [table.provider, table.periodStartsAt] })],
+);
+
+export const authorizedOwner = pgTable(
+  "authorized_owner",
+  {
+    githubId: text("github_id").primaryKey(),
+    singleton: boolean().notNull().default(true).unique(),
+    enabled: boolean().notNull().default(true),
+  },
+  (table) => [
+    check("authorized_owner_one_seat", sql`${table.singleton} = true`),
+    check(
+      "authorized_owner_github_id",
+      sql`${table.githubId} ~ '^[1-9][0-9]{0,19}$'`,
+    ),
+  ],
+);
+
+export const authUser = pgTable("auth_user", {
+  id: text().primaryKey(),
+  name: text().notNull(),
+  email: text().notNull().unique(),
+  emailVerified: boolean("email_verified").notNull(),
+  image: text(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+});
+
+export const authAccount = pgTable(
+  "auth_account",
+  {
+    id: text().primaryKey(),
+    accountId: text("account_id")
+      .notNull()
+      .references(() => authorizedOwner.githubId),
+    providerId: text("provider_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => authUser.id, { onDelete: "cascade" }),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: timestamp("access_token_expires_at", {
+      withTimezone: true,
+    }),
+    refreshTokenExpiresAt: timestamp("refresh_token_expires_at", {
+      withTimezone: true,
+    }),
+    scope: text(),
+    password: text(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    unique("auth_account_github_identity").on(
+      table.providerId,
+      table.accountId,
+    ),
+    index("auth_account_user_idx").on(table.userId),
+    check("auth_account_github_only", sql`${table.providerId} = 'github'`),
+    check(
+      "auth_account_no_credentials",
+      sql`${table.accessToken} is null and ${table.refreshToken} is null and ${table.idToken} is null and ${table.password} is null`,
+    ),
+  ],
+);
+
+export const authSession = pgTable(
+  "auth_session",
+  {
+    id: text().primaryKey(),
+    token: text().notNull().unique(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => authUser.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    index("auth_session_user_idx").on(table.userId),
+    index("auth_session_expiry_idx").on(table.expiresAt),
+  ],
+);
+
+export const authVerification = pgTable(
+  "auth_verification",
+  {
+    id: text().primaryKey(),
+    identifier: text().notNull(),
+    value: text().notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [index("auth_verification_identifier_idx").on(table.identifier)],
+);
+
+export const retailerControl = pgTable(
+  "retailer_control",
+  {
+    provider: text().primaryKey(),
+    enabled: boolean().notNull().default(false),
+    preferences: jsonb().$type<UserPreferences>(),
+    cacheSeconds: integer("cache_seconds").notNull().default(0),
+    cooldownUntil: timestamp("cooldown_until", { withTimezone: true }),
+  },
+  (table) => [
+    check("retailer_control_provider", sql`${table.provider} = 'serpapi'`),
+    check(
+      "retailer_control_cache_seconds",
+      sql`${table.cacheSeconds} between 0 and 900`,
+    ),
+  ],
+);
+
+export const retailerUsageWindow = pgTable(
+  "retailer_usage_window",
+  {
+    provider: text()
+      .notNull()
+      .references(() => retailerControl.provider),
+    period: text().notNull(),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    requests: integer().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.provider, table.period, table.startsAt] }),
+    check(
+      "retailer_usage_window_period",
+      sql`${table.period} in ('hour','month')`,
+    ),
+    check(
+      "retailer_usage_window_requests",
+      sql`${table.requests} between 0 and 200`,
+    ),
+  ],
+);
+
+export const retailerSearchCache = pgTable(
+  "retailer_search_cache",
+  {
+    key: text().primaryKey(),
+    componentId: text("component_id")
+      .notNull()
+      .references(() => catalogComponents.id),
+    lease: uuid(),
+    leaseUntil: timestamp("lease_until", { withTimezone: true }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    payload: jsonb(),
+  },
+  (table) => [
+    check("retailer_search_cache_key", sql`${table.key} ~ '^[0-9a-f]{64}$'`),
+    index("retailer_search_cache_lease_idx").on(table.leaseUntil),
+    index("retailer_search_cache_expiry_idx").on(table.expiresAt),
+  ],
+);
+
+export const retailerReservation = pgTable(
+  "retailer_reservation",
+  {
+    id: uuid().primaryKey(),
+    provider: text()
+      .notNull()
+      .references(() => retailerControl.provider),
+    key: text().notNull(),
+    stage: text().notNull(),
+    reservedAt: timestamp("reserved_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "retailer_reservation_stage",
+      sql`${table.stage} in ('shopping','product')`,
+    ),
+    index("retailer_reservation_provider_idx").on(
+      table.provider,
+      table.reservedAt,
+    ),
+  ],
+);
+
+export const ownerBuildOffer = pgTable(
+  "owner_build_offer",
+  {
+    githubId: text("github_id")
+      .notNull()
+      .references(() => authorizedOwner.githubId),
+    componentId: text("component_id").notNull(),
+    offer: jsonb().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.githubId, table.componentId] }),
+    index("owner_build_offer_expires_idx").on(table.expiresAt),
+  ],
 );

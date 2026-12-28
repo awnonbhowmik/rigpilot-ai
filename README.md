@@ -2,9 +2,9 @@
 
 RigPilot AI is a personal PC planning workspace designed to run at zero recurring subscription cost. It helps organize budgets, planned components, retailer preferences, and compatibility evidence for gaming, development, Linux, AI/ML, office, NAS, and general-purpose systems.
 
-RigPilot includes a [Hardware Catalog](docs/architecture/hardware-catalog.md) with 24 attributed real parts, separate fictional fixtures, and an optional Neon-backed catalog. Search and filter parts, inspect their technical specifications and source, and assemble a browser-local Manual Builder draft. Preliminary compatibility checks cover CPU socket, memory generation, motherboard form factor and GPU length. Retailer prices, tax and shipping remain unavailable for real parts.
+RigPilot includes a [Hardware Catalog](docs/architecture/hardware-catalog.md) with 24 attributed real parts, separate fictional fixtures, and an optional Neon-backed catalog. Search and filter parts, inspect their technical specifications and source, and assemble a browser-local Manual Builder draft. Preliminary compatibility checks cover CPU socket, memory generation, motherboard form factor and GPU length. An optional owner-only workspace searches approved retailers and lets the owner apply an offer or enter a price manually. Shipping, seller and price evidence retain their original uncertainty.
 
-The dashboard, AI Builder and Deal Finder still use labeled demonstrations. The default app uses no cloud credentials or external API calls.
+The dashboard and AI Builder use labeled demonstrations. Public Deal Finder and the default deployment remain credential-free. See [owner and retailer setup](docs/architecture/retailer-search.md) for the optional live workspace.
 
 ## Stack and architecture
 
@@ -23,16 +23,18 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Environment setup is optional. Copy `.env.example` to `.env.local` only when you need to customize a setting. `GET /api/health` reports public app health and demo status.
 
-| Variable                                                     | Behavior                                                                              |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| `RIGPILOT_MODE`                                              | Defaults to `demo`, the only accepted value.                                          |
-| `AI_MONTHLY_REQUEST_LIMIT`, `RETAILER_MONTHLY_REQUEST_LIMIT` | Non-negative limits reserved for controlled provider integration. Default to zero.    |
-| `PROVIDER_CACHE_TTL_SECONDS`                                 | Reserved cache retention setting. Defaults to zero.                                   |
-| `CATALOG_BACKEND`                                            | `sample` (default), `demo`, or opt-in `postgres`.                                     |
-| `DATABASE_URL`                                               | Optional Neon connection for the read-only catalog role.                              |
-| `DATABASE_ADMIN_URL`                                         | Administrative connection for migration and import commands. Keep out of deployments. |
-| `GEMINI_API_KEY`, `SERPAPI_API_KEY`                          | Reserved server-side credentials. Leave unset.                                        |
-| `OLLAMA_BASE_URL`                                            | Reserved base URL for the optional local adapter. Leave unset.                        |
+| Variable                                                                                  | Behavior                                                                                         |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Setting                                                                                   | Purpose                                                                                          |
+| ---                                                                                       | ---                                                                                              |
+| `CATALOG_BACKEND`, `DATABASE_URL`                                                         | Public catalog source. The default uses the credential-free sample.                              |
+| `DATABASE_ADMIN_URL`                                                                      | Administrative migrations and catalog imports. Keep out of Netlify.                              |
+| `AUTH_BASE_URL`, `AUTH_SECRET`, `OWNER_GITHUB_ID`                                         | Owner OAuth origin, private auth secret, and immutable GitHub account ID.                        |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`                                                | Dedicated GitHub OAuth App credentials.                                                          |
+| `PRIVATE_DATABASE_URL`                                                                    | Pooled Neon connection for the restricted owner runtime role.                                    |
+| `SERPAPI_API_KEY`, `RETAILER_LIVE_ENABLED`                                                | Dedicated Free key and explicit deployment switch, which defaults off.                           |
+| `RETAILER_HOURLY_REQUEST_LIMIT`, `RETAILER_MONTHLY_REQUEST_LIMIT`, `RETAILER_MAX_RESULTS` | Local caps default to 20 per hour, 200 per UTC month, and 16 rows.                               |
+| `RETAILER_RESULT_RETENTION`                                                               | `none` by default. `normalized` optionally permits short private retention after a terms review. |
 
 ## Validation
 
@@ -59,15 +61,15 @@ The GitHub repository is `awnonbhowmik/rigpilot-ai`, with default branch `main` 
 1. Sign in to a **Free** Netlify team. Choose **Add new project → Import a Git repository → GitHub**.
 2. Grant the Netlify GitHub App access to the `rigpilot-ai` repository and select `main` for production.
 3. Use the repository root. The included `netlify.toml` sets Node 24, build command `npm run build`, and publish directory `.next`. Netlify automatically selects the Next.js adapter for App Router and Route Handlers.
-4. Leave credentials and provider limits unset for the bundled sample or demo. For an opted-in Neon catalog, follow the [read-only production setup](docs/architecture/hardware-catalog.md#neon-and-netlify-free-setup). Keep previews credential-free.
+4. Leave credentials and provider limits unset for the bundled sample or demo. For an opted-in Neon catalog, follow the [read-only production setup](docs/architecture/hardware-catalog.md#neon-and-netlify-free-setup). Keep previews credential-free. For production owner access and retailer search, follow the [Phase 3 deployment steps](docs/architecture/retailer-search.md).
 5. Request `rigpilot-ai` as the site name if available. Use the assigned free `.netlify.app` address, then verify the dashboard and `/api/health` on that address.
 
 Free usage limits and pricing can change. Stay on the Free plan and wait for credits to reset if Netlify pauses the project. Builds, requests and bandwidth count toward applicable usage limits. Defer deploy previews or automatic deployments when they would exhaust the budget. [Netlify deployment guide](https://docs.netlify.com/start/quickstarts/deploy-from-repository/) · [Netlify billing and pause behavior](https://docs.netlify.com/manage/billing/resume-paused-projects/)
 
 ## Security and third-party data
 
-The public app serves the attributed noncommercial hardware sample and labeled demo records. Keep saved drafts in the browser until single-owner authorization is implemented. The public health route reports app status and demo mode without querying the catalog database. See [SECURITY.md](SECURITY.md) and the [owner authentication and quota design](docs/decisions/0003-security-and-cost.md).
+The public app serves the attributed noncommercial hardware sample and labeled demo records. Draft component choices stay in the browser. Owner authentication, provider usage, and manual offers use a separately authorized database role. The public health route reports app status and demo mode without querying the catalog database. See [SECURITY.md](SECURITY.md) and the [owner authentication and quota design](docs/decisions/0003-security-and-cost.md).
 
 BuildCores OpenDB is pinned and its normalized sample is distributed separately under CC BY-NC-SA 4.0. See the [license and attribution details](docs/architecture/hardware-catalog.md#data-and-license) and the [catalog decision record](docs/decisions/0004-hardware-catalog.md).
 
-The [roadmap](docs/roadmap.md) covers the next milestone on retailer prices, offer provenance, and access controls.
+The [roadmap](docs/roadmap.md) covers the next milestone on hardware compatibility.

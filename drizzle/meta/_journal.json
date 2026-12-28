@@ -15,6 +15,13 @@
       "when": 1798428126036,
       "tag": "0001_catalog_provenance",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798429553387,
+      "tag": "0002_owner_and_retailer_search",
+      "breakpoints": true
     }
   ]
 }

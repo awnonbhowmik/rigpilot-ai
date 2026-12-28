@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, CircleAlert, ExternalLink } from "lucide-react";
 import { notFound } from "next/navigation";
+import { getOwner } from "@/lib/auth/auth.server";
 import { catalogFor } from "@/lib/catalog/catalog.server";
 import { categoryLabels } from "@/lib/catalog/categories";
 import { catalogIdSchema } from "@/schemas/catalog";
@@ -51,6 +52,7 @@ export default async function PartDetails({
     );
   }
   if (!part) notFound();
+  const owner = part.source.mode === "external" && Boolean(await getOwner());
 
   return (
     <>
@@ -63,7 +65,18 @@ export default async function PartDetails({
       <PageHeading
         title={part.name}
         description={categoryLabels[part.kind]}
-        actions={<AddToBuild part={part} />}
+        actions={
+          <div className="draft-controls">
+            {owner && (
+              <Button asChild size="sm" variant="outline">
+                <Link prefetch={false} href={`/deals?component=${part.id}`}>
+                  Find retailer offers
+                </Link>
+              </Button>
+            )}
+            <AddToBuild part={part} />
+          </div>
+        }
       />
       <div className="feature-grid">
         <Card className="feature-card">

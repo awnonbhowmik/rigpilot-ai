@@ -19,8 +19,16 @@ import { ThemeToggle } from "./theme-toggle";
 
 const allLinks = navigation.flatMap(({ links }) => links);
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({
+  children,
+  owner = false,
+}: {
+  children: ReactNode;
+  owner?: boolean;
+}) {
   const pathname = usePathname();
+  const ownerArea =
+    owner && ["/deals", "/builder/manual", "/settings"].includes(pathname);
   const active = allLinks.find(({ href }) => href === pathname) ?? allLinks[0];
   const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -130,11 +138,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             <FlaskConical size={17} />
           </span>
           <span>
-            <strong>Demo workspace</strong>
+            <strong>{ownerArea ? "Owner workspace" : "Demo workspace"}</strong>
             <small>
-              {pathname.startsWith("/catalog") || pathname === "/builder/manual"
-                ? "Live prices disabled"
-                : "Sample data only"}
+              {ownerArea
+                ? "Prices on request"
+                : pathname.startsWith("/catalog") ||
+                    pathname === "/builder/manual"
+                  ? "Live prices disabled"
+                  : "Sample data only"}
             </small>
           </span>
         </div>
@@ -172,7 +183,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               <kbd>Ctrl K</kbd>
             </button>
             <Badge tone="purple" className="topbar-demo">
-              <span className="demo-dot" /> Demo mode
+              <span className="demo-dot" />{" "}
+              {ownerArea ? "Owner mode" : "Demo mode"}
             </Badge>
             <ThemeToggle />
           </div>

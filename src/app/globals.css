@@ -1428,3 +1428,92 @@ input[type="checkbox"] {
     flex-wrap: wrap;
   }
 }
+
+.retailer-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.retailer-full {
+  grid-column: 1 / -1;
+}
+.retailer-catalog-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  margin-bottom: 14px;
+}
+.offer-scroll {
+  overflow-x: auto;
+  margin-block: 12px;
+}
+.offer-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 880px;
+  font-size: 13px;
+}
+.offer-table th,
+.offer-table td {
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  padding: 10px;
+}
+.offer-table th {
+  color: var(--text-soft);
+}
+.offer-table td {
+  color: var(--muted);
+}
+.offer-table td strong {
+  color: var(--text-soft);
+}
+.offer-table small,
+.part-pricing small {
+  display: block;
+  margin-block: 3px;
+}
+.offer-table details summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.offer-table details ul {
+  list-style: disc;
+  padding-left: 16px;
+}
+.offer-actions .button {
+  margin-top: 5px;
+}
+.offer-sort {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  margin-top: 10px;
+}
+.part-pricing {
+  margin-block: 8px;
+  padding: 8px 0;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+.manual-offer-form {
+  margin-top: 8px;
+}
+.retailer-groups h3 {
+  margin-top: 10px;
+  font-weight: 750;
+}
+@media (max-width: 900px) {
+  .retailer-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 470px) {
+  .retailer-catalog-search,
+  .manual-offer-form .form-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

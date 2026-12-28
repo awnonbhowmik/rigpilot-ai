@@ -1,6 +1,6 @@
 # ADR 0002 · Data sources and provider boundaries
 
-Status: PostgreSQL catalog implemented in Phase 2. Retailer and AI providers are evaluated for later phases.
+Status: PostgreSQL catalog implemented in Phase 2. Phase 3 implements the SerpApi adapter. AI providers remain evaluated for a later phase.
 
 - **PostgreSQL.** Prefer Neon Free for the first serverless deployment because it supports a serverless HTTP driver and scaling to zero. Its storage and compute limits can suspend access. Supabase Free is a credible managed PostgreSQL alternative and can pause inactive projects. Drizzle uses PostgreSQL table declarations and a lazy Neon client. Phase 2 adds migrations and catalog imports. [Drizzle with Neon](https://orm.drizzle.team/docs/tutorials/drizzle-with-neon) · [Neon plan limits](https://neon.com/docs/introduction/plans) · [Supabase plans](https://supabase.com/pricing)
 - **BuildCores OpenDB.** The pinned upstream notice covers the dataset under CC BY-NC-SA 4.0 within the rights holders’ authority. The sample keeps attribution and change notices and applies ShareAlike. See [ADR 0004](0004-hardware-catalog.md). Record the upstream revision and distinguish catalog specifications from retailer data. [BuildCores OpenDB license and notices](https://github.com/buildcores/buildcores-open-db#license)

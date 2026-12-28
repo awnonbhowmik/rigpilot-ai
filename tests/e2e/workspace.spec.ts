@@ -98,3 +98,46 @@ test("health is available and provider routes are absent", async ({
   expect((await request.post("/api/ai")).status()).toBe(404);
   expect((await request.get("/api/retailers")).status()).toBe(404);
 });
+
+test("anonymous visitors cannot read usage, mutate settings, or trigger live searches", async ({
+  request,
+}) => {
+  for (const operation of ["settings", "offers", "catalog"]) {
+    const result = await request.get(`/api/owner/${operation}`);
+    expect(result.status()).toBe(401);
+    expect(result.headers()["cache-control"]).toContain("no-store");
+  }
+  for (const operation of [
+    "settings",
+    "search",
+    "manual",
+    "select",
+    "remove",
+  ]) {
+    const result = await request.post(`/api/owner/${operation}`, { data: {} });
+    expect(result.status()).toBe(401);
+  }
+  expect(
+    (
+      await request.post("/api/auth/sign-in/social", {
+        data: { provider: "github" },
+      })
+    ).status(),
+  ).toBe(404);
+});
+
+test("the production document enforces a nonce script policy", async ({
+  page,
+}) => {
+  const first = await page.goto("/deals");
+  const firstPolicy = first?.headers()["content-security-policy"];
+  expect(firstPolicy).toMatch(
+    /script-src 'self' 'nonce-[^']+' 'strict-dynamic'/,
+  );
+  expect(firstPolicy).not.toContain("unsafe-eval");
+  await expect(
+    page.getByRole("heading", { name: "Sample offers (3)" }),
+  ).toBeVisible();
+  const second = await page.goto("/deals");
+  expect(second?.headers()["content-security-policy"]).not.toBe(firstPolicy);
+});
