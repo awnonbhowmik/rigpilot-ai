@@ -1,6 +1,6 @@
 # Architecture
 
-RigPilot runs as one Next.js application. App Router Server Components render the dashboard and demonstration views. Client Components handle workspace search, theme, local forms, the budget chart, and retailer preferences. `/api/health` exposes application health. The root redirects to the dashboard.
+RigPilot runs as one Next.js application. App Router Server Components render the dashboard and demonstration views, plus a read-only hardware catalog. Client Components handle workspace search, theme, local forms, the budget chart, and retailer preferences. `/api/health` exposes application health. The root redirects to the dashboard.
 
 - `src/schemas` defines Zod contracts and `src/types` derives types from them.
 - `src/lib` owns provider interfaces, shipping constraints, money, validation, and PostgreSQL connection definitions.
@@ -9,6 +9,8 @@ RigPilot runs as one Next.js application. App Router Server Components render th
 - `tests` separates unit, integration, and browser verification.
 
 Feature components sit alongside shared layout primitives. Hooks live with the code that uses them. The repository creates utility folders when they first have a concrete caller.
+
+See the [catalog operations guide](hardware-catalog.md) for source provenance, data licensing, migrations, and database configuration.
 
 ## Data and authority
 

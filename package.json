@@ -17,7 +17,13 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --import tsx scripts/catalog/cli.ts migrate",
+    "db:local": "node --import tsx scripts/catalog/cli.ts migrate --local",
+    "catalog:dry-run": "node --import tsx scripts/catalog/cli.ts dry-run",
+    "catalog:import": "node --import tsx scripts/catalog/cli.ts import",
+    "catalog:stats": "node --import tsx scripts/catalog/cli.ts stats"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "6.0.0",
@@ -38,6 +44,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
     "@eslint/js": "10.0.1",
     "@next/eslint-plugin-next": "16.5.3",
     "@playwright/test": "1.66.1",
@@ -49,14 +56,23 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitest/coverage-v8": "5.1.2",
+    "drizzle-kit": "0.31.11",
     "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "17.15.1",
     "jsdom": "31.3.0",
+    "postgres": "4.4.0",
     "prettier": "3.10.3",
     "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "@next/env": "16.5.3"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
   }
 }

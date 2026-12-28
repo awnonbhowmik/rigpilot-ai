@@ -1,0 +1,32 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { Component } from "@/types/domain";
+import { updateManualDraft } from "./draft-store";
+
+export function AddToBuild({ part }: { part: Component }) {
+  const router = useRouter();
+  const [message, setMessage] = useState("");
+  return (
+    <div className="add-to-build">
+      <Button
+        type="button"
+        onClick={() => {
+          const result = updateManualDraft({ type: "add", part });
+          if (result.error) setMessage(result.error);
+          else router.push("/builder/manual");
+        }}
+      >
+        <Plus size={17} /> Add to Build
+      </Button>
+      {message && (
+        <p className="form-error" role="alert">
+          {message}
+        </p>
+      )}
+    </div>
+  );
+}

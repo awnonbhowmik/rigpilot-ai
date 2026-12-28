@@ -131,7 +131,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
           <span>
             <strong>Demo workspace</strong>
-            <small>Sample data only</small>
+            <small>
+              {pathname.startsWith("/catalog") || pathname === "/builder/manual"
+                ? "Live prices disabled"
+                : "Sample data only"}
+            </small>
           </span>
         </div>
       </aside>

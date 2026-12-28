@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ManualCompatibility } from "@/components/builder/manual-compatibility";
 import { CompatibilityDemo } from "@/components/builder/compatibility-demo";
 import { PageHeading } from "@/components/layout/page-heading";
 
@@ -8,8 +9,9 @@ export default function CompatibilityPage() {
     <>
       <PageHeading
         title="Compatibility Checker"
-        description="Explore how fixture checks report matching, mismatched, and incomplete specifications."
+        description="Review your draft build and explore compatibility outcomes with demo examples."
       />
+      <ManualCompatibility />
       <CompatibilityDemo />
     </>
   );

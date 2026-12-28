@@ -1,6 +1,7 @@
 import {
   Bell,
   Boxes,
+  CircuitBoard,
   ClipboardList,
   GitCompareArrows,
   LayoutDashboard,
@@ -22,6 +23,7 @@ export const navigation = [
         href: "/builder/manual",
         icon: SlidersHorizontal,
       },
+      { label: "Hardware Catalog", href: "/catalog", icon: CircuitBoard },
       { label: "Deal Finder", href: "/deals", icon: Tag },
       { label: "Build Comparison", href: "/compare", icon: GitCompareArrows },
       {

@@ -19,6 +19,7 @@ test("dashboard is labeled as demo and all navigation destinations render", asyn
   const destinations = [
     "AI Builder",
     "Manual Builder",
+    "Hardware Catalog",
     "Deal Finder",
     "Build Comparison",
     "Compatibility Checker",

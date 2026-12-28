@@ -1,0 +1,77 @@
+import { z } from "zod";
+import { componentSchema } from "@/schemas/domain";
+import type { Component } from "@/types/domain";
+import { componentKinds } from "./categories";
+
+const draftEntry = z.object({
+  part: componentSchema,
+  quantity: z.int().min(1).max(16),
+  locked: z.boolean(),
+});
+
+export const quantityLimit = (kind: Component["kind"]) =>
+  kind === "memory" ? 8 : kind === "storage" ? 16 : 1;
+
+export const draftSchema = z
+  .array(draftEntry)
+  .max(30)
+  .refine((entries) => {
+    if (new Set(entries.map(({ part }) => part.id)).size !== entries.length)
+      return false;
+    return componentKinds.every(
+      (kind) =>
+        entries
+          .filter(({ part }) => part.kind === kind)
+          .reduce((total, entry) => total + entry.quantity, 0) <=
+        quantityLimit(kind),
+    );
+  });
+export type Draft = z.infer<typeof draftSchema>;
+
+export type DraftAction =
+  | { type: "add"; part: Component }
+  | { type: "remove" | "toggle-lock"; id: string }
+  | { type: "quantity"; id: string; quantity: number };
+
+export function editDraft(
+  draft: Draft,
+  action: DraftAction,
+): { draft: Draft; error?: string } {
+  if (action.type === "add") {
+    const part = action.part;
+    if (draft.some((entry) => entry.part.id === part.id)) return { draft };
+    const replace =
+      quantityLimit(part.kind) === 1
+        ? draft.find((entry) => entry.part.kind === part.kind)
+        : undefined;
+    if (replace?.locked)
+      return { draft, error: "Unlock the current part before replacing it." };
+    const next = [
+      ...draft.filter((entry) => entry !== replace),
+      { part, quantity: 1, locked: false },
+    ];
+    return draftSchema.safeParse(next).success
+      ? { draft: next }
+      : { draft, error: "This category has reached its quantity limit." };
+  }
+
+  const current = draft.find(({ part }) => part.id === action.id);
+  if (!current) return { draft };
+  if (action.type === "toggle-lock")
+    return {
+      draft: draft.map((entry) =>
+        entry === current ? { ...entry, locked: !entry.locked } : entry,
+      ),
+    };
+  if (current.locked)
+    return { draft, error: "Unlock this part before changing it." };
+  if (action.type === "remove")
+    return { draft: draft.filter((entry) => entry !== current) };
+  if (action.type !== "quantity") return { draft };
+  const next = draft.map((entry) =>
+    entry === current ? { ...entry, quantity: action.quantity } : entry,
+  );
+  return draftSchema.safeParse(next).success
+    ? { draft: next }
+    : { draft, error: "Choose a quantity within the category limit." };
+}

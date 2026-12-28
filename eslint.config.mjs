@@ -9,6 +9,7 @@ export default defineConfig([
   globalIgnores([
     ".next/**",
     ".netlify/**",
+    ".rigpilot/**",
     "coverage/**",
     "playwright-report/**",
     "test-results/**",

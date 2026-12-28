@@ -15,15 +15,18 @@ const setting = (max: number) =>
       .pipe(z.int().max(max))
       .default(0),
   );
+const databaseUrl = z.preprocess(
+  emptyToUndefined,
+  z.url({ protocol: /^(postgres|postgresql)$/ }).optional(),
+);
 const environmentSchema = z.object({
   RIGPILOT_MODE: z.literal("demo").default("demo"),
   AI_MONTHLY_REQUEST_LIMIT: setting(1_000_000),
   RETAILER_MONTHLY_REQUEST_LIMIT: setting(1_000_000),
   PROVIDER_CACHE_TTL_SECONDS: setting(86_400),
-  DATABASE_URL: z.preprocess(
-    emptyToUndefined,
-    z.url({ protocol: /^(postgres|postgresql)$/ }).optional(),
-  ),
+  CATALOG_BACKEND: z.enum(["sample", "demo", "postgres"]).default("sample"),
+  DATABASE_URL: databaseUrl,
+  DATABASE_ADMIN_URL: databaseUrl,
   GEMINI_API_KEY: optionalSecret,
   SERPAPI_API_KEY: optionalSecret,
   OLLAMA_BASE_URL: z.preprocess(
