@@ -49,14 +49,54 @@ export function updateManualDraft(action: DraftAction) {
   const result = editDraft(current, action);
   if (result.error || result.draft === current)
     return { error: result.error, persisted: !fallback };
+  return writeDraft(result.draft);
+}
+
+export function applyGeneratedDraft(
+  next: Draft,
+  expected: string,
+  confirmedLocks: readonly string[],
+) {
+  const current = read();
+  if (JSON.stringify(current) !== expected)
+    return {
+      error:
+        "The draft changed after review. Review the replacement list again.",
+      persisted: !fallback,
+    };
+  const parsed = draftSchema.safeParse(next);
+  if (!parsed.success)
+    return { error: "The generated draft is invalid.", persisted: !fallback };
+  const locked = current.filter(
+    ({ part, locked }) => locked || confirmedLocks.includes(part.id),
+  );
+  if (
+    locked.some(
+      ({ part, quantity }) =>
+        !parsed.data.some(
+          (item) =>
+            item.locked &&
+            item.quantity === quantity &&
+            JSON.stringify(item.part) === JSON.stringify(part),
+        ),
+    )
+  )
+    return {
+      error: "The generated draft would change a locked component.",
+      persisted: !fallback,
+    };
+  return writeDraft(parsed.data);
+}
+
+function writeDraft(next: Draft): { persisted: boolean; error?: string } {
   try {
-    const serialized = JSON.stringify(result.draft);
+    const serialized = JSON.stringify(next);
     localStorage.setItem(storageKey, serialized);
-    snapshot = result.draft;
+    snapshot = next;
     previous = serialized;
     fallback = undefined;
   } catch {
-    fallback = result.draft;
+    fallback = next;
   }
   window.dispatchEvent(new Event(storageKey));
   return { persisted: !fallback };

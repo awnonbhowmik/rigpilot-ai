@@ -18,14 +18,42 @@ The normalizer rejected 60 rows and suppressed 29 duplicates. Of the accepted ro
 
 Platform coverage includes AM4 with 98 CPUs and 520 motherboards, AM5 with 45 CPUs and 520 motherboards, LGA1700 with 59 CPUs and 612 motherboards, and LGA1851 with 14 CPUs and 194 motherboards. Those counts express socket membership. The GPU pool includes 1,027 AMD, 2,822 NVIDIA, and 55 Intel records. The available parts could support entry, midrange and higher-performance cohorts. Actual price tiers and availability need verified current offers. This phase made no retailer calls.
 
-The normalized full pool totals approximately 20.8 MiB as compact JSON. The 94-row targeted pilot imported into a disposable PGlite database. Its component table and indexes occupied 328 KiB, and the four catalog tables together occupied 472 KiB after one import. The pilot's normalized JSON is about 102 KiB. A simple pilot per-row extrapolation puts a full component table and indexes near 92 MiB. Actual PostgreSQL storage after import is sensitive to record mix, indexes, TOAST, and administrative history. Database compute, transfer, search latency, and deploy asset size must be measured with a disposable database before publishing a larger pool. Public sample mode avoids hosted catalog database consumption.
+## Measured import
 
-## Proposed bounded expansion
+The Phase 5 pilot imported 94 rows and occupied 328 KiB for components and indexes. Phase 6 ran the full import in a new disposable PGlite PostgreSQL database. The CLI took 275,192 ms. The duplicate and rejection rates were approximately 0.11% and 0.23% of source files. About 84.3% of accepted rows had a missing displayed specification.
 
-1. Begin with reviewed AM4/AM5 and LGA1700/LGA1851 cohorts. Select mainstream and older economical components with exact model numbers. Include low-power and compact options across case and cooling types.
-2. Review the existing 94-record pilot. Add vetted selections toward 100–200 candidates grouped into buildable platform pools. Record exact CPU and board support, firmware ordering, storage/expansion lane dependencies, cooling and electrical clearances, PSU cables, and display output limits for the intended cohorts.
-3. Use the pinned `--selection` import, license controls, and an administrator-owned disposable database. Measure rejection, incompleteness, storage and query time before promoting the subset. See the [existing catalog workflow](hardware-compatibility.md#catalog-expansion).
-4. Keep the credential-free first-load bundle small. Expose opt-in catalog cohorts and preserve evidence versions and provenance. Add real price tiers only after owner search and quota controls are verified.
-5. Gate hard optimizer constraints on independently reviewed, comparable evidence. Produce an unresolved result when the selected pool cannot prove a mandatory requirement, and distinguish that from a proven conflict.
+| Measurement                                  |                 Actual |
+| -------------------------------------------- | ---------------------: |
+| Component table and out-of-line storage      |       36,265,984 bytes |
+| Component indexes                            |       24,862,720 bytes |
+| Components including indexes                 |       61,128,704 bytes |
+| All four catalog relations including indexes |       65,994,752 bytes |
+| Compact, uncompressed full JSON              | Approximately 20.8 MiB |
 
-The full source pool stayed outside the deployed catalog. The [upstream license and notice](hardware-catalog.md#data-and-license) still govern the pinned catalog.
+Thirty warmed reads through the production SQL reader on local PostgreSQL gave median and p95 times of 56.61 and 63.23 ms for a Ryzen 5 name search, 18.87 and 22.45 ms for the GPU category page, and 0.48 and 0.73 ms for an exact ID. These measurements exclude hosted network, cold start and compute. Check the current plan limits and repeat measurements before opting into a broad deployment.
+
+```sh
+catalog_trial="$(mktemp -d)"
+npm run catalog:dry-run -- --full --source /path/to/pinned-opendb
+npm run db:local -- --directory "$catalog_trial"
+npm run catalog:import -- --full --local --directory "$catalog_trial" --source /path/to/pinned-opendb
+npm run catalog:stats -- --local --directory "$catalog_trial"
+node --import tsx scripts/catalog/benchmark-optimizer.ts "$catalog_trial"
+```
+
+For an explicitly authorized administrative import on a separate database, set `DATABASE_ADMIN_URL` to the owner connection and omit `--local --directory "$catalog_trial"`. Verify the destination and license first. The public app never initiates imports.
+
+## Curated pool update
+
+The previous 24 bundled parts remain the default browse sample. The separate optimizer selection has 131 normalized rows with 94 incomplete, zero rejected and zero duplicates. It includes 18 CPUs, 17 boards, 16 RAM kits, 18 GPUs, 15 drives, 16 PSUs, 15 cases and 16 coolers. It adds older and newer Intel and AMD platforms, integrated graphics, Radeon and Arc, and several compact enclosures.
+
+1. Start with the upstream part number and verify the pinned file and product identity. Add the category, file and SHA-256 to `data/buildcores/optimizer-selection.json`.
+2. Add precise manufacturer facts to the versioned compatibility bundle. Review CPU and board model/BIOS, memory, storage topology, cooler mounting, power connectors and physical display limits for the intended cohort.
+3. Regenerate and validate with the pinned source. Review the asset and benchmark search coverage.
+
+```sh
+npm run catalog:dry-run -- --source /path/to/pinned-opendb --selection data/buildcores/optimizer-selection.json --snapshot public/catalog-data/optimizer.json
+npx prettier --write public/catalog-data/optimizer.json
+```
+
+The [upstream license and notice](hardware-catalog.md#data-and-license) govern both snapshots. Keep wider assets outside default page bundles and publish licensing and provenance with each expanded selection.

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added a bounded browser-based optimizer with verified and provisional results, price evidence, Pareto rankings, comparison and reviewed Manual Builder application.
+- Bundled 131 real optimizer candidates and validated a disposable full pinned catalog import containing 26,377 hardware records.
+
 - Added rule-based requirements interpretation, editable briefs with provenance, workload priorities, and explicit confirmation before compatibility evaluation.
 - Added owner-only loopback Ollama and a tested, policy-disabled Gemini adapter with independent persistent AI quota accounting.
 - Audited all pinned catalog categories and measured the disposable 94-part import for Phase 6 planning.

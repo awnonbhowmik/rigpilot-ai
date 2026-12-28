@@ -124,7 +124,7 @@ export async function catalogStats(reader: CatalogSqlReader) {
   const counts = await reader.query(sql`SELECT kind, count(*)::integer AS count
     FROM catalog_components WHERE provider=${manifest.provider} AND revision=${manifest.revision} GROUP BY kind ORDER BY kind`);
   const storage =
-    await reader.query(sql`SELECT relname AS relation, pg_total_relation_size(oid)::integer AS bytes
+    await reader.query(sql`SELECT relname AS relation, pg_total_relation_size(oid)::integer AS bytes, pg_table_size(oid)::integer AS table_bytes, pg_indexes_size(oid)::integer AS index_bytes
     FROM pg_class WHERE relnamespace='public'::regnamespace AND relname IN ('catalog_components','catalog_datasets','catalog_import_runs','catalog_import_issues')
     ORDER BY relname`);
   return { counts, storage };

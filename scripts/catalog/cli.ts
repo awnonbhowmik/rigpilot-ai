@@ -3,7 +3,7 @@ import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import type { Component } from "@/types/domain";
 import manifest from "../../data/buildcores/manifest.json";
-import { openPinnedSource } from "./source";
+import { fullPinnedPaths, openPinnedSource } from "./source";
 import { processCatalog, type ImportIssue } from "./pipeline";
 import { catalogStats, importCatalog } from "./store";
 import { selectedPaths } from "./selection";
@@ -21,6 +21,8 @@ async function main() {
       source: { type: "string" },
       snapshot: { type: "string" },
       selection: { type: "string" },
+      full: { type: "boolean" },
+      directory: { type: "string" },
     },
   });
   if (
@@ -29,11 +31,27 @@ async function main() {
   ) {
     throw new Error("Use dry-run, import, migrate, or stats");
   }
+  if (
+    (values.full &&
+      (values.selection ||
+        values.snapshot ||
+        !["dry-run", "import"].includes(command))) ||
+    (values.directory && !values.local) ||
+    (values.full && command === "import" && values.local && !values.directory)
+  )
+    throw new Error(
+      "Use dry-run or import --full without --selection or --snapshot. A local full import needs --directory for a disposable database.",
+    );
+  const directory = values.source ?? ".rigpilot/opendb";
   const read =
     command === "dry-run" || command === "import"
-      ? await openPinnedSource(values.source ?? ".rigpilot/opendb")
+      ? await openPinnedSource(directory)
       : undefined;
-  const paths = read ? await selectedPaths(values.selection) : manifest.paths;
+  const paths = values.full
+    ? await fullPinnedPaths(directory)
+    : read
+      ? await selectedPaths(values.selection)
+      : manifest.paths;
   if (command === "dry-run" && read) {
     const parts: Component[] = [];
     const issues: ImportIssue[] = [];
@@ -56,10 +74,13 @@ async function main() {
         2,
       ),
     );
-    if (summary.rejected) process.exitCode = 1;
+    if (summary.rejected && !values.full) process.exitCode = 1;
     return;
   }
-  const admin = await openAdminDatabase(values.local ?? false);
+  const admin = await openAdminDatabase(
+    values.local ?? false,
+    values.directory,
+  );
   try {
     if (command === "migrate") {
       await admin.migrate();
@@ -67,8 +88,14 @@ async function main() {
     } else if (command === "stats") {
       console.log(JSON.stringify(await catalogStats(admin.db), null, 2));
     } else if (read) {
+      const began = performance.now();
+      const result = await importCatalog(admin.db, read, paths);
       console.log(
-        JSON.stringify(await importCatalog(admin.db, read, paths), null, 2),
+        JSON.stringify(
+          { ...result, durationMs: Math.round(performance.now() - began) },
+          null,
+          2,
+        ),
       );
     }
   } finally {

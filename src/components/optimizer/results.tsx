@@ -1,0 +1,489 @@
+"use client";
+
+import Link from "next/link";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { CompatibilityFindings } from "@/components/builder/manual-compatibility";
+import { categoryLabels, componentKinds } from "@/lib/catalog/categories";
+import { objectives } from "@/schemas/planning";
+import { formatCents } from "@/lib/validation/money";
+import { retailerName } from "@/components/retailers/offer-table";
+import type {
+  DetailedOptimization,
+  OptimizedBuild,
+} from "@/lib/optimization/result";
+import { toggleComparison, useOptimizerSession } from "./session";
+
+export const money = (value: number | null | undefined) =>
+  value === null || value === undefined ? "Unknown" : formatCents(value);
+export const budgetNames: Record<OptimizedBuild["budget"]["status"], string> = {
+  verified: "Budget verified",
+  estimated: "Estimated budget",
+  unresolved: "Budget unresolved",
+  violation: "Outside budget range",
+};
+
+const formatQuantity = (
+  build: OptimizedBuild,
+  kind: keyof typeof categoryLabels,
+) =>
+  build.draft
+    .filter(({ part }) => part.kind === kind)
+    .map(
+      ({ part, quantity, locked }) =>
+        `${quantity} × ${part.name}${locked ? " · Locked" : ""}`,
+    )
+    .join(", ") ||
+  (kind === "gpu" &&
+  build.draft.some(
+    ({ part }) => part.kind === "cpu" && part.integratedGraphics === true,
+  )
+    ? "Integrated graphics"
+    : kind === "cooling"
+      ? "Included cooler or additional cooling to verify"
+      : "Unresolved");
+
+export function OptimizeResults({
+  result,
+  onApply,
+}: {
+  result: DetailedOptimization;
+  onApply?: (item: OptimizedBuild) => void;
+}) {
+  const { selected } = useOptimizerSession();
+  const { diagnostics } = result;
+  return (
+    <>
+      <Card className="feature-card optimizer-diagnostics">
+        <h2>Search results</h2>
+        <p role="status">
+          {diagnostics.status === "found"
+            ? `${diagnostics.verified} verified and ${diagnostics.provisional} provisional configurations evaluated.`
+            : diagnostics.status === "infeasible-in-pool"
+              ? "No feasible configuration exists in the evaluated pool."
+              : "No feasible configuration was found within this search scope."}
+        </p>
+        <p className="muted">Compatibility evidence {result.evidenceVersion}</p>
+        <p className="muted">
+          {diagnostics.considered} choices · {diagnostics.checked} compatibility
+          evaluations · {diagnostics.pruned} rejected · {diagnostics.elapsedMs}{" "}
+          ms
+        </p>
+        {!!diagnostics.limits.length && (
+          <p className="muted">
+            Limits reached: {diagnostics.limits.join(", ")}. Results reflect the
+            evaluated pool and limits.
+          </p>
+        )}
+        {result.candidates.length > 0 && result.candidates.length < 3 && (
+          <p>
+            The evaluated pool yielded only {result.candidates.length} distinct{" "}
+            {result.candidates.length === 1
+              ? "recommendation"
+              : "recommendations"}
+            .
+          </p>
+        )}
+        {!!diagnostics.reasons.length && (
+          <details>
+            <summary>Rejection reasons</summary>
+            <ul>
+              {diagnostics.reasons.map(({ code, description, count }) => (
+                <li key={code}>
+                  {count} × {description}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+        {!!diagnostics.suggestions.length && (
+          <ul>
+            {diagnostics.suggestions.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+        )}
+        {selected.length > 0 && (
+          <Button asChild variant="outline">
+            <Link href="/compare">
+              Compare {selected.length} selected{" "}
+              {selected.length === 1 ? "build" : "builds"}
+            </Link>
+          </Button>
+        )}
+      </Card>
+      <div className="optimizer-results">
+        {result.candidates.map((build) => (
+          <Card key={build.key} className="feature-card optimizer-card">
+            <h3>{build.label}</h3>
+            <div className="compatibility-overview">
+              <Badge
+                tone={build.eligibility === "verified" ? "green" : "amber"}
+              >
+                {build.eligibility === "verified"
+                  ? "Verified eligible"
+                  : "Provisional build"}
+              </Badge>
+              <Badge
+                tone={build.budget.status === "verified" ? "green" : "neutral"}
+              >
+                {budgetNames[build.budget.status]}
+              </Badge>
+              {build.illustrative && (
+                <Badge tone="accent">Fictional demonstration</Badge>
+              )}
+            </div>
+            <p>{build.explanation}</p>
+            <p className="muted">
+              Compatibility {build.compatibility.overall.replaceAll("-", " ")}
+            </p>
+            <p>
+              <strong>{money(build.budget.budgetAmountCents)}</strong> toward
+              budget ·{" "}
+              {
+                build.compatibility.checks.filter(
+                  ({ blocksCompletion }) => blocksCompletion,
+                ).length
+              }{" "}
+              unresolved mandatory checks
+            </p>
+            <dl className="detail-list">
+              {componentKinds.map((kind) => (
+                <div key={kind}>
+                  <dt>{categoryLabels[kind]}</dt>
+                  <dd>{formatQuantity(build, kind)}</dd>
+                </div>
+              ))}
+            </dl>
+            {!!build.accessories.length && (
+              <div>
+                <h4>Accessories and connections</h4>
+                <ul>
+                  {build.accessories.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <details>
+              <summary>Pricing, shipping and owned parts</summary>
+              <PricingDetails build={build} />
+            </details>
+            <details>
+              <summary>Objectives and preference evidence</summary>
+              <ObjectiveDetails build={build} />
+            </details>
+            <details>
+              <summary>Compatibility report</summary>
+              <CompatibilityFindings
+                draft={build.draft}
+                result={build.compatibility}
+                expanded
+              />
+            </details>
+            <div className="draft-controls">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-pressed={selected.includes(build.key)}
+                onClick={() => toggleComparison(build.key)}
+              >
+                Select for comparison
+              </Button>
+              {onApply && !build.illustrative && (
+                <Button type="button" size="sm" onClick={() => onApply(build)}>
+                  Review and apply
+                </Button>
+              )}
+            </div>
+          </Card>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function PricingDetails({ build }: { build: OptimizedBuild }) {
+  return (
+    <>
+      <dl className="detail-list">
+        <div>
+          <dt>Priced item subtotal</dt>
+          <dd>{money(build.budget.pricedSubtotalCents)}</dd>
+        </div>
+        <div>
+          <dt>Known shipping subtotal</dt>
+          <dd>{money(build.budget.knownShippingCents)}</dd>
+        </div>
+        <div>
+          <dt>Parts and delivery</dt>
+          <dd>{money(build.budget.knownDeliveredCents)}</dd>
+        </div>
+        <div>
+          <dt>Recorded or estimated tax</dt>
+          <dd>{money(build.cost.estimatedTaxCents)}</dd>
+        </div>
+        <div>
+          <dt>Previously incurred owned-part costs</dt>
+          <dd>{money(build.budget.ownedPriorCents)}</dd>
+        </div>
+        <div>
+          <dt>Documented owned replacement value</dt>
+          <dd>{money(build.budget.ownedReplacementCents)}</dd>
+        </div>
+      </dl>
+      <p className="muted">
+        Ceiling {build.budget.exclusive ? "strictly below" : "up to"}{" "}
+        {money(build.budget.ceilingCents)}
+        {build.budget.usingFlexibility
+          ? ` · Authorized flexible ceiling ${money(build.budget.authorizedCeilingCents)}`
+          : ""}
+        .
+      </p>
+      <ul className="optimizer-lines">
+        {build.purchases.map((line) => {
+          const name =
+            build.draft.find(({ part }) => part.id === line.componentId)?.part
+              .name ?? line.componentId;
+          return (
+            <li key={line.componentId}>
+              <strong>{name}</strong>
+              <div>
+                {line.owned} owned · {line.purchase} to purchase
+                {line.offer &&
+                  ` · ${retailerName(line.offer.retailerId)} · ${money(line.itemCents)}`}
+                {line.purchase > 0 &&
+                  ` · Shipping ${money(line.shippingCents)}`}
+              </div>
+              {!!line.concerns.length && (
+                <p className="muted">{line.concerns.join(" ")}</p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {!!build.budget.reasons.length && (
+        <ul>
+          {build.budget.reasons.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      )}
+      <p className="muted">
+        Owned quantities have zero incremental purchase cost. Confirm prices,
+        delivery and stock at checkout.
+      </p>
+    </>
+  );
+}
+
+function ObjectiveDetails({ build }: { build: OptimizedBuild }) {
+  return (
+    <>
+      <p className="muted">
+        {build.normalizedScore === null
+          ? "Comparable weighted score unavailable."
+          : `Normalized weighted score ${build.normalizedScore}/100.`}
+        {build.pareto === true ? " On the evaluated Pareto frontier." : ""}
+      </p>
+      <dl className="detail-list">
+        {Object.entries(build.metrics).map(([key, metric]) => {
+          const objective = key as keyof typeof objectives;
+          return (
+            <div key={key}>
+              <dt>{objectives[objective]}</dt>
+              <dd>
+                {metric.unit === "USD cents"
+                  ? money(metric.value)
+                  : `${metric.value.toLocaleString()} ${metric.unit}`}
+                {build.supportedWeights[objective]
+                  ? ` · weight ${build.supportedWeights[objective]}%`
+                  : ""}
+                <br />
+                <span className="muted">{metric.basis}</span>
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+      <p className="muted">
+        Unavailable or incomparable:{" "}
+        {build.unavailableObjectives.map((key) => objectives[key]).join(", ") ||
+          "None"}
+        .
+      </p>
+      {!!build.preferences.length && (
+        <ul>
+          {build.preferences.map((item, i) => (
+            <li key={`${item.label}-${i}`}>
+              {item.label} · {item.priority} · {item.status}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+export function OptimizerComparison() {
+  const { result, selected } = useOptimizerSession();
+  const builds =
+    result?.candidates.filter(({ key }) => selected.includes(key)) ?? [];
+  if (!builds.length)
+    return (
+      <Card className="feature-card">
+        <h2>Select builds to compare</h2>
+        <p>
+          Generate builds and select up to three configurations from the
+          optimizer.
+        </p>
+        <Button asChild>
+          <Link href="/optimizer">Open Build Optimizer</Link>
+        </Button>
+      </Card>
+    );
+  const rows: { label: string; show(build: OptimizedBuild): string }[] = [
+    {
+      label: "Incremental budget amount",
+      show: ({ budget }) => money(budget.budgetAmountCents),
+    },
+    {
+      label: "Parts and known delivery",
+      show: ({ budget }) => money(budget.knownDeliveredCents),
+    },
+    {
+      label: "Budget status",
+      show: ({ budget }) => budgetNames[budget.status],
+    },
+    {
+      label: "Compatibility",
+      show: ({ compatibility }) => compatibility.overall.replaceAll("-", " "),
+    },
+    {
+      label: "Unresolved checks",
+      show: ({ compatibility }) =>
+        String(
+          compatibility.checks.filter(
+            ({ blocksCompletion }) => blocksCompletion,
+          ).length,
+        ),
+    },
+    ...componentKinds.map((kind) => ({
+      label: categoryLabels[kind],
+      show: (item: OptimizedBuild) => formatQuantity(item, kind),
+    })),
+    {
+      label: "RAM",
+      show: ({ facts }) =>
+        facts.ramGiB === undefined ? "Unknown" : `${facts.ramGiB} GiB`,
+    },
+    {
+      label: "Storage",
+      show: ({ facts }) =>
+        facts.storageGB === undefined ? "Unknown" : `${facts.storageGB} GB`,
+    },
+    {
+      label: "GPU memory",
+      show: ({ facts }) =>
+        facts.vramGiB === undefined ? "Unknown" : `${facts.vramGiB} GiB`,
+    },
+    {
+      label: "Documented active displays",
+      show: ({ facts }) =>
+        facts.documentedDisplays === undefined
+          ? "Unresolved"
+          : String(facts.documentedDisplays),
+    },
+    {
+      label: "System power",
+      show: ({ facts }) =>
+        facts.estimatedWatts === undefined
+          ? "Unknown"
+          : `${facts.estimatedWatts} W · Recorded sum or planning estimate`,
+    },
+    {
+      label: "Case volume",
+      show: ({ facts }) =>
+        facts.caseLitres === undefined
+          ? "Unknown"
+          : `${facts.caseLitres.toFixed(1)} L`,
+    },
+    {
+      label: "Spare DIMM slots",
+      show: ({ facts }) =>
+        facts.spareDimms === undefined ? "Unknown" : String(facts.spareDimms),
+    },
+    {
+      label: "CPU benchmark",
+      show: ({ metrics }) =>
+        metrics.cpu
+          ? `${metrics.cpu.value} ${metrics.cpu.unit} · ${metrics.cpu.basis}`
+          : "No comparable evidence",
+    },
+    {
+      label: "GPU benchmark",
+      show: ({ metrics }) =>
+        metrics.gpu
+          ? `${metrics.gpu.value} ${metrics.gpu.unit} · ${metrics.gpu.basis}`
+          : "No comparable evidence",
+    },
+    {
+      label: "Preferences met",
+      show: ({ preferences }) =>
+        preferences
+          .filter(({ status }) => status === "met")
+          .map(({ label }) => label)
+          .join(", ") || "None documented",
+    },
+    {
+      label: "Mandatory evidence gaps",
+      show: ({ unresolved }) =>
+        unresolved.slice(0, 4).join(" ") || "None reported",
+    },
+  ];
+  return (
+    <Card className="feature-card">
+      <div className="draft-controls">
+        <Button asChild variant="outline">
+          <Link href="/optimizer">Back to optimizer</Link>
+        </Button>
+      </div>
+      <div
+        className="optimizer-table-wrap"
+        tabIndex={0}
+        role="region"
+        aria-label="Scrollable build comparison"
+      >
+        <table className="optimizer-table">
+          <caption>Selected configurations</caption>
+          <thead>
+            <tr>
+              <th scope="col">Attribute</th>
+              {builds.map((build) => (
+                <th key={build.key} scope="col">
+                  {build.label}
+                  <br />
+                  <Badge tone="neutral">
+                    {build.illustrative ? "Fictional" : build.eligibility}
+                  </Badge>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ label, show }) => (
+              <tr key={label}>
+                <th scope="row">{label}</th>
+                {builds.map((item) => (
+                  <td key={item.key}>{show(item)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}
