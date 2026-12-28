@@ -57,7 +57,7 @@ export function PortabilityWorkspace() {
       } else
         download(
           "rigpilot-private-workspace.json",
-          JSON.stringify(result, null, 2),
+          JSON.stringify(result),
           "application/json",
         );
       setStatus("Export downloaded.");
@@ -130,8 +130,8 @@ export function PortabilityWorkspace() {
         <h2>Export personal records</h2>
         <p>
           The archive contains builds and revisions, inventory, purchases,
-          watches, and owner price observations. Keep the downloaded file
-          private.
+          watches, owner price observations, systems, measurements, and energy
+          and ownership scenarios. Keep the downloaded file private.
         </p>
         <div className="draft-controls">
           <Button disabled={busy} onClick={() => void exportData(false)}>

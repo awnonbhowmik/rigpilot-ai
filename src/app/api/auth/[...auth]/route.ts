@@ -1,22 +1,26 @@
 import { readLimitedJson } from "@/lib/security/json";
 import { z } from "zod";
 import { ownerAuth, sameOrigin } from "@/lib/auth/auth.server";
+import { operationalFailure } from "@/lib/security/operational-log";
 
 const noStore = { "Cache-Control": "private, no-store" };
 
 async function handle(request: Request) {
-  const auth = ownerAuth();
   const path = new URL(request.url).pathname;
   const allowed =
     request.method === "GET"
       ? path === "/api/auth/callback/github"
       : ["/api/auth/sign-in/social", "/api/auth/sign-out"].includes(path);
-  if (!auth || !allowed)
-    return new Response(null, { status: 404, headers: noStore });
-  if (request.method === "POST" && !sameOrigin(request.headers.get("origin"))) {
-    return new Response(null, { status: 403, headers: noStore });
-  }
+  if (!allowed) return new Response(null, { status: 404, headers: noStore });
   try {
+    const auth = ownerAuth();
+    if (!auth) return new Response(null, { status: 404, headers: noStore });
+    if (
+      request.method === "POST" &&
+      !sameOrigin(request.headers.get("origin"))
+    ) {
+      return new Response(null, { status: 403, headers: noStore });
+    }
     let input = request;
     if (request.method === "POST") {
       const body = await readLimitedJson(request, 4096).catch(() => undefined);
@@ -47,9 +51,25 @@ async function handle(request: Request) {
     const response = await auth.handler(input);
     const headers = new Headers(response.headers);
     headers.set("Cache-Control", "private, no-store");
+    headers.set("Vary", "Cookie");
+    const location = headers.get("location");
+    if (
+      path === "/api/auth/callback/github" &&
+      location?.includes("/settings?signin=failed")
+    )
+      headers.set(
+        "X-RigPilot-Request-Id",
+        operationalFailure("auth", "callback-rejected"),
+      );
     return new Response(response.body, { status: response.status, headers });
   } catch {
-    return new Response(null, { status: 503, headers: noStore });
+    return new Response(null, {
+      status: 503,
+      headers: {
+        ...noStore,
+        "X-RigPilot-Request-Id": operationalFailure("auth", "unavailable"),
+      },
+    });
   }
 }
 

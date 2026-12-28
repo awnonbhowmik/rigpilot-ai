@@ -21,6 +21,10 @@ export function proxy(request: NextRequest) {
   headers.set("x-nonce", nonce);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set("content-security-policy", policy);
+  if (request.headers.get("cookie")?.includes("better-auth.session_token")) {
+    response.headers.set("cache-control", "private, no-store");
+    response.headers.set("x-robots-tag", "noindex");
+  }
   return response;
 }
 

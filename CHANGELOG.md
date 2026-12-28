@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.0.0-rc.1
+
+- Added public deployment version information, owner readiness, tested runtime grants, and production setup and recovery guides.
+- Isolated preview configuration, hardened owner cache and sign-out handling, and added sanitized operational diagnostics.
+- Added bounded canonical optimizer candidates, reviewed platform evidence, version 2 workspace archives, and browser accessibility checks.
+
 - Added versioned CC0 Blender aggregates, a Benchmark Explorer, and workload-aware optimizer search with benchmark coverage and value metrics.
 - Added private existing systems, recorded benchmarks, Upgrade Advisor, and electricity and ownership comparisons with reusable profiles.
 - Added the performance and ownership migration and a production rollout checklist.

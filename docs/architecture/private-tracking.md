@@ -60,3 +60,5 @@ node --import tsx scripts/testing/owner-workspace.mts /path/to/postgresql/bin
 In a second shell, set `RIGPILOT_OWNER_E2E_FIXTURE` to the path printed by the fixture and run `npx playwright test tests/e2e/private-workspace.spec.ts -g 'owner plans'`. Use a fresh fixture for each run.
 
 Phase 8 can add benchmark observations with source, version, workload, unit and comparable platform details. Record electricity rates and observed workload draw separately, with dates and applicable regions, so estimated ownership cost stays separate from receipt spending.
+
+Version 2 database-backed workspace exports also include existing systems, personal benchmark aggregates, energy profiles and ownership scenarios. Older version 1 tracking archives are accepted. Rehearse restoration in a disposable workspace before production. [Backup and recovery](../production/deployment.md#recovery-and-maintenance)

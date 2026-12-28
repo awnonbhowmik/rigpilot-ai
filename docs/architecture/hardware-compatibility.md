@@ -89,6 +89,10 @@ npm run catalog:import -- --local --source .rigpilot/opendb --selection data/bui
 
 Review dry-run issues, sources, and database stats on a local or disposable database. The production import is administrative and uses the same selection after review. Catalog compatibility filters apply to one result page. They leave broader pagination and catalog search available.
 
+## Phase 9 platform coverage
+
+The reviewed Micro-ATX cohort adds physical video outputs for MSI B550M PRO-VDH, ASRock B650M Pro RS, MSI PRO B760M-A WIFI DDR4 and ASRock B760M Pro RS DDR5. Exact CPU support records include Ryzen 5 7600 on the ASRock B650M board and Core i5-12500 on the ASRock B760M board. Check the installed firmware and exact socket and board SKU. The records do not establish hybrid display, display modes on an unlisted processor, or five simultaneous outputs. See the manufacturer links on each finding.
+
 ## Adding and testing rules
 
 Add a stable rule ID in the appropriate category module, register it, and cover verified, conflict and missing-evidence outcomes where relevant. Prefer facts scoped to exact component or related component IDs. Record units, provenance, review date and restrictions. Update the coverage matrix and evidence version whenever applicability or facts change. A rule change that can affect existing verdicts should increment the rule version. Historical fixtures must remain distinguishable from reviewed data.

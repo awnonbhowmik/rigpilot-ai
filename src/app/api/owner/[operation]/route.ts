@@ -16,7 +16,12 @@ import { createSerpApiProvider } from "@/lib/retailers/serpapi";
 import { readOfferTicket } from "@/lib/retailers/ticket";
 import { serverEnvironment } from "@/lib/security/environment";
 import { readLimitedJson } from "@/lib/security/json";
+import { operationalFailure } from "@/lib/security/operational-log";
 import { catalogSearchSchema } from "@/schemas/catalog";
+import {
+  candidateHints,
+  importedCandidates,
+} from "@/lib/catalog/candidates.server";
 import {
   localOfferSchema,
   lookupSchema,
@@ -45,6 +50,8 @@ async function handle(request: Request, route: Route) {
     )
       throw new RetailerError("forbidden");
     const { operation } = await route.params;
+    if (request.method === "GET" && operation === "session")
+      return Response.json({ authenticated: true }, { headers: jsonOptions });
     const db = privateStore();
     const env = serverEnvironment();
     const retain = env.RETAILER_RESULT_RETENTION === "normalized";
@@ -61,6 +68,14 @@ async function handle(request: Request, route: Route) {
     const answer = (payload: unknown) =>
       Response.json(payload, { headers: jsonOptions });
     if (request.method === "GET") {
+      if (operation === "optimizer-catalog") {
+        const query = new URL(request.url).searchParams;
+        const hints = parse(candidateHints, {
+          socket: query.get("socket") ?? undefined,
+          cuda: query.get("cuda") === "true",
+        });
+        return answer({ items: await importedCandidates(db, hints) });
+      }
       if (operation === "settings")
         return answer({
           ...(await quota.settings()),
@@ -153,8 +168,17 @@ async function handle(request: Request, route: Route) {
   } catch (error) {
     const code = error instanceof RetailerError ? error.code : "unavailable";
     const [status, message] = retailerErrors[code];
+    const category =
+      code === "quota" || code === "upstream-quota"
+        ? "quota"
+        : code === "provider" || code === "timeout" || code === "unavailable"
+          ? code
+          : null;
+    const requestId = category
+      ? operationalFailure("retailer", category)
+      : undefined;
     return Response.json(
-      { error: message, code },
+      { error: message, code, requestId },
       { status, headers: jsonOptions },
     );
   }

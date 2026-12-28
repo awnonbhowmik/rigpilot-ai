@@ -3,6 +3,7 @@ import { privateStore } from "@/lib/database/private";
 import { readLimitedJson } from "@/lib/security/json";
 import { TrackingError } from "@/lib/tracking/store";
 import { systemMutation } from "@/lib/performance/private-model";
+import { operationalFailure } from "@/lib/security/operational-log";
 import {
   readPerformance,
   savePerformance,
@@ -50,6 +51,7 @@ async function request(input: Request) {
     return answer(
       {
         error: "The private performance workspace is temporarily unavailable.",
+        requestId: operationalFailure("performance-workspace", "database"),
       },
       503,
     );

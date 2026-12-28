@@ -112,10 +112,12 @@ export default async function CatalogPage({
         <EmptyState
           icon={CircleAlert}
           title="Catalog temporarily unavailable"
-          description="Try this search again in a moment. The credential-free demo catalog is available."
+          description="Try this search again in a moment or browse the attributed, credential-free optimizer catalog."
           action={
             <Button asChild variant="outline">
-              <Link href="/catalog?source=demo">Browse demo fixtures</Link>
+              <Link href="/catalog?source=optimizer">
+                Browse the curated catalog
+              </Link>
             </Button>
           }
         />

@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.28.1",
+  "version": "2026.12.28.2",
   "records": [
     {
       "id": "amd-ryzen-5-7600",
@@ -556,6 +556,147 @@
       "status": "reviewed",
       "facts": {
         "radiators": []
+      }
+    },
+    {
+      "id": "msi-b550m-pro-vdh-spec",
+      "subjectId": "opendb-de2224a3-0acd-40d1-a534-138266eb5484",
+      "manufacturer": "MSI",
+      "url": "https://www.msi.com/Motherboard/B550M-PRO-VDH/Specification",
+      "retrievedAt": "2026-12-28T19:30:00Z",
+      "reviewedAt": "2026-12-28T19:30:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "channels": 2,
+        "registered": false,
+        "memoryProfiles": ["XMP"],
+        "outputs": [
+          {
+            "id": "HDMI1",
+            "connection": "HDMI"
+          },
+          {
+            "id": "DP2",
+            "connection": "DP"
+          }
+        ]
+      }
+    },
+    {
+      "id": "asrock-b650m-pro-rs-spec",
+      "subjectId": "opendb-92c363b9-65ac-4955-b88b-888704569ee6",
+      "manufacturer": "ASRock",
+      "url": "https://www.asrock.com/mb/AMD/B650M%20Pro%20RS/index.asp#Specification",
+      "retrievedAt": "2026-12-28T19:30:00Z",
+      "reviewedAt": "2026-12-28T19:30:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "channels": 2,
+        "registered": false,
+        "memoryProfiles": ["XMP", "EXPO"],
+        "outputs": [
+          {
+            "id": "HDMI1",
+            "connection": "HDMI"
+          },
+          {
+            "id": "DP2",
+            "connection": "DP"
+          }
+        ]
+      }
+    },
+    {
+      "id": "msi-pro-b760m-a-wifi-ddr4-spec",
+      "subjectId": "opendb-3a4791ed-2415-439c-a97e-43dd1e761880",
+      "manufacturer": "MSI",
+      "url": "https://www.msi.com/Motherboard/PRO-B760M-A-WIFI-DDR4/Specification",
+      "retrievedAt": "2026-12-28T19:30:00Z",
+      "reviewedAt": "2026-12-28T19:30:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "channels": 2,
+        "registered": false,
+        "ecc": false,
+        "memoryProfiles": ["XMP"],
+        "outputs": [
+          {
+            "id": "HDMI1",
+            "connection": "HDMI"
+          },
+          {
+            "id": "HDMI2",
+            "connection": "HDMI"
+          },
+          {
+            "id": "DP3",
+            "connection": "DP"
+          },
+          {
+            "id": "DP4",
+            "connection": "DP"
+          }
+        ]
+      }
+    },
+    {
+      "id": "asrock-b760m-pro-rs-ddr5-spec",
+      "subjectId": "opendb-f5b7becd-f2da-4c14-a74a-d34e3bf51d26",
+      "manufacturer": "ASRock",
+      "url": "https://www.asrock.com/mb/Intel/B760M%20Pro%20RS/index.asp#Specification",
+      "retrievedAt": "2026-12-28T19:30:00Z",
+      "reviewedAt": "2026-12-28T19:30:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "channels": 2,
+        "outputs": [
+          {
+            "id": "HDMI1",
+            "connection": "HDMI"
+          },
+          {
+            "id": "DP2",
+            "connection": "DP"
+          }
+        ]
+      }
+    },
+    {
+      "id": "asrock-b650m-pro-rs-ryzen-7600",
+      "subjectId": "opendb-92c363b9-65ac-4955-b88b-888704569ee6",
+      "relatedId": "opendb-6b03b443-7b22-491c-b301-7e2a285359df",
+      "manufacturer": "ASRock",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B650M%20Pro%20RS",
+      "retrievedAt": "2026-12-28T19:30:00Z",
+      "reviewedAt": "2026-12-28T19:30:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "minBios": "1.18"
+        }
+      }
+    },
+    {
+      "id": "asrock-b760m-pro-rs-i5-12500",
+      "subjectId": "opendb-f5b7becd-f2da-4c14-a74a-d34e3bf51d26",
+      "relatedId": "opendb-34711b7b-a952-4b0d-a251-3774b3406e3d",
+      "manufacturer": "ASRock",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B760M%20Pro%20RS",
+      "retrievedAt": "2026-12-28T19:30:00Z",
+      "reviewedAt": "2026-12-28T19:30:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "minBios": "1.13"
+        }
       }
     }
   ]

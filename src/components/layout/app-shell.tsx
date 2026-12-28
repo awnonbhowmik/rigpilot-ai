@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { navigation } from "./navigation";
 import { ThemeToggle } from "./theme-toggle";
+import { useOwnerSessionGuard } from "./owner-session";
 
 const allLinks = navigation.flatMap(({ links }) => links);
 
@@ -26,6 +27,7 @@ export function AppShell({
   children: ReactNode;
   owner?: boolean;
 }) {
+  useOwnerSessionGuard(owner);
   const pathname = usePathname();
   const ownerArea =
     owner &&
@@ -53,6 +55,7 @@ export function AppShell({
   const searchInput = useRef<HTMLInputElement>(null);
   const mobileTrigger = useRef<HTMLButtonElement>(null);
   const mobileClose = useRef<HTMLButtonElement>(null);
+  const sidebar = useRef<HTMLElement>(null);
   const visibleLinks = allLinks.filter(({ label }) =>
     label.toLowerCase().includes(query.toLowerCase().trim()),
   );
@@ -71,17 +74,49 @@ export function AppShell({
 
   useEffect(() => {
     if (!mobileOpen) return;
+    const desktop = window.matchMedia("(min-width: 821px)");
     mobileClose.current?.focus();
 
-    function closeOnEscape(event: KeyboardEvent) {
+    function closeOnDesktop(event: MediaQueryListEvent) {
+      if (event.matches) setMobileOpen(false);
+    }
+    function handleDrawerKeys(event: KeyboardEvent) {
       if (event.key === "Escape" && !searchDialog.current?.open) {
+        event.preventDefault();
         setMobileOpen(false);
-        mobileTrigger.current?.focus();
+        requestAnimationFrame(() => mobileTrigger.current?.focus());
+      }
+      if (event.key === "Tab" && !searchDialog.current?.open) {
+        const controls = sidebar.current?.querySelectorAll<HTMLElement>(
+          "a[href], button:not([disabled])",
+        );
+        const first = controls?.[0];
+        const last = controls?.[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first && last) {
+          event.preventDefault();
+          last.focus();
+        } else if (
+          !event.shiftKey &&
+          document.activeElement === last &&
+          first
+        ) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     }
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
+    window.addEventListener("keydown", handleDrawerKeys);
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => {
+      window.removeEventListener("keydown", handleDrawerKeys);
+      desktop.removeEventListener("change", closeOnDesktop);
+    };
   }, [mobileOpen]);
+
+  function closeDrawer() {
+    setMobileOpen(false);
+    requestAnimationFrame(() => mobileTrigger.current?.focus());
+  }
 
   function openSearch() {
     searchDialog.current?.showModal();
@@ -98,18 +133,23 @@ export function AppShell({
           type="button"
           className="nav-scrim"
           aria-label="Close navigation"
-          onClick={() => setMobileOpen(false)}
+          tabIndex={-1}
+          onClick={closeDrawer}
         />
       )}
       <aside
+        ref={sidebar}
         id="app-sidebar"
+        role={mobileOpen ? "dialog" : undefined}
+        aria-modal={mobileOpen || undefined}
+        aria-label={mobileOpen ? "Workspace navigation" : undefined}
         className={mobileOpen ? "sidebar sidebar-open" : "sidebar"}
       >
         <div className="sidebar-top">
           <Link
             className="brand"
             href="/dashboard"
-            onClick={() => setMobileOpen(false)}
+            onClick={closeDrawer}
             aria-label="RigPilot AI dashboard"
           >
             <span className="brand-icon">
@@ -126,7 +166,7 @@ export function AppShell({
             size="icon"
             className="mobile-close"
             aria-label="Close navigation"
-            onClick={() => setMobileOpen(false)}
+            onClick={closeDrawer}
           >
             <X size={20} />
           </Button>
@@ -141,7 +181,7 @@ export function AppShell({
                   href={href}
                   className="nav-link"
                   aria-current={pathname === href ? "page" : undefined}
-                  onClick={() => setMobileOpen(false)}
+                  onClick={mobileOpen ? closeDrawer : undefined}
                 >
                   <Icon size={17} strokeWidth={1.8} />
                   <span>{label}</span>
@@ -167,7 +207,7 @@ export function AppShell({
           </span>
         </div>
       </aside>
-      <div className="workspace">
+      <div className="workspace" inert={mobileOpen}>
         <header className="topbar">
           <div className="topbar-left">
             <Button
@@ -206,7 +246,7 @@ export function AppShell({
             <ThemeToggle />
           </div>
         </header>
-        <main className="main-content" id="main-content">
+        <main className="main-content" id="main-content" tabIndex={-1}>
           {children}
         </main>
       </div>

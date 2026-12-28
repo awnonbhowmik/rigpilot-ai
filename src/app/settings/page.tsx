@@ -7,6 +7,7 @@ import { OwnerAccess } from "@/components/retailers/owner-access";
 import { OwnerRetailerSettings } from "@/components/retailers/owner-settings";
 import { AiProviderSettings } from "@/components/builder/ai-provider-settings";
 import { Card } from "@/components/ui/card";
+import { SetupReadiness } from "@/components/production/setup-readiness";
 
 export const metadata: Metadata = { title: "Settings" };
 export default async function SettingsPage({
@@ -35,6 +36,7 @@ export default async function SettingsPage({
           />
         </Card>
         <AiProviderSettings owner={owner} />
+        <SetupReadiness owner={owner} />
       </div>
     </>
   );
