@@ -1,3 +1,4 @@
+import type { CatalogPage, CatalogSearch } from "@/schemas/catalog";
 import type { Benchmark, Component } from "@/types/domain";
 
 export interface CatalogProvider {
@@ -10,4 +11,6 @@ export interface CatalogProvider {
     componentId: string,
     signal?: AbortSignal,
   ): Promise<Benchmark[]>;
+  browse(query: CatalogSearch, signal?: AbortSignal): Promise<CatalogPage>;
+  get(id: string, signal?: AbortSignal): Promise<Component | null>;
 }

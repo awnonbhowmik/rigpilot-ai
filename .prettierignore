@@ -7,3 +7,7 @@ test-results/
 package-lock.json
 
 next-env.d.ts
+
+.rigpilot/
+drizzle/meta/
+public/catalog-data/UPSTREAM-NOTICE.md

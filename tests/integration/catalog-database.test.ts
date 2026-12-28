@@ -1,0 +1,123 @@
+import { PGlite } from "@electric-sql/pglite";
+import { sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/pglite";
+import { migrate } from "drizzle-orm/pglite/migrator";
+import { afterAll, beforeAll, expect, it } from "vitest";
+import { catalogSearchSchema } from "@/schemas/catalog";
+import { createPostgresCatalog } from "@/lib/catalog/sql-reader";
+import { localAdmin } from "../../scripts/catalog/database";
+import { importCatalog } from "../../scripts/catalog/store";
+
+const recordPath = "open-db/CPU/6b03b443-7b22-491c-b301-7e2a285359df.json";
+const malformedPath = "open-db/GPU/ad2dd5e9-8853-49cb-857e-f1d80e3a5d13.json";
+const raw = {
+  opendb_id: "6b03b443-7b22-491c-b301-7e2a285359df",
+  metadata: { name: "Example CPU", manufacturer: "Example" },
+  identifiers: { identifiers: [{ type: "mpn", value: "EX-100" }] },
+  socket: "LGA 1700",
+};
+let pg: PGlite;
+
+beforeAll(async () => {
+  pg = await PGlite.create();
+  await migrate(drizzle(pg), { migrationsFolder: "drizzle" });
+  await migrate(drizzle(pg), { migrationsFolder: "drizzle" });
+}, 20_000);
+afterAll(async () => pg?.close());
+
+it("applies migrations, safely replays imports and queries filtered PostgreSQL rows", async () => {
+  const db = localAdmin(pg);
+  const paths = [recordPath, recordPath, malformedPath];
+  const supply = (name: string) => async (path: string) =>
+    path === malformedPath
+      ? "[]"
+      : JSON.stringify({ ...raw, metadata: { ...raw.metadata, name } });
+  const first = await importCatalog(db, supply("Example CPU"), paths);
+  expect(first).toMatchObject({
+    imported: 1,
+    duplicate: 1,
+    rejected: 1,
+    incomplete: 1,
+  });
+  const second = await importCatalog(db, supply("Example CPU"), paths);
+  expect(second).toMatchObject({ imported: 0, updated: 0, unchanged: 1 });
+  const updated = await importCatalog(db, supply("Updated CPU"), [recordPath]);
+  expect(updated).toMatchObject({ updated: 1, imported: 0 });
+
+  const provider = createPostgresCatalog(db);
+  const filtered = await provider.browse(
+    catalogSearchSchema.parse({
+      kind: "cpu",
+      spec: "LGA 1700",
+      manufacturer: "EXAMPLE",
+      name: "EX-100",
+    }),
+  );
+  expect(filtered.items.map(({ name }) => name)).toEqual(["Updated CPU"]);
+  expect(filtered.manufacturers).toEqual(["Example"]);
+  expect(
+    (await provider.browse(catalogSearchSchema.parse({ name: "' OR 1=1 --" })))
+      .items,
+  ).toEqual([]);
+  expect(
+    (
+      await provider.browse(
+        catalogSearchSchema.parse({ kind: "gpu", spec: "12" }),
+      )
+    ).items,
+  ).toEqual([]);
+  expect(await provider.get(filtered.items[0].id)).toMatchObject({
+    name: "Updated CPU",
+  });
+  expect(
+    await db.query(
+      sql`SELECT status FROM catalog_import_runs ORDER BY started_at`,
+    ),
+  ).toEqual([
+    { status: "complete" },
+    { status: "complete" },
+    { status: "complete" },
+  ]);
+  expect(
+    await db.query(
+      sql`SELECT kind FROM catalog_import_issues WHERE run_id=${first.runId}::uuid ORDER BY position`,
+    ),
+  ).toEqual([
+    { kind: "incomplete" },
+    { kind: "duplicate" },
+    { kind: "rejected" },
+  ]);
+  const coolerPath =
+    "open-db/CPUCooler/47be70e3-d8c1-4ffe-b74a-9b0dcc71a7ee.json";
+  await importCatalog(
+    db,
+    async (path) =>
+      JSON.stringify(
+        path === coolerPath
+          ? {
+              opendb_id: "47be70e3-d8c1-4ffe-b74a-9b0dcc71a7ee",
+              metadata: { name: "Example Cooler" },
+              cpu_sockets: ["LGA 1700", "AM4"],
+            }
+          : {
+              opendb_id: "ad2dd5e9-8853-49cb-857e-f1d80e3a5d13",
+              metadata: { name: "Example GPU" },
+              memory: 12,
+            },
+      ),
+    [malformedPath, coolerPath],
+  );
+  const browse = (query: Record<string, unknown>) =>
+    provider.browse(catalogSearchSchema.parse(query));
+  expect(
+    (await browse({ kind: "gpu", spec: "12" })).items.map(({ name }) => name),
+  ).toEqual(["Example GPU"]);
+  expect((await browse({ kind: "gpu", spec: "13" })).items).toEqual([]);
+  expect(
+    (await browse({ kind: "cooling", spec: "LGA 1700" })).items.map(
+      ({ name }) => name,
+    ),
+  ).toEqual(["Example Cooler"]);
+  expect((await browse({ pageSize: "2" })).hasNext).toBe(true);
+  expect((await browse({ pageSize: "2", page: "2" })).items).toHaveLength(1);
+});

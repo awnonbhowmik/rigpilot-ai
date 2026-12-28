@@ -4,9 +4,9 @@ import { drizzle } from "drizzle-orm/neon-http";
 import { serverEnvironment } from "@/lib/security/environment";
 import * as schema from "./schema";
 
-// Phase 1 never calls this function. Future callers must authorize access first.
-export function createDatabase() {
+// The application connection uses a role with read-only catalog access.
+export function createDatabase(signal?: AbortSignal) {
   const url = serverEnvironment().DATABASE_URL;
   if (!url) throw new Error("Database integration has no server configuration");
-  return drizzle(neon(url), { schema });
+  return drizzle(neon(url, { fetchOptions: { signal } }), { schema });
 }

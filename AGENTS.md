@@ -10,3 +10,4 @@
 - Verify data licenses and provider terms before importing, storing, caching or displaying data. Avoid credential requests on unauthorized surfaces.
 - Keep changes scoped to the current roadmap phase. Verify protected deployments before uploading personal inventory, purchase records, or workload descriptions.
 - Consult the version-matched Next.js guides bundled under `node_modules/next/dist/docs/` when working with framework APIs.
+- Keep catalog imports and migrations administrative. Distribute licensed catalog data separately with its pinned revision, attribution, notices and applicable license. Keep the public database role read-only.

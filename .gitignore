@@ -18,3 +18,5 @@ playwright/.cache/
 .aws/
 
 next-env.d.ts
+
+.rigpilot/

@@ -7,13 +7,23 @@ const nonnegativeInteger = z.int().nonnegative();
 const quantity = z.int().positive().max(100);
 const dateTime = z.iso.datetime({ offset: true });
 export const centsSchema = z.int().min(0).max(1_000_000_000_000);
-const formFactor = z.enum(["ATX", "mATX", "Mini-ITX", "E-ATX"]);
-const memoryGeneration = z.enum(["DDR4", "DDR5"]);
+export const formFactor = z.enum(["ATX", "mATX", "Mini-ITX", "E-ATX"]);
+export const memoryGeneration = z.enum(["DDR4", "DDR5"]);
+const httpsUrl = z.url({ protocol: /^https$/ });
+const dimensions = z.object({
+  lengthMm: z.number().positive().optional(),
+  widthMm: z.number().positive().optional(),
+  heightMm: z.number().positive().optional(),
+});
 export const sourceSchema = z.object({
   provider: id,
   reference: id,
   retrievedAt: dateTime,
   expiresAt: dateTime.optional(),
+  verifiedAt: dateTime.optional(),
+  revision: id.optional(),
+  license: id.optional(),
+  url: httpsUrl.optional(),
   mode: z.enum(["demonstration", "external", "user"]),
 });
 const componentBase = z.object({
@@ -21,6 +31,9 @@ const componentBase = z.object({
   name: label,
   manufacturer: label.optional(),
   model: label.optional(),
+  modelNumbers: z.array(label).max(16).optional(),
+  releaseYear: z.int().min(1970).max(2100).optional(),
+  productUrl: httpsUrl.optional(),
   source: sourceSchema,
 });
 export const processorSchema = componentBase.extend({
@@ -30,10 +43,20 @@ export const processorSchema = componentBase.extend({
   threads: positiveInteger.optional(),
   thermalDesignWatts: positiveInteger.optional(),
   integratedGraphics: z.boolean().optional(),
+  graphicsModel: label.optional(),
+  architecture: label.optional(),
+  baseClockGhz: z.number().positive().optional(),
+  boostClockGhz: z.number().positive().optional(),
+  supportedMemory: z.array(memoryGeneration).optional(),
 });
 export const graphicsCardSchema = componentBase.extend({
   kind: z.literal("gpu"),
   memoryGiB: positiveInteger.optional(),
+  memoryType: label.optional(),
+  graphicsProcessor: label.optional(),
+  gpuManufacturer: label.optional(),
+  pcieInterface: label.optional(),
+  dimensions: dimensions.optional(),
   lengthMm: z.number().positive().optional(),
   slotsWide: z.number().positive().optional(),
   boardPowerWatts: positiveInteger.optional(),
@@ -54,6 +77,13 @@ export const motherboardSchema = componentBase.extend({
   m2Slots: nonnegativeInteger.optional(),
   pcieSlots: nonnegativeInteger.optional(),
   displayPortAltMode: z.boolean().optional(),
+  memorySpeedsMtps: z.array(positiveInteger).optional(),
+  m2Interfaces: z.array(label).optional(),
+  pcieInterfaces: z.array(label).optional(),
+  sataPorts: nonnegativeInteger.optional(),
+  networking: z.array(label).optional(),
+  usbPorts: z.array(label).optional(),
+  biosFlashback: z.boolean().optional(),
 });
 export const memorySchema = componentBase.extend({
   kind: z.literal("memory"),
@@ -61,10 +91,17 @@ export const memorySchema = componentBase.extend({
   capacityGiB: positiveInteger.optional(),
   moduleCount: positiveInteger.optional(),
   speedMtps: positiveInteger.optional(),
+  formFactor: label.optional(),
+  casLatency: positiveInteger.optional(),
+  voltage: z.number().positive().optional(),
+  profiles: z.array(label).optional(),
 });
 export const storageSchema = componentBase.extend({
   kind: z.literal("storage"),
   capacityGB: positiveInteger.optional(),
+  storageType: z.enum(["SSD", "HDD"]).optional(),
+  interfaceDetail: label.optional(),
+  rpm: positiveInteger.optional(),
   interface: z.enum(["SATA", "NVMe", "SAS"]).optional(),
   formFactor: label.optional(),
 });
@@ -74,6 +111,8 @@ export const powerSupplySchema = componentBase.extend({
   formFactor: label.optional(),
   connectors: z.array(label).optional(),
   efficiencyCertification: label.optional(),
+  modularity: label.optional(),
+  lengthMm: z.number().positive().optional(),
 });
 export const caseSchema = componentBase.extend({
   kind: z.literal("case"),
@@ -81,12 +120,20 @@ export const caseSchema = componentBase.extend({
   maxGpuLengthMm: z.number().positive().optional(),
   maxGpuSlots: z.number().positive().optional(),
   maxCoolerHeightMm: z.number().positive().optional(),
+  formFactor: label.optional(),
+  dimensions: dimensions.optional(),
+  psuFormFactors: z.array(label).optional(),
+  maxPsuLengthMm: z.number().positive().optional(),
+  frontUsbPorts: z.array(label).optional(),
 });
 export const coolingSchema = componentBase.extend({
   kind: z.literal("cooling"),
   supportedSockets: z.array(label).optional(),
   heightMm: z.number().positive().optional(),
   radiatorLengthMm: z.number().positive().optional(),
+  liquidCooled: z.boolean().optional(),
+  fanCount: positiveInteger.optional(),
+  fanSizeMm: z.number().positive().optional(),
 });
 export const componentSchema = z.discriminatedUnion("kind", [
   processorSchema,
@@ -100,7 +147,6 @@ export const componentSchema = z.discriminatedUnion("kind", [
 ]);
 export const retailerSchema = z.object({ id, name: label });
 const condition = z.enum(["new", "used", "refurbished"]);
-const httpsUrl = z.url({ protocol: /^https$/ });
 export const retailerOfferSchema = z.object({
   id,
   componentId: id,
