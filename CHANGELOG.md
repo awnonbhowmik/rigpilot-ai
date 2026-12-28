@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added rule-based requirements interpretation, editable briefs with provenance, workload priorities, and explicit confirmation before compatibility evaluation.
+- Added owner-only loopback Ollama and a tested, policy-disabled Gemini adapter with independent persistent AI quota accounting.
+- Audited all pinned catalog categories and measured the disposable 94-part import for Phase 6 planning.
+
 - Added a deterministic, quantity-aware compatibility engine with versioned hardware evidence and explicit incomplete and incompatible outcomes.
 - Added detailed Compatibility Checker reports, Manual Builder findings and opt-in replacements, and draft compatibility filters in the catalog.
 - Added optional normalized memory specifications and a bounded administrator catalog pilot.

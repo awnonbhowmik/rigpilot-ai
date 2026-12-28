@@ -1,14 +1,13 @@
 import { z } from "zod";
 import { draftSchema } from "@/lib/catalog/draft";
+import { requirementImportance } from "@/schemas/planning";
 import { buildRequirementsSchema } from "@/schemas/domain";
 import { evidenceRecordSchema, connection, controllerKind } from "./evidence";
 
 const text = z.string().trim().min(1).max(120);
 const amount = z.int().min(1).max(1_000_000);
 const count = z.int().min(1).max(16);
-const importance = z
-  .enum(["required", "preferred", "optional"])
-  .default("required");
+const importance = requirementImportance.default("required");
 const target = z.object({ value: amount, importance });
 export const osSchema = z.object({
   family: z.enum(["windows", "linux", "either"]),
@@ -79,6 +78,22 @@ export const optionsSchema = z
     storageGB: target.optional(),
     vramGiB: target.optional(),
     maxCaseVolumeLitres: target.optional(),
+    maxCaseDimensionsMm: z
+      .object({
+        width: target.optional(),
+        height: target.optional(),
+        depth: target.optional(),
+      })
+      .optional(),
+    caseFormFactor: z
+      .object({
+        value: z.enum(["ATX", "mATX", "Mini-ITX", "E-ATX"]),
+        orSmaller: z.boolean(),
+        importance,
+      })
+      .optional(),
+    minCpuCores: target.optional(),
+    minUsbDataPorts: target.optional(),
     maxEstimatedWatts: target.optional(),
     cuda: z
       .object({

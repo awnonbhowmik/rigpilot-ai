@@ -21,7 +21,39 @@ const databaseUrl = z.preprocess(
 );
 const environmentSchema = z.object({
   RIGPILOT_MODE: z.literal("demo").default("demo"),
-  AI_MONTHLY_REQUEST_LIMIT: setting(0),
+  AI_MONTHLY_REQUEST_LIMIT: setting(100, 100),
+  AI_MINUTE_REQUEST_LIMIT: setting(2, 2),
+  AI_DAILY_REQUEST_LIMIT: setting(10, 10),
+  AI_MINUTE_TOKEN_LIMIT: setting(16000, 16000),
+  AI_CLOUD_ENABLED: z.enum(["true", "false"]).default("false"),
+  GEMINI_FREE_TIER_VERIFIED: z.enum(["true", "false"]).default("false"),
+  GEMINI_FREE_RPM: setting(100),
+  GEMINI_FREE_RPD: setting(1000),
+  GEMINI_FREE_TPM: setting(2000000),
+  GEMINI_MODEL: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .regex(/^gemini-[a-z0-9.-]{3,65}$/)
+      .optional(),
+  ),
+  GEMINI_ALLOWED_MODELS: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .max(600)
+      .regex(/^[a-z0-9., -]+$/)
+      .optional(),
+  ),
+  OLLAMA_LOCAL_ONLY_CONFIRMED: z.enum(["true", "false"]).default("false"),
+  OLLAMA_MODEL: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .regex(/^[\w][\w.:-]{0,79}$/)
+      .optional(),
+  ),
+  OLLAMA_TIMEOUT_MS: setting(30000, 20000).refine((value) => value >= 1000),
   RETAILER_MONTHLY_REQUEST_LIMIT: setting(200, 200),
   RETAILER_HOURLY_REQUEST_LIMIT: setting(20, 20),
   RETAILER_MAX_RESULTS: setting(24, 16).refine((value) => value >= 1),

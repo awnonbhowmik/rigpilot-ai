@@ -40,6 +40,8 @@ function subscribe(notify: () => void) {
   };
 }
 
+export const getRetailerPreferences = read;
+
 export function useRetailerPreferences() {
   return useSyncExternalStore(subscribe, read, getServerSnapshot);
 }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { planningSchema } from "./planning";
 
 const id = z.string().trim().min(1).max(120);
 const label = z.string().trim().min(1).max(160);
@@ -236,10 +237,18 @@ export const workloadSchema = z.enum([
   "office",
   "nas",
   "general",
+  "productivity",
+  "analytics",
+  "virtualization",
+  "video-editing",
+  "streaming",
+  "scientific",
 ]);
 export const buildRequirementsSchema = z.object({
   budgetCents: centsSchema.positive(),
   workload: workloadSchema,
+  secondaryWorkloads: z.array(workloadSchema).max(12).optional(),
+  planning: planningSchema.optional(),
   notes: z.string().trim().min(1).max(1500),
   operatingSystem: z.enum(["windows", "linux", "either"]),
   minimums: z

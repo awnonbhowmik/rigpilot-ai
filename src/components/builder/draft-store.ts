@@ -38,6 +38,8 @@ function subscribe(notify: () => void) {
   };
 }
 
+export const getManualDraft = read;
+
 export function useManualDraft() {
   return useSyncExternalStore(subscribe, read, () => base);
 }

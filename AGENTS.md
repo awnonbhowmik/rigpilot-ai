@@ -13,3 +13,4 @@
 - Keep catalog imports and migrations administrative. Distribute licensed catalog data separately with its pinned revision, attribution, notices and applicable license. Keep the public database role read-only.
 - Authorize private operations against the immutable GitHub owner identity and a database session. Reserve shopping quota in shared PostgreSQL before every outbound search. Keep raw provider payloads and secrets out of storage and logs.
 - Keep hardware validation deterministic. Use exact hardware IDs and reviewed, versioned evidence. Keep estimates and user inputs explicit and bound topology searches.
+- Interpret requirements locally by default. Keep optional inference advisory and owner-authorized, with explicit privacy review, persistent quota reservation, and provider terms checks before cloud activation.

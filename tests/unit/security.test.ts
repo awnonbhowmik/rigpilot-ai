@@ -6,12 +6,14 @@ import {
 import { validateEnvironment } from "@/lib/validation/environment";
 
 describe("the server environment", () => {
-  it("defaults to demo with zero request limits and allows blank placeholder credentials", () => {
+  it("defaults to demo with cloud AI disabled and allows blank placeholder credentials", () => {
     expect(
       validateEnvironment({ DATABASE_URL: "", GEMINI_API_KEY: "" }),
     ).toMatchObject({
       RIGPILOT_MODE: "demo",
-      AI_MONTHLY_REQUEST_LIMIT: 0,
+      AI_MONTHLY_REQUEST_LIMIT: 100,
+      AI_CLOUD_ENABLED: "false",
+      GEMINI_FREE_RPM: 0,
       RETAILER_MONTHLY_REQUEST_LIMIT: 200,
       RETAILER_HOURLY_REQUEST_LIMIT: 20,
       RETAILER_LIVE_ENABLED: "false",
