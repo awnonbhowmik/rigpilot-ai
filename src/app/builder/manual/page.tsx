@@ -1,3 +1,5 @@
+import { componentSchema } from "@/schemas/domain";
+import sample from "../../../../public/catalog-data/sample.json";
 import { getOwner } from "@/lib/auth/auth.server";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -23,7 +25,10 @@ export default async function ManualBuilderPage() {
           </Button>
         }
       />
-      <ManualBuilder owner={owner} />
+      <ManualBuilder
+        owner={owner}
+        sample={sample.map((part) => componentSchema.parse(part))}
+      />
     </>
   );
 }

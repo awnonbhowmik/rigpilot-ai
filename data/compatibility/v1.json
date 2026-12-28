@@ -1,0 +1,458 @@
+{
+  "version": "2026.12.27.1",
+  "records": [
+    {
+      "id": "amd-ryzen-5-7600",
+      "subjectId": "opendb-6b03b443-7b22-491c-b301-7e2a285359df",
+      "manufacturer": "AMD",
+      "url": "https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7600.html",
+      "retrievedAt": "2026-12-27T00:00:00Z",
+      "reviewedAt": "2026-12-27T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cpuGeneration": "Ryzen 7000",
+        "cpuArchitecture": "x86-64",
+        "memoryMaxGiB": 128,
+        "channels": 2,
+        "ecc": true,
+        "memoryLimits": [
+          {
+            "maxModules": 2,
+            "mtps": 5200
+          },
+          {
+            "maxModules": 4,
+            "mtps": 3600
+          }
+        ],
+        "osSupport": [
+          {
+            "family": "windows",
+            "versions": ["10", "11"],
+            "state": "native"
+          },
+          {
+            "family": "linux",
+            "distribution": "Ubuntu",
+            "state": "native"
+          },
+          {
+            "family": "linux",
+            "distribution": "RHEL",
+            "state": "native"
+          }
+        ]
+      }
+    },
+    {
+      "id": "amd-7600-boxed-cooler",
+      "subjectId": "opendb-6b03b443-7b22-491c-b301-7e2a285359df",
+      "manufacturer": "AMD",
+      "url": "https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7600.html",
+      "retrievedAt": "2026-12-27T00:00:00Z",
+      "reviewedAt": "2026-12-27T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "stockCooler": {
+          "id": "amd-wraith-stealth",
+          "socket": "AM5"
+        }
+      }
+    },
+    {
+      "id": "opendb-ryzen-5-7600-cooler-disagreement",
+      "subjectId": "opendb-6b03b443-7b22-491c-b301-7e2a285359df",
+      "manufacturer": "AMD (BuildCores OpenDB record)",
+      "url": "https://github.com/buildcores/buildcores-open-db/blob/7ce5f4628daed5f9c3cc0c6c8ea6fe63a0b5b012/open-db/CPU/6b03b443-7b22-491c-b301-7e2a285359df.json",
+      "retrievedAt": "2026-12-28T03:14:00Z",
+      "reviewedAt": "2026-12-27T00:00:00Z",
+      "license": "CC-BY-NC-SA-4.0",
+      "status": "reviewed",
+      "facts": {
+        "stockCooler": null
+      }
+    },
+    {
+      "id": "msi-b650-tomahawk-spec",
+      "subjectId": "opendb-e8a66e2e-c53b-49d3-a31c-49a9ee8fe389",
+      "manufacturer": "MSI",
+      "url": "https://www.msi.com/Motherboard/MAG-B650-TOMAHAWK-WIFI/Specification",
+      "retrievedAt": "2026-12-27T00:00:00Z",
+      "reviewedAt": "2026-12-27T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "ecc": false,
+        "registered": false,
+        "channels": 2,
+        "memoryProfiles": ["EXPO"],
+        "outputs": [
+          {
+            "id": "HDMI",
+            "connection": "HDMI",
+            "modes": [
+              {
+                "width": 3840,
+                "height": 2160,
+                "hz": 60
+              }
+            ]
+          },
+          {
+            "id": "DP",
+            "connection": "DP"
+          }
+        ],
+        "controllers": [
+          {
+            "kind": "audio",
+            "model": "Realtek ALC4080"
+          }
+        ],
+        "expansionSlots": [
+          {
+            "id": "PCI_E1",
+            "physicalLanes": 16,
+            "electricalLanes": 16,
+            "generation": 4,
+            "connectedTo": "cpu"
+          },
+          {
+            "id": "PCI_E2",
+            "physicalLanes": 16,
+            "electricalLanes": 2,
+            "generation": 4,
+            "connectedTo": "chipset"
+          },
+          {
+            "id": "PCI_E3",
+            "physicalLanes": 1,
+            "electricalLanes": 1,
+            "generation": 3,
+            "connectedTo": "chipset"
+          }
+        ],
+        "storagePorts": [
+          {
+            "id": "M2_1",
+            "protocols": ["NVMe"],
+            "mount": "M.2",
+            "lengthsMm": [80, 110]
+          },
+          {
+            "id": "M2_2",
+            "protocols": ["NVMe"],
+            "mount": "M.2",
+            "lengthsMm": [60, 80],
+            "unavailableCpuGenerations": ["Ryzen 8500/8300"]
+          },
+          {
+            "id": "M2_3",
+            "protocols": ["NVMe"],
+            "mount": "M.2",
+            "lengthsMm": [60, 80]
+          },
+          {
+            "id": "SATA1",
+            "protocols": ["SATA"],
+            "mount": "cabled"
+          },
+          {
+            "id": "SATA2",
+            "protocols": ["SATA"],
+            "mount": "cabled"
+          },
+          {
+            "id": "SATA3",
+            "protocols": ["SATA"],
+            "mount": "cabled"
+          },
+          {
+            "id": "SATA4",
+            "protocols": ["SATA"],
+            "mount": "cabled"
+          },
+          {
+            "id": "SATA5",
+            "protocols": ["SATA"],
+            "mount": "cabled"
+          },
+          {
+            "id": "SATA6",
+            "protocols": ["SATA"],
+            "mount": "cabled"
+          }
+        ],
+        "sharedStorageExpansion": [
+          {
+            "storage": "M2_3",
+            "slot": "PCI_E2",
+            "concurrentLanes": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "msi-rtx5070-ventus-2x-oc",
+      "subjectId": "opendb-ad2dd5e9-8853-49cb-857e-f1d80e3a5d13",
+      "manufacturer": "MSI",
+      "url": "https://www.msi.com/Graphics-Card/GeForce-RTX-5070-12G-VENTUS-2X-OC/Specification",
+      "retrievedAt": "2026-12-27T00:00:00Z",
+      "reviewedAt": "2026-12-27T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "activeDisplays": 4,
+        "sustainedWatts": 250,
+        "psuRecommendationWatts": 650,
+        "outputs": [
+          {
+            "id": "DP1",
+            "connection": "DP"
+          },
+          {
+            "id": "DP2",
+            "connection": "DP"
+          },
+          {
+            "id": "DP3",
+            "connection": "DP"
+          },
+          {
+            "id": "HDMI",
+            "connection": "HDMI"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nvidia-rtx5070-compute",
+      "subjectId": "opendb-ad2dd5e9-8853-49cb-857e-f1d80e3a5d13",
+      "manufacturer": "NVIDIA",
+      "url": "https://developer.nvidia.com/cuda/gpus",
+      "retrievedAt": "2026-12-27T00:00:00Z",
+      "reviewedAt": "2026-12-27T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cuda": {
+          "compute": 12
+        }
+      }
+    },
+    {
+      "id": "nvidia-rtx5070-linux-driver",
+      "subjectId": "opendb-ad2dd5e9-8853-49cb-857e-f1d80e3a5d13",
+      "manufacturer": "NVIDIA",
+      "url": "https://download.nvidia.com/XFree86/Linux-x86_64/570.133.07/README/supportedchips.html",
+      "retrievedAt": "2026-12-27T00:00:00Z",
+      "reviewedAt": "2026-12-27T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "osSupport": [
+          {
+            "family": "linux",
+            "state": "driver",
+            "minDriver": "570.133.07"
+          }
+        ]
+      },
+      "firmwareOrDriver": "570.133.07"
+    },
+    {
+      "id": "nvidia-rtx5070-windows-driver",
+      "subjectId": "opendb-ad2dd5e9-8853-49cb-857e-f1d80e3a5d13",
+      "manufacturer": "NVIDIA",
+      "url": "https://www.nvidia.com/en-us/geforce/news/geforce-rtx-5070-game-ready-driver/",
+      "retrievedAt": "2026-12-27T00:00:00Z",
+      "reviewedAt": "2026-12-27T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "osSupport": [
+          {
+            "family": "windows",
+            "versions": ["10", "11"],
+            "state": "driver",
+            "minDriver": "572.70"
+          }
+        ]
+      },
+      "firmwareOrDriver": "572.70"
+    },
+    {
+      "id": "kingston-fury-kf560c30bbek2-32",
+      "subjectId": "opendb-912ddf9f-66c0-4e8a-88ac-4a978479bddf",
+      "manufacturer": "Kingston",
+      "url": "https://www.kingston.com/datasheets/KF560C30BBEK2-32.pdf",
+      "retrievedAt": "2026-12-27T00:00:00Z",
+      "reviewedAt": "2026-12-27T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "jedecMtps": 4800,
+        "dimmHeightMm": 34.9,
+        "registered": false
+      }
+    },
+    {
+      "id": "samsung-990-pro-4tb",
+      "subjectId": "opendb-d99e2186-facb-4b00-9919-a2abbd8e256b",
+      "manufacturer": "Samsung",
+      "url": "https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_pro_datasheet_rev.2.0.pdf",
+      "retrievedAt": "2026-12-27T00:00:00Z",
+      "reviewedAt": "2026-12-27T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "storageLengthMm": 80
+      }
+    },
+    {
+      "id": "wacom-one-14-connections",
+      "subjectId": "wacom-one-14-dtc141",
+      "manufacturer": "Wacom",
+      "url": "https://support.wacom.com/hc/en-us/articles/34981331476759-How-do-I-connect-the-Wacom-One-14-DTC141-to-a-computer",
+      "retrievedAt": "2026-12-27T00:00:00Z",
+      "reviewedAt": "2026-12-27T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "peripheral": {
+          "name": "Wacom One 14 (DTC141)",
+          "display": true,
+          "modes": [
+            {
+              "connection": "USB-C DP Alt Mode",
+              "usbData": "same-port",
+              "externalPower": false
+            },
+            {
+              "connection": "USB-C DP Alt Mode",
+              "usbData": "separate",
+              "externalPower": true,
+              "accessory": "wacom-ack45719z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wacom-one-14-usb-c-power",
+      "subjectId": "wacom-one-14-dtc141",
+      "manufacturer": "Wacom",
+      "url": "https://support.wacom.com/hc/en-us/articles/34980635696279-What-is-the-power-requirements-to-use-a-single-USB-C-connection-with-the-Wacom-One-14-DTC141",
+      "retrievedAt": "2026-12-27T00:00:00Z",
+      "reviewedAt": "2026-12-27T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "peripheralBusPowerWatts": 7.5
+      }
+    },
+    {
+      "id": "wacom-one-14-screen",
+      "subjectId": "wacom-one-14-dtc141",
+      "manufacturer": "Wacom",
+      "url": "https://estore.wacom.com/media/catalog/product/d/t/dtc141_fiche_2380979_en.pdf",
+      "retrievedAt": "2026-12-27T00:00:00Z",
+      "reviewedAt": "2026-12-27T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "peripheralScreen": {
+          "width": 1920,
+          "height": 1080,
+          "hz": 60
+        }
+      }
+    },
+    {
+      "id": "wacom-converter-kit",
+      "subjectId": "wacom-ack45719z",
+      "manufacturer": "Wacom",
+      "url": "https://estore.wacom.com/en-us/wacom-converter-kit-ack45719z.html",
+      "retrievedAt": "2026-12-27T00:00:00Z",
+      "reviewedAt": "2026-12-27T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "adapter": {
+          "to": "USB-C DP Alt Mode",
+          "from": "HDMI"
+        }
+      }
+    },
+    {
+      "id": "wacom-one-14-windows",
+      "subjectId": "wacom-one-14-dtc141",
+      "manufacturer": "Wacom",
+      "url": "https://www.wacom.com/en-us/products/pen-tablets/wacom-one",
+      "retrievedAt": "2026-12-27T00:00:00Z",
+      "reviewedAt": "2026-12-27T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "osSupport": [
+          {
+            "family": "windows",
+            "state": "driver"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nvidia-cuda-blackwell-toolkit",
+      "subjectId": "opendb-ad2dd5e9-8853-49cb-857e-f1d80e3a5d13",
+      "manufacturer": "NVIDIA",
+      "url": "https://docs.nvidia.com/datacenter/tesla/drivers/latest/cuda-toolkit-driver-and-architecture-matrix.html",
+      "retrievedAt": "2026-12-27T00:00:00Z",
+      "reviewedAt": "2026-12-27T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cudaToolkits": ["12.8"]
+      }
+    },
+    {
+      "id": "microsoft-windows-11-platform",
+      "subjectId": "windows-11",
+      "manufacturer": "Microsoft",
+      "url": "https://learn.microsoft.com/en-us/windows/whats-new/windows-11-requirements",
+      "retrievedAt": "2026-12-27T00:00:00Z",
+      "reviewedAt": "2026-12-27T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "platformFirmware": {
+          "uefi": true,
+          "secureBootCapable": true,
+          "tpmVersion": 2
+        }
+      }
+    },
+    {
+      "id": "linux-iwlwifi-ax210",
+      "subjectId": "Intel Wi-Fi 6E AX210",
+      "manufacturer": "Linux Wireless project",
+      "url": "https://wireless.docs.kernel.org/en/latest/en/users/drivers/iwlwifi.html",
+      "retrievedAt": "2026-12-27T00:00:00Z",
+      "reviewedAt": "2026-12-27T00:00:00Z",
+      "license": "Documented hardware facts only. Consult the source for reuse terms.",
+      "status": "reviewed",
+      "facts": {
+        "osSupport": [
+          {
+            "family": "linux",
+            "state": "firmware",
+            "firmware": "linux-firmware",
+            "minKernel": "5.10"
+          }
+        ]
+      }
+    }
+  ]
+}

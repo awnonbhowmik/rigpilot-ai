@@ -3,48 +3,53 @@
 import { useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { demoComponents } from "@/lib/catalog/demo-provider";
+import { compatibilityEngine } from "@/lib/compatibility/engine";
+import { CompatibilityBadge } from "./manual-compatibility";
 
 const cases = {
   match: {
     label: "Matching sample sockets",
-    verdict: "Sample match",
-    tone: "green",
-    detail: "The processor and motherboard both specify fixture socket A.",
+    ids: ["demo-cpu-a", "demo-board-a"],
   },
   mismatch: {
     label: "Mismatched sample sockets",
-    verdict: "Sample incompatibility",
-    tone: "amber",
-    detail:
-      "The processor specifies fixture socket A. The motherboard specifies fixture socket B.",
+    ids: ["demo-cpu-b", "demo-board-a"],
   },
-  unknown: {
-    label: "Missing socket specification",
-    verdict: "Insufficient information",
-    tone: "neutral",
-    detail:
-      "A socket specification is missing. The example cannot be verified.",
-  },
+  unknown: { label: "Missing socket specification", ids: ["demo-cpu-a"] },
 } as const;
+type Scenario = keyof typeof cases;
+const sampleResults = Object.fromEntries(
+  Object.entries(cases).map(([id, scenario]) => {
+    const draft = demoComponents
+      .filter((part) => scenario.ids.some((partId) => partId === part.id))
+      .map((part) => ({ part, quantity: 1, locked: false }));
+    return [
+      id,
+      compatibilityEngine
+        .evaluate({ draft })
+        .checks.find(({ rule }) => rule === "cpu-socket"),
+    ];
+  }),
+);
 
 export function CompatibilityDemo() {
-  const [scenario, setScenario] = useState<keyof typeof cases>("match");
-  const selected = cases[scenario];
+  const [scenario, setScenario] = useState<Scenario>("match");
+  const result = sampleResults[scenario];
   return (
     <div className="feature-grid">
       <Card className="feature-card">
         <h2>
           <ShieldCheck size={19} /> Sample socket check
         </h2>
+        <p className="muted">Fictional components</p>
         <label className="feature-input">
           Demonstration scenario
           <select
             value={scenario}
-            onChange={(event) => {
-              const next = event.target.value;
-              if (next === "match" || next === "mismatch" || next === "unknown")
-                setScenario(next);
+            onChange={({ target }) => {
+              if (Object.hasOwn(cases, target.value))
+                setScenario(target.value as Scenario);
             }}
           >
             {Object.entries(cases).map(([id, item]) => (
@@ -55,11 +60,13 @@ export function CompatibilityDemo() {
           </select>
         </label>
       </Card>
-      <Card className="feature-card feature-output" aria-live="polite">
-        <h2>CPU and motherboard</h2>
-        <Badge tone={selected.tone}>{selected.verdict}</Badge>
-        <p>{selected.detail}</p>
-      </Card>
+      {result && (
+        <Card className="feature-card feature-output" aria-live="polite">
+          <h2>CPU and motherboard</h2>
+          <CompatibilityBadge status={result.status} />
+          <p>{result.summary}</p>
+        </Card>
+      )}
     </div>
   );
 }

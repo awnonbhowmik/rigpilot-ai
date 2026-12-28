@@ -52,6 +52,9 @@ export const processorSchema = componentBase.extend({
   baseClockGhz: z.number().positive().optional(),
   boostClockGhz: z.number().positive().optional(),
   supportedMemory: z.array(memoryGeneration).optional(),
+  memoryMaxGiB: positiveInteger.optional(),
+  memoryChannels: positiveInteger.optional(),
+  ecc: z.boolean().optional(),
 });
 export const graphicsCardSchema = componentBase.extend({
   kind: z.literal("gpu"),
@@ -88,6 +91,7 @@ export const motherboardSchema = componentBase.extend({
   networking: z.array(label).optional(),
   usbPorts: z.array(label).optional(),
   biosFlashback: z.boolean().optional(),
+  ecc: z.boolean().optional(),
 });
 export const memorySchema = componentBase.extend({
   kind: z.literal("memory"),
@@ -97,6 +101,9 @@ export const memorySchema = componentBase.extend({
   speedMtps: positiveInteger.optional(),
   formFactor: label.optional(),
   casLatency: positiveInteger.optional(),
+  ecc: z.boolean().optional(),
+  registered: z.boolean().optional(),
+  dimmHeightMm: z.number().positive().optional(),
   voltage: z.number().positive().optional(),
   profiles: z.array(label).optional(),
 });
