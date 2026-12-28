@@ -25,7 +25,10 @@
     "architecture": "Zen 4",
     "baseClockGhz": 3.8,
     "boostClockGhz": 5.1,
-    "supportedMemory": ["DDR5"]
+    "supportedMemory": ["DDR5"],
+    "memoryMaxGiB": 128,
+    "memoryChannels": 2,
+    "ecc": true
   },
   {
     "id": "opendb-19fbd8f2-a226-4b83-9e5d-683db638d337",
@@ -52,7 +55,10 @@
     "architecture": "Alder Lake",
     "baseClockGhz": 2.5,
     "boostClockGhz": 4.4,
-    "supportedMemory": ["DDR5", "DDR4"]
+    "supportedMemory": ["DDR5", "DDR4"],
+    "memoryMaxGiB": 128,
+    "memoryChannels": 2,
+    "ecc": false
   },
   {
     "id": "opendb-4dcfffec-423b-4052-8aca-db6c0f84bb43",
@@ -84,7 +90,10 @@
     "architecture": "Zen 4",
     "baseClockGhz": 4.2,
     "boostClockGhz": 5,
-    "supportedMemory": ["DDR5"]
+    "supportedMemory": ["DDR5"],
+    "memoryMaxGiB": 128,
+    "memoryChannels": 2,
+    "ecc": true
   },
   {
     "id": "opendb-ad2dd5e9-8853-49cb-857e-f1d80e3a5d13",
@@ -222,7 +231,8 @@
       "1 × USB 3.2 Gen 1 header",
       "1 × USB 3.2 Gen 2 header"
     ],
-    "biosFlashback": true
+    "biosFlashback": true,
+    "ecc": false
   },
   {
     "id": "opendb-3a4791ed-2415-439c-a97e-43dd1e761880",
@@ -266,7 +276,8 @@
       "2 × USB 2.0 header",
       "2 × USB 3.2 Gen 1 header"
     ],
-    "biosFlashback": false
+    "biosFlashback": false,
+    "ecc": false
   },
   {
     "id": "opendb-36ca7748-ff66-49aa-8862-9aefa066ed50",
@@ -309,7 +320,8 @@
       "1 × USB 2.0 header",
       "2 × USB 3.2 Gen 1 header"
     ],
-    "biosFlashback": true
+    "biosFlashback": true,
+    "ecc": true
   },
   {
     "id": "opendb-df44f9e3-55b3-4986-9d5e-cf3483dbeb1b",
@@ -335,6 +347,9 @@
     "speedMtps": 6000,
     "formFactor": "288-pin DIMM",
     "casLatency": 30,
+    "ecc": false,
+    "registered": false,
+    "dimmHeightMm": 44,
     "voltage": 1.4,
     "profiles": ["XMP", "EXPO"]
   },
@@ -358,7 +373,9 @@
     "moduleCount": 2,
     "speedMtps": 2133,
     "formFactor": "288-pin DIMM",
-    "casLatency": 15
+    "casLatency": 15,
+    "ecc": false,
+    "registered": false
   },
   {
     "id": "opendb-912ddf9f-66c0-4e8a-88ac-4a978479bddf",
@@ -384,6 +401,9 @@
     "speedMtps": 6000,
     "formFactor": "288-pin DIMM",
     "casLatency": 30,
+    "ecc": false,
+    "registered": false,
+    "dimmHeightMm": 34.9,
     "voltage": 1.4,
     "profiles": ["XMP", "EXPO"]
   },

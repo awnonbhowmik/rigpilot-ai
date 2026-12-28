@@ -1,4 +1,5 @@
 import { demoSource } from "@/config/demo";
+import { componentSchema } from "@/schemas/domain";
 import { createMemoryCatalog } from "./memory-provider";
 
 const source = { ...demoSource, reference: "catalog-demo-v1" };
@@ -81,11 +82,7 @@ const entries = [
     supportedSockets: ["Fixture A"],
   },
 ];
-export const demoCatalog = createMemoryCatalog(
-  "demo",
-  entries.map((item) => ({
-    ...item,
-    source,
-    manufacturer: "RigPilot Fixtures",
-  })),
+export const demoComponents = entries.map((item) =>
+  componentSchema.parse({ ...item, source, manufacturer: "RigPilot Fixtures" }),
 );
+export const demoCatalog = createMemoryCatalog("demo", demoComponents);

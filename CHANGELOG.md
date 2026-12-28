@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added a deterministic, quantity-aware compatibility engine with versioned hardware evidence and explicit incomplete and incompatible outcomes.
+- Added detailed Compatibility Checker reports, Manual Builder findings and opt-in replacements, and draft compatibility filters in the catalog.
+- Added optional normalized memory specifications and a bounded administrator catalog pilot.
+
 - Added single-owner GitHub OAuth, expiring PostgreSQL sessions, and private retailer endpoints.
 - Added free-plan checks, atomic quota reservations, retailer matching, shipping evidence, and optional private normalized caching.
 - Added live Deal Finder, quote selection, manual offers, retailer groups, and itemized build estimates.

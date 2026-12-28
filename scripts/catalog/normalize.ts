@@ -162,6 +162,9 @@ function hardwareSpecs(
         baseClockGhz: positive(performance.base),
         boostClockGhz: positive(performance.boost),
         thermalDesignWatts: int(spec.tdp),
+        ecc: bool(spec.eccSupport),
+        memoryMaxGiB: int(rec(spec.memory).maxSupport),
+        memoryChannels: int(rec(spec.memory).channels),
         integratedGraphics: graphics ? !/^none$/i.test(graphics) : undefined,
         graphicsModel:
           graphics && !/^none$/i.test(graphics) ? graphics : undefined,
@@ -240,6 +243,7 @@ function hardwareSpecs(
         ]),
         biosVersion: name(raw.bios_version),
         biosFlashback: bool(rec(raw.bios_features).flashback),
+        ecc: bool(raw.ecc_support),
       };
     }
     case "RAM": {
@@ -251,6 +255,15 @@ function hardwareSpecs(
         speedMtps: int(raw.speed),
         formFactor: name(raw.form_factor),
         casLatency: int(raw.cas_latency),
+        ecc: z.enum(["ECC", "Non-ECC"]).safeParse(raw.ecc).success
+          ? raw.ecc === "ECC"
+          : undefined,
+        registered: z
+          .enum(["Registered", "Unbuffered"])
+          .safeParse(raw.registered).success
+          ? raw.registered === "Registered"
+          : undefined,
+        dimmHeightMm: positive(raw.height),
         voltage: positive(raw.voltage),
         profiles: stringList(raw.profile_support),
       };

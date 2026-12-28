@@ -2,7 +2,7 @@
 
 RigPilot AI is a personal PC planning workspace designed to run at zero recurring subscription cost. It helps organize budgets, planned components, retailer preferences, and compatibility evidence for gaming, development, Linux, AI/ML, office, NAS, and general-purpose systems.
 
-RigPilot includes a [Hardware Catalog](docs/architecture/hardware-catalog.md) with 24 attributed real parts, separate fictional fixtures, and an optional Neon-backed catalog. Search and filter parts, inspect their technical specifications and source, and assemble a browser-local Manual Builder draft. Preliminary compatibility checks cover CPU socket, memory generation, motherboard form factor and GPU length. An optional owner-only workspace searches approved retailers and lets the owner apply an offer or enter a price manually. Shipping, seller and price evidence retain their original uncertainty.
+RigPilot includes a [Hardware Catalog](docs/architecture/hardware-catalog.md) with 24 attributed real parts, separate fictional fixtures, and an optional Neon-backed catalog. Search and filter parts, inspect their technical specifications and source, and assemble a browser-local Manual Builder draft. The [Compatibility Checker](docs/architecture/hardware-compatibility.md) evaluates quantities, BIOS, memory, storage, expansion, power, fit, cooling, OS/CUDA and displays against versioned evidence. Manual Builder shows findings and replacement choices, and the catalog can filter the current page against the draft. An optional owner-only workspace searches approved retailers and lets the owner apply an offer or enter a price manually. Shipping, seller and price evidence retain their original uncertainty.
 
 The dashboard and AI Builder use labeled demonstrations. Public Deal Finder and the default deployment remain credential-free. See [owner and retailer setup](docs/architecture/retailer-search.md) for the optional live workspace.
 
@@ -72,4 +72,4 @@ The public app serves the attributed noncommercial hardware sample and labeled d
 
 BuildCores OpenDB is pinned and its normalized sample is distributed separately under CC BY-NC-SA 4.0. See the [license and attribution details](docs/architecture/hardware-catalog.md#data-and-license) and the [catalog decision record](docs/decisions/0004-hardware-catalog.md).
 
-The [roadmap](docs/roadmap.md) covers the next milestone on hardware compatibility.
+The [roadmap](docs/roadmap.md) describes the next milestone for requirements interpretation and the later build optimizer.

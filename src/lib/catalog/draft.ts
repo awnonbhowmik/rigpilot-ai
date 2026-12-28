@@ -30,6 +30,7 @@ export type Draft = z.infer<typeof draftSchema>;
 
 export type DraftAction =
   | { type: "add"; part: Component }
+  | { type: "replace" | "update"; id: string; part: Component }
   | { type: "remove" | "toggle-lock"; id: string }
   | { type: "quantity"; id: string; quantity: number };
 
@@ -65,6 +66,27 @@ export function editDraft(
     };
   if (current.locked)
     return { draft, error: "Unlock this part before changing it." };
+  if (action.type === "replace" || action.type === "update") {
+    const part = action.part;
+    if (
+      part.kind !== current.part.kind ||
+      (action.type === "update" &&
+        (part.id !== current.part.id || current.part.source.mode !== "user"))
+    )
+      return {
+        draft,
+        error: "Select a valid replacement or edit a user-entered part.",
+      };
+    const next = draft.map((entry) =>
+      entry === current ? { ...entry, part } : entry,
+    );
+    return draftSchema.safeParse(next).success
+      ? { draft: next }
+      : {
+          draft,
+          error: "This part is already selected or has invalid specifications.",
+        };
+  }
   if (action.type === "remove")
     return { draft: draft.filter((entry) => entry !== current) };
   if (action.type !== "quantity") return { draft };

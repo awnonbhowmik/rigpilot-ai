@@ -1,5 +1,6 @@
 "use client";
 
+import { saveCompatibilitySettings } from "./compatibility-store";
 import { useState, type FormEvent } from "react";
 import { ArrowRight, ClipboardCheck, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +23,7 @@ const workloads: Record<BuildRequirements["workload"], string> = {
 
 export function RequirementsForm() {
   const [brief, setBrief] = useState<BuildRequirements | null>(null);
+  const [saved, setSaved] = useState("");
   const [error, setError] = useState("");
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -35,6 +37,7 @@ export function RequirementsForm() {
       preferences: defaultRetailerPreferences,
       lockedComponentIds: [],
     });
+    setSaved("");
     setBrief(result.success ? result.data : null);
     setError(
       result.success
@@ -125,6 +128,21 @@ export function RequirementsForm() {
               </div>
             </dl>
             <p className="brief-notes">{brief.notes}</p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                const result = saveCompatibilitySettings({
+                  requirements: brief,
+                });
+                setSaved(
+                  result.error ?? "Build brief applied to the Manual Builder.",
+                );
+              }}
+            >
+              Apply brief to Manual Builder
+            </Button>
+            {saved && <p role="status">{saved}</p>}
           </>
         ) : (
           <p>

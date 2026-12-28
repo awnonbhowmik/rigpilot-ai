@@ -31,3 +31,35 @@ it("provides a credential-free health response without caching", async () => {
     mode: "demonstration",
   });
 });
+
+it("applies a validated credential-free requirements brief to the local compatibility report", async () => {
+  const { ManualCompatibility } =
+    await import("@/components/builder/manual-compatibility");
+  render(
+    <>
+      <RequirementsForm />
+      <ManualCompatibility />
+    </>,
+  );
+  fireEvent.change(screen.getByLabelText("Budget (USD)"), {
+    target: { value: "1000" },
+  });
+  fireEvent.change(screen.getByLabelText("Operating system"), {
+    target: { value: "linux" },
+  });
+  fireEvent.change(screen.getByLabelText("What do you need this PC to do?"), {
+    target: { value: "Linux workstation" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Preview build brief" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Apply brief to Manual Builder" }),
+  );
+  expect(
+    screen.getByText("Build brief applied to the Manual Builder."),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText("Operating system and CPU architecture"),
+  ).toBeInTheDocument();
+  expect(screen.getByText("Incomplete or blocked")).toBeInTheDocument();
+  localStorage.clear();
+});

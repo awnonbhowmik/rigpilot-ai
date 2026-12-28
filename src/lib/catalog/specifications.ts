@@ -12,6 +12,9 @@ const primarySpecs: Record<Component["kind"], [string, string][]> = {
     ["integratedGraphics", "Integrated graphics"],
     ["graphicsModel", "Graphics model"],
     ["supportedMemory", "Supported memory"],
+    ["memoryMaxGiB", "Maximum RAM (GiB)"],
+    ["memoryChannels", "Memory channels"],
+    ["ecc", "ECC support"],
   ],
   gpu: [
     ["graphicsProcessor", "Graphics processor"],
@@ -45,6 +48,7 @@ const primarySpecs: Record<Component["kind"], [string, string][]> = {
     ["usbPorts", "USB connectivity"],
     ["biosVersion", "BIOS support version"],
     ["biosFlashback", "BIOS flashback"],
+    ["ecc", "ECC support"],
   ],
   memory: [
     ["generation", "RAM generation"],
@@ -55,6 +59,9 @@ const primarySpecs: Record<Component["kind"], [string, string][]> = {
     ["casLatency", "CAS latency"],
     ["voltage", "Voltage (V)"],
     ["profiles", "Memory profiles"],
+    ["ecc", "Error correction"],
+    ["registered", "Registered memory"],
+    ["dimmHeightMm", "Module height (mm)"],
   ],
   storage: [
     ["storageType", "Drive type"],

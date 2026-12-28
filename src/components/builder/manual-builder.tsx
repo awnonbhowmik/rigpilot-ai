@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { LockKeyhole, Plus, Search, Trash2, UnlockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -11,16 +11,51 @@ import { categoryLabels, componentKinds } from "@/lib/catalog/categories";
 import { quantityLimit, type DraftAction } from "@/lib/catalog/draft";
 import { CustomPartForm } from "./custom-part-form";
 import { useManualDraft, updateManualDraft } from "./draft-store";
-import { ManualCompatibility } from "./manual-compatibility";
+import {
+  CompatibilityBadge,
+  CompatibilityFindings,
+  useCompatibilityReport,
+} from "./manual-compatibility";
+import { CompatibilityOptions } from "./compatibility-options";
+import { useCompatibilitySettings } from "./compatibility-store";
+import { replacements } from "@/lib/compatibility/recommendations";
+import type { Component } from "@/types/domain";
 import {
   BuildPricing,
   PartPrice,
   useOwnerPricing,
 } from "@/components/retailers/manual-pricing";
 
-export function ManualBuilder({ owner = false }: { owner?: boolean }) {
+export function ManualBuilder({
+  owner = false,
+  sample = [],
+}: {
+  owner?: boolean;
+  sample?: Component[];
+}) {
   const draft = useManualDraft();
   const pricing = useOwnerPricing(owner);
+  const report = useCompatibilityReport(draft);
+  const settings = useCompatibilitySettings();
+  const [editing, setEditing] = useState<Component>();
+  const suggestions = useMemo(
+    () =>
+      new Map(
+        draft
+          .filter(({ part }) =>
+            report.checks.some(
+              (check) =>
+                check.affected.includes(part.id) &&
+                check.status === "incompatible",
+            ),
+          )
+          .map(({ part }) => [
+            part.id,
+            replacements({ draft, ...settings }, part, sample),
+          ]),
+      ),
+    [draft, report, sample, settings],
+  );
   const [message, setMessage] = useState("");
   const empty = componentKinds.filter(
     (kind) => !draft.some(({ part }) => part.kind === kind),
@@ -93,6 +128,34 @@ export function ManualBuilder({ owner = false }: { owner?: boolean }) {
                         <SourceBadge part={part} />
                       </div>
                       <div className="draft-controls">
+                        {(() => {
+                          const matches = report.checks.filter((check) =>
+                            check.affected.includes(part.id),
+                          );
+                          const finding =
+                            matches.find(
+                              (check) => check.status === "incompatible",
+                            ) ??
+                            matches.find((check) => check.blocksCompletion) ??
+                            matches.find(
+                              (check) => check.status === "warning",
+                            ) ??
+                            matches.find(
+                              (check) => check.status === "verified",
+                            );
+                          return (
+                            finding && (
+                              <CompatibilityBadge
+                                status={
+                                  finding.blocksCompletion &&
+                                  finding.status !== "incompatible"
+                                    ? "insufficient-information"
+                                    : finding.status
+                                }
+                              />
+                            )
+                          );
+                        })()}
                         {max > 1 && (
                           <label>
                             Quantity{" "}
@@ -145,6 +208,49 @@ export function ManualBuilder({ owner = false }: { owner?: boolean }) {
                           <Trash2 size={15} />
                         </Button>
                       </div>
+                      {part.source.mode === "user" && !locked && (
+                        <Button
+                          size="sm"
+                          type="button"
+                          variant="outline"
+                          onClick={() => setEditing(part)}
+                        >
+                          Edit specifications
+                        </Button>
+                      )}
+                      {!!suggestions.get(part.id)?.length && (
+                        <details>
+                          <summary>Suggested replacements</summary>
+                          <ul>
+                            {suggestions
+                              .get(part.id)
+                              ?.map(({ part: alternate, candidate }) => (
+                                <li key={alternate.id}>
+                                  <strong>{alternate.name}</strong>
+                                  <p className="muted">
+                                    {candidate.status === "verified"
+                                      ? "Verified for applicable checks"
+                                      : "No known conflicts. Verify remaining evidence."}
+                                  </p>
+                                  <Button
+                                    size="sm"
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() =>
+                                      apply({
+                                        type: "replace",
+                                        id: part.id,
+                                        part: alternate,
+                                      })
+                                    }
+                                  >
+                                    Replace with {alternate.name}
+                                  </Button>
+                                </li>
+                              ))}
+                          </ul>
+                        </details>
+                      )}
                       {owner && <PartPrice part={part} pricing={pricing} />}
                       <details>
                         <summary>Selected specifications</summary>
@@ -158,9 +264,18 @@ export function ManualBuilder({ owner = false }: { owner?: boolean }) {
           );
         })}
       </div>
-      <CustomPartForm onUpdate={setMessage} />
+      <CustomPartForm
+        key={editing?.id ?? "new"}
+        current={editing}
+        onUpdate={setMessage}
+        onDone={() => setEditing(undefined)}
+      />
       {owner && <BuildPricing draft={draft} pricing={pricing} />}
-      <ManualCompatibility />
+      <CompatibilityOptions />
+      <CompatibilityFindings draft={draft} result={report} />
+      <Button asChild variant="outline">
+        <Link href="/compatibility">Open Compatibility Checker</Link>
+      </Button>
     </>
   );
 }

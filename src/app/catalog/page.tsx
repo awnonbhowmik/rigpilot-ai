@@ -12,12 +12,8 @@ import { PageHeading } from "@/components/layout/page-heading";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CatalogFilters } from "@/components/catalog/catalog-filters";
-import {
-  CatalogAttribution,
-  SourceBadge,
-  SourceDate,
-} from "@/components/catalog/source-info";
-import { categoryLabels } from "@/lib/catalog/categories";
+import { CatalogAttribution } from "@/components/catalog/source-info";
+import { CompatibilityResults } from "@/components/catalog/compatibility-results";
 import { catalogFor } from "@/lib/catalog/catalog.server";
 import { parseCatalogSearch, type CatalogSearch } from "@/schemas/catalog";
 
@@ -129,43 +125,7 @@ export default async function CatalogPage({
           }
         />
       ) : (
-        <div className="catalog-result-grid">
-          {response.items.map((part) => (
-            <Card className="feature-card catalog-result" key={part.id}>
-              <div className="catalog-card-top">
-                <span className="catalog-category">
-                  {categoryLabels[part.kind]}
-                </span>
-                <SourceBadge part={part} />
-              </div>
-              <h2>
-                <Link
-                  prefetch={false}
-                  href={`/catalog/${part.id}${demo ? "?source=demo" : ""}`}
-                >
-                  {part.name}
-                </Link>
-              </h2>
-              <p className="muted">
-                {[part.manufacturer, part.model].filter(Boolean).join(" · ") ||
-                  "Manufacturer and model unknown"}
-              </p>
-              {part.source.mode === "external" && (
-                <small className="muted">
-                  Snapshot from <SourceDate date={part.source.retrievedAt} />
-                </small>
-              )}
-              <Link
-                className="section-link"
-                prefetch={false}
-                href={`/catalog/${part.id}${demo ? "?source=demo" : ""}`}
-                aria-label={`Specifications for ${part.name}`}
-              >
-                View specifications <ArrowRight size={15} />
-              </Link>
-            </Card>
-          ))}
-        </div>
+        <CompatibilityResults items={response.items} demo={demo} />
       )}
       {response && (result.data.page > 1 || response.hasNext) && (
         <nav className="catalog-pagination" aria-label="Catalog pages">

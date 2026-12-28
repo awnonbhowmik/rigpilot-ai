@@ -6,6 +6,7 @@ import manifest from "../../data/buildcores/manifest.json";
 import { openPinnedSource } from "./source";
 import { processCatalog, type ImportIssue } from "./pipeline";
 import { catalogStats, importCatalog } from "./store";
+import { selectedPaths } from "./selection";
 import { openAdminDatabase } from "./database";
 
 async function main() {
@@ -19,6 +20,7 @@ async function main() {
       local: { type: "boolean" },
       source: { type: "string" },
       snapshot: { type: "string" },
+      selection: { type: "string" },
     },
   });
   if (
@@ -31,10 +33,11 @@ async function main() {
     command === "dry-run" || command === "import"
       ? await openPinnedSource(values.source ?? ".rigpilot/opendb")
       : undefined;
+  const paths = read ? await selectedPaths(values.selection) : manifest.paths;
   if (command === "dry-run" && read) {
     const parts: Component[] = [];
     const issues: ImportIssue[] = [];
-    const summary = await processCatalog(manifest.paths, read, {
+    const summary = await processCatalog(paths, read, {
       async write(batch) {
         if (values.snapshot) parts.push(...batch);
         return { imported: batch.length, updated: 0, unchanged: 0 };
@@ -64,7 +67,9 @@ async function main() {
     } else if (command === "stats") {
       console.log(JSON.stringify(await catalogStats(admin.db), null, 2));
     } else if (read) {
-      console.log(JSON.stringify(await importCatalog(admin.db, read), null, 2));
+      console.log(
+        JSON.stringify(await importCatalog(admin.db, read, paths), null, 2),
+      );
     }
   } finally {
     await admin.close();
