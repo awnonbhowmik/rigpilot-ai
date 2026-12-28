@@ -75,6 +75,17 @@ test("public workspace controls stay keyboard accessible in both themes", async 
     if (theme === "dark")
       await page.getByRole("button", { name: "Toggle color theme" }).click();
   }
+  await page.setViewportSize({ width: 768, height: 1024 });
+  for (const route of ["/catalog", "/optimizer", "/compare", "/ownership"]) {
+    await page.goto(route);
+    await expect(
+      page.getByRole("button", { name: "Open navigation" }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      route,
+    ).toBeLessThanOrEqual(768);
+  }
 });
 
 test("a signed-in owner can check readiness and revoke the session across tabs", async ({

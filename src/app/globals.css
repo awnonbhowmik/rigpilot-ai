@@ -1101,7 +1101,7 @@ input[type="checkbox"] {
     );
   }
 }
-@media (max-width: 720px) {
+@media (max-width: 820px) {
   .button.mobile-menu,
   .button.mobile-close {
     display: inline-flex;

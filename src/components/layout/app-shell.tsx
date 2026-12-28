@@ -74,7 +74,7 @@ export function AppShell({
 
   useEffect(() => {
     if (!mobileOpen) return;
-    const desktop = window.matchMedia("(min-width: 721px)");
+    const desktop = window.matchMedia("(min-width: 821px)");
     mobileClose.current?.focus();
 
     function closeOnDesktop(event: MediaQueryListEvent) {
