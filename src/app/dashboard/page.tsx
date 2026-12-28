@@ -38,7 +38,7 @@ const stats = [
     value: formatCents(demoBudget.budgetCents, true),
     detail: `${formatCents(budgetRemaining)} remaining`,
     icon: Wallet,
-    tone: "purple",
+    tone: "accent",
     href: "#budget",
   },
   {

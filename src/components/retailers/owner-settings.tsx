@@ -122,7 +122,7 @@ export function OwnerRetailerSettings() {
       </h2>
       {settings ? (
         <>
-          <Badge tone="purple">RigPilot usage</Badge>
+          <Badge tone="accent">RigPilot usage</Badge>
           <UsageSummary settings={settings} />
           <form
             className="feature-form"

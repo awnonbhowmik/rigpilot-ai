@@ -6,7 +6,7 @@ export function Badge({
   tone = "neutral",
   ...props
 }: ComponentProps<"span"> & {
-  tone?: "neutral" | "purple" | "green" | "amber" | "blue";
+  tone?: "neutral" | "accent" | "green" | "amber" | "blue";
 }) {
   return (
     <span

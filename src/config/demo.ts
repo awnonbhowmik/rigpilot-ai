@@ -38,9 +38,9 @@ export const demoBuilds = [
 ] as const;
 
 export const budgetItems = [
-  { label: "Graphics card", cents: 54900, color: "#9676ff" },
-  { label: "Processor", cents: 28900, color: "#627af2" },
-  { label: "Other components", cents: 59050, color: "#345268" },
+  { label: "Graphics card", cents: 54900, color: "var(--chart-primary)" },
+  { label: "Processor", cents: 28900, color: "var(--chart-secondary)" },
+  { label: "Other components", cents: 59050, color: "var(--chart-tertiary)" },
 ] as const;
 export const demoBudget = demoBuilds[0];
 export const budgetRemaining = demoBudget.budgetCents - demoBudget.priceCents;

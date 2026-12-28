@@ -15,7 +15,7 @@ export function EmptyState({
 }) {
   return (
     <Card className="empty-state">
-      <span className="tile tile-purple">
+      <span className="tile tile-accent">
         <Icon size={23} />
       </span>
       <h2>{title}</h2>

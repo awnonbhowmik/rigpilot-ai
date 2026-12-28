@@ -53,7 +53,7 @@ export function OwnerAccess({
 
   return (
     <>
-      <Badge tone={signedIn ? "green" : "purple"}>
+      <Badge tone={signedIn ? "green" : "accent"}>
         {signedIn ? "Owner signed in" : "Demo mode"}
       </Badge>
       {configured ? (

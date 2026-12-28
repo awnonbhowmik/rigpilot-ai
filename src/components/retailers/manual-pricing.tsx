@@ -151,7 +151,7 @@ export function PartPrice({
         <>
           <div className="draft-item-heading">
             <strong>{formatCents(offer.priceCents)}</strong>
-            <Badge tone={offer.source.mode === "user" ? "amber" : "purple"}>
+            <Badge tone={offer.source.mode === "user" ? "amber" : "accent"}>
               {offer.source.mode === "user"
                 ? "User-entered · unverified"
                 : "SerpApi quote"}
