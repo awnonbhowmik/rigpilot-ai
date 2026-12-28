@@ -1,28 +1,30 @@
 import type { Metadata } from "next";
-import { Bell } from "lucide-react";
-import Link from "next/link";
-import { EmptyState } from "@/components/layout/empty-state";
+import { getOwner } from "@/lib/auth/auth.server";
 import { PageHeading } from "@/components/layout/page-heading";
-import { Button } from "@/components/ui/button";
+import { WatchlistWorkspace } from "@/components/tracking/watchlist";
+import { OwnerGate } from "@/components/tracking/shared";
+import { trackingPart } from "@/lib/tracking/catalog.server";
 
 export const metadata: Metadata = { title: "Price Watchlist" };
-export default function WatchlistPage() {
+export default async function TrackingPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const owner = await getOwner();
   return (
     <>
       <PageHeading
         title="Price Watchlist"
-        description="Follow the prices of parts you’re considering."
+        description="Track exact parts, target prices, delivery requirements, and your observed prices."
       />
-      <EmptyState
-        icon={Bell}
-        title="No watched parts"
-        description="Price tracking and alerts are planned for the tracking milestone."
-        action={
-          <Button asChild variant="outline">
-            <Link href="/deals">Browse sample deals</Link>
-          </Button>
-        }
-      />
+      {owner ? (
+        <WatchlistWorkspace
+          initial={await trackingPart((await searchParams).part)}
+        />
+      ) : (
+        <OwnerGate />
+      )}
     </>
   );
 }

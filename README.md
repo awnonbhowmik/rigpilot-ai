@@ -4,11 +4,13 @@ RigPilot AI is a personal PC planning workspace designed to run at zero recurrin
 
 RigPilot includes a [Hardware Catalog](docs/architecture/hardware-catalog.md) with 24 attributed real parts, separate fictional fixtures, and an optional Neon-backed catalog. Search and filter parts, inspect their technical specifications and source, and assemble a browser-local Manual Builder draft. The [Compatibility Checker](docs/architecture/hardware-compatibility.md) evaluates quantities, BIOS, memory, storage, expansion, power, fit, cooling, OS/CUDA and displays against versioned evidence. Manual Builder shows findings and replacement choices, and the catalog can filter the current page against the draft. An optional owner-only workspace searches approved retailers and lets the owner apply an offer or enter a price manually. Shipping, seller and price evidence retain their original uncertainty.
 
-The dashboard uses labeled demonstrations. The [AI Builder](docs/architecture/ai-requirements.md) interprets build requests in the browser, then lets users edit and confirm compatibility requirements. The default deployment and public Deal Finder remain credential-free. See [owner and retailer setup](docs/architecture/retailer-search.md) for the optional live workspace.
+Public visitors see the demonstration dashboard. The signed-in owner sees saved builds, buying progress, inventory, watches, and quota status. The [AI Builder](docs/architecture/ai-requirements.md) interprets build requests in the browser, then lets users edit and confirm compatibility requirements. The default deployment and public Deal Finder remain credential-free. See [owner and retailer setup](docs/architecture/retailer-search.md) for the optional live workspace.
 
 Optional Ollama inference uses a signed-in, loopback development session. Gemini is disabled for this personal application under the current provider terms. See the [configuration and privacy guide](docs/architecture/ai-requirements.md) for local setup and the cloud policy.
 
 The [Build Optimizer](docs/architecture/build-optimization.md) generates bounded configurations from a confirmed brief. Its separate 131-part pool loads on demand. Compare up to three results and apply a reviewed configuration to Manual Builder. Existing owner controls govern optional live quote discovery.
+
+The [private tracking workspace](docs/architecture/private-tracking.md) connects saved build revisions, inventory allocations, purchase accounting, price history and opt-in alerts. Manual Builder, Build Optimizer, and the 131-part optimizer catalog can feed the workspace. Production needs the owner database migration and runtime grants.
 
 ## Stack and architecture
 
@@ -76,4 +78,4 @@ The public app serves the attributed noncommercial hardware sample and labeled d
 
 BuildCores OpenDB is pinned and its normalized sample is distributed separately under CC BY-NC-SA 4.0. See the [license and attribution details](docs/architecture/hardware-catalog.md#data-and-license) and the [catalog decision record](docs/decisions/0004-hardware-catalog.md).
 
-The [roadmap](docs/roadmap.md) describes upcoming private inventory, pricing history, and benchmarking work.
+The [roadmap](docs/roadmap.md) describes the next benchmarking and ownership-cost milestone.

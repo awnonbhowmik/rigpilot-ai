@@ -53,3 +53,7 @@ export function rememberApplied(
 ) {
   update({ ...state, applied: { build, input } });
 }
+
+export function clearOptimization() {
+  update(empty);
+}

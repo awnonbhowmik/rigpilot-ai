@@ -10,6 +10,7 @@ import { SpecList } from "@/components/catalog/spec-list";
 import { categoryLabels, componentKinds } from "@/lib/catalog/categories";
 import { quantityLimit, type DraftAction } from "@/lib/catalog/draft";
 import { AppliedOptimizationCosts } from "@/components/optimizer/applied-costs";
+import { DraftSaveButton } from "@/components/tracking/builds";
 import { CustomPartForm } from "./custom-part-form";
 import { useManualDraft, updateManualDraft } from "./draft-store";
 import {
@@ -73,6 +74,7 @@ export function ManualBuilder({
 
   return (
     <>
+      {owner && <DraftSaveButton />}
       <div className="draft-summary">
         <p>
           <strong>

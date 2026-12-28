@@ -1,21 +1,30 @@
 import type { Metadata } from "next";
-import { ClipboardList } from "lucide-react";
-import { EmptyState } from "@/components/layout/empty-state";
+import { getOwner } from "@/lib/auth/auth.server";
 import { PageHeading } from "@/components/layout/page-heading";
+import { PurchaseWorkspace } from "@/components/tracking/purchases";
+import { OwnerGate } from "@/components/tracking/shared";
+import { trackingPart } from "@/lib/tracking/catalog.server";
 
 export const metadata: Metadata = { title: "Purchase Tracker" };
-export default function PurchasesPage() {
+export default async function TrackingPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const owner = await getOwner();
   return (
     <>
       <PageHeading
         title="Purchase Tracker"
-        description="Review the costs of parts you’ve purchased."
+        description="Record actual purchases, delivery, refunds, and inventory intake."
       />
-      <EmptyState
-        icon={ClipboardList}
-        title="No purchases recorded"
-        description="Purchase tracking will become available with persistent inventory."
-      />
+      {owner ? (
+        <PurchaseWorkspace
+          initial={await trackingPart((await searchParams).part)}
+        />
+      ) : (
+        <OwnerGate />
+      )}
     </>
   );
 }

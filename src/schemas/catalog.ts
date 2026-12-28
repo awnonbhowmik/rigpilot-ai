@@ -3,7 +3,7 @@ import { componentKinds, specFilters } from "@/lib/catalog/categories";
 import { componentSchema } from "./domain";
 
 export const catalogIdSchema = z.string().regex(/^[a-z0-9-]{1,120}$/);
-export const catalogViewSchema = z.enum(["hardware", "demo"]);
+export const catalogViewSchema = z.enum(["hardware", "demo", "optimizer"]);
 export const catalogSearchSchema = z
   .object({
     name: z.string().trim().max(80).default(""),
