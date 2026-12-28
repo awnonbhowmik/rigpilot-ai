@@ -32,6 +32,10 @@ const componentBase = z.object({
   manufacturer: label.optional(),
   model: label.optional(),
   modelNumbers: z.array(label).max(16).optional(),
+  gtins: z
+    .array(z.string().regex(/^\d{8,14}$/))
+    .max(16)
+    .optional(),
   releaseYear: z.int().min(1970).max(2100).optional(),
   productUrl: httpsUrl.optional(),
   source: sourceSchema,
@@ -146,14 +150,15 @@ export const componentSchema = z.discriminatedUnion("kind", [
   coolingSchema,
 ]);
 export const retailerSchema = z.object({ id, name: label });
-const condition = z.enum(["new", "used", "refurbished"]);
+export const offerCondition = z.enum(["new", "used", "refurbished", "unknown"]);
+const ownedCondition = z.enum(["new", "used", "refurbished"]);
 export const retailerOfferSchema = z.object({
   id,
   componentId: id,
   retailerId: id,
   seller: label.optional(),
   marketplace: z.boolean().nullable(),
-  condition,
+  condition: offerCondition,
   priceCents: centsSchema,
   currency: z.literal("USD"),
   shippingCents: centsSchema.nullable(),
@@ -173,7 +178,7 @@ export const priceHistorySchema = z.object({
   currency: z.literal("USD"),
   priceCents: centsSchema,
   shippingCents: centsSchema.nullable(),
-  condition,
+  condition: offerCondition,
   observedAt: dateTime,
   source: sourceSchema,
 });
@@ -189,7 +194,7 @@ export const benchmarkSchema = z.object({
 export const userPreferencesSchema = z.object({
   allowedRetailers: z.array(id).min(1).max(40),
   excludedRetailers: z.array(id).max(40),
-  conditions: z.array(condition).min(1).max(3),
+  conditions: z.array(offerCondition).min(1).max(4),
   requireFreeHomeDelivery: z.boolean(),
   deliveryZip: z
     .string()
@@ -289,7 +294,7 @@ export const hardwareInventorySchema = z.object({
   id,
   componentId: id,
   quantity,
-  condition,
+  condition: ownedCondition,
   purchased: z.boolean(),
   lockedForBuild: z.boolean(),
 });

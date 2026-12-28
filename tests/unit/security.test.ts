@@ -12,7 +12,9 @@ describe("the server environment", () => {
     ).toMatchObject({
       RIGPILOT_MODE: "demo",
       AI_MONTHLY_REQUEST_LIMIT: 0,
-      RETAILER_MONTHLY_REQUEST_LIMIT: 0,
+      RETAILER_MONTHLY_REQUEST_LIMIT: 200,
+      RETAILER_HOURLY_REQUEST_LIMIT: 20,
+      RETAILER_LIVE_ENABLED: "false",
       PROVIDER_CACHE_TTL_SECONDS: 0,
       DATABASE_URL: undefined,
       GEMINI_API_KEY: undefined,

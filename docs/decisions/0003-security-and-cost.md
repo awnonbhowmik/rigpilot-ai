@@ -1,6 +1,6 @@
 # ADR 0003 · Demo isolation, private owner access, and quotas
 
-Status: Demo isolated. Owner authentication and live provider rollout designed for future implementation.
+Status: Phase 1 demo design. Phase 3 implements the owner and quota controls in [ADR 0005](0005-private-retailer-search.md).
 
 Phase 1 ships fixtures and a narrow health endpoint. The environment schema accepts demo mode. Provider keys and database credentials have no effect on routing. The quota helper provides bounded in-process caching, UTC monthly limits, and concurrent request deduplication for development or controlled fixture use. Restarting or scaling a process resets its counters, so the helper is unsuitable as the sole live usage control.
 

@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { Settings2, Tag } from "lucide-react";
 import { useState } from "react";
-import { demoDeals } from "@/config/demo";
 import { retailers } from "@/config/retailers";
-import { matchesRetailerPreferences } from "@/lib/retailers/provider";
+import { browseDemoDeals } from "@/lib/retailers/demo-provider";
 import { useRetailerPreferences } from "@/lib/retailers/preferences-store";
 import { DealList } from "./deal-list";
 import { Card } from "@/components/ui/card";
@@ -15,15 +14,11 @@ export function DealFilters() {
   const preferences = useRetailerPreferences();
   const [retailer, setRetailer] = useState("");
   const [freeShipping, setFreeShipping] = useState(false);
-  const deals = demoDeals.filter(
-    ({ offer }) =>
-      (!retailer || offer.retailerId === retailer) &&
-      matchesRetailerPreferences(offer, {
-        ...preferences,
-        requireFreeHomeDelivery:
-          freeShipping || preferences.requireFreeHomeDelivery,
-      }),
-  );
+  const deals = browseDemoDeals({
+    ...preferences,
+    requireFreeHomeDelivery:
+      freeShipping || preferences.requireFreeHomeDelivery,
+  }).filter(({ offer }) => !retailer || offer.retailerId === retailer);
 
   return (
     <Card className="feature-card">

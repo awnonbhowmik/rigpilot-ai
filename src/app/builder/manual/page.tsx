@@ -1,3 +1,4 @@
+import { getOwner } from "@/lib/auth/auth.server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Search } from "lucide-react";
@@ -7,7 +8,8 @@ import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Manual Builder" };
 
-export default function ManualBuilderPage() {
+export default async function ManualBuilderPage() {
+  const owner = Boolean(await getOwner());
   return (
     <>
       <PageHeading
@@ -21,7 +23,7 @@ export default function ManualBuilderPage() {
           </Button>
         }
       />
-      <ManualBuilder />
+      <ManualBuilder owner={owner} />
     </>
   );
 }

@@ -1,27 +1,28 @@
+import type { RetailerResult } from "@/schemas/retailer";
 import type { Component, RetailerOffer, UserPreferences } from "@/types/domain";
+
+export type ReserveRetailerCall = (
+  stage: "shopping" | "product",
+) => Promise<void>;
 
 export interface RetailerSearchProvider {
   readonly id: string;
   search(
     input: {
-      component: Pick<Component, "id" | "name" | "model">;
+      component: Component;
       preferences: UserPreferences;
+      refresh: boolean;
+      maxCalls: number;
     },
-    signal?: AbortSignal,
-  ): Promise<RetailerOffer[]>;
+    reserve: ReserveRetailerCall,
+  ): Promise<RetailerResult[]>;
 }
 
 export function matchesRetailerPreferences(
   offer: RetailerOffer,
   preferences: UserPreferences,
 ) {
-  if (
-    !preferences.allowedRetailers.includes(offer.retailerId) ||
-    preferences.excludedRetailers.includes(offer.retailerId) ||
-    !preferences.conditions.includes(offer.condition) ||
-    (!preferences.allowMarketplace && offer.marketplace !== false)
-  )
-    return false;
+  if (!matchesSellerAndRetailer(offer, preferences)) return false;
 
   const hasMembership =
     !offer.membership || preferences.memberships.includes(offer.membership);
@@ -41,4 +42,16 @@ export function matchesRetailerPreferences(
   )
     return false;
   return true;
+}
+
+export function matchesSellerAndRetailer(
+  offer: RetailerOffer,
+  preferences: UserPreferences,
+) {
+  return (
+    preferences.allowedRetailers.includes(offer.retailerId) &&
+    !preferences.excludedRetailers.includes(offer.retailerId) &&
+    preferences.conditions.includes(offer.condition) &&
+    (preferences.allowMarketplace || offer.marketplace === false)
+  );
 }

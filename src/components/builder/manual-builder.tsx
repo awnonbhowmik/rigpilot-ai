@@ -12,9 +12,15 @@ import { quantityLimit, type DraftAction } from "@/lib/catalog/draft";
 import { CustomPartForm } from "./custom-part-form";
 import { useManualDraft, updateManualDraft } from "./draft-store";
 import { ManualCompatibility } from "./manual-compatibility";
+import {
+  BuildPricing,
+  PartPrice,
+  useOwnerPricing,
+} from "@/components/retailers/manual-pricing";
 
-export function ManualBuilder() {
+export function ManualBuilder({ owner = false }: { owner?: boolean }) {
   const draft = useManualDraft();
+  const pricing = useOwnerPricing(owner);
   const [message, setMessage] = useState("");
   const empty = componentKinds.filter(
     (kind) => !draft.some(({ part }) => part.kind === kind),
@@ -38,9 +44,11 @@ export function ManualBuilder() {
           </strong>{" "}
           categories selected
         </p>
-        <p className="muted">
-          Pricing unavailable until retailer offers are available.
-        </p>
+        {!owner && (
+          <p className="muted">
+            Pricing unavailable until retailer offers are available.
+          </p>
+        )}
       </div>
       {message && (
         <p className="form-error draft-message" role="alert">
@@ -137,6 +145,7 @@ export function ManualBuilder() {
                           <Trash2 size={15} />
                         </Button>
                       </div>
+                      {owner && <PartPrice part={part} pricing={pricing} />}
                       <details>
                         <summary>Selected specifications</summary>
                         <SpecList part={part} />
@@ -150,6 +159,7 @@ export function ManualBuilder() {
         })}
       </div>
       <CustomPartForm onUpdate={setMessage} />
+      {owner && <BuildPricing draft={draft} pricing={pricing} />}
       <ManualCompatibility />
     </>
   );

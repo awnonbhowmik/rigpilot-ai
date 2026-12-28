@@ -9,6 +9,7 @@ export default defineConfig({
       include: [
         "src/schemas/**/*.ts",
         "src/lib/catalog/*.ts",
+        "src/lib/auth/{config,owner}.ts",
         "src/lib/compatibility/*.ts",
         "scripts/catalog/{normalize,pipeline,store}.ts",
         "src/lib/retailers/**/*.ts",

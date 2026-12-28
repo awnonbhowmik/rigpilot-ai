@@ -57,3 +57,11 @@ The local CLI uses an embedded PostgreSQL installation stored under `.rigpilot/c
 5. Open `/catalog` and inspect a part’s source. Confirm that switching to demo fixtures still works when the reader is disabled. Confirm the existing `/api/health` endpoint, which reports the app’s demonstration mode and does not query the database.
 
 At review time Neon Free included 1 GB of PostgreSQL storage, 100 CU-hours and 5 GB of public transfer per project per month, with five-minute autosuspend. Exhausted compute or transfer limits can suspend service. The local trial used about 160 KiB for catalog rows and indexes, and 272 KiB across all four catalog tables after two imports. Check observed PostgreSQL sizes before expanding. Public sample mode avoids database compute entirely. [Neon Free plan limits](https://neon.com/docs/introduction/plans)
+
+## Phase 3 expansion review
+
+The pinned Git tree contains 26,466 JSON files across the eight supported category paths. A stratified dry run selected 12 evenly spaced filenames per category. All 96 passed normalization, with 77 marked incomplete and no detected duplicates in that sample. This evaluates record shape and missing data. It does not establish product-level accuracy or complete eligibility of the upstream dataset.
+
+The catalog remains at 24 imported records. No expanded dataset was written to PostgreSQL or deployed. The local 24-row database used 272 KiB for its four catalog tables and indexes, including two import reports. In a 25-run warmed local filtered GPU query, latency was 3.62 ms median and 4.80 ms at the 95th percentile. These measurements exclude Neon network, runtime and autosuspend costs.
+
+Before expanding, review and approve a bounded set of around 100 desktop components spanning current and older sockets and a range of budgets. Prioritize explicit marketplace-match evidence such as manufacturer part numbers, capacities, board variants, verified desktop packaging, and complete GPU details. Dry-run and inspect rejects and duplicates, measure actual relation size and query plans on a free development branch, and compare usage to Neon Free limits. Expand in reviewed batches. Add trigram indexing or keyset pagination only when the measured workload warrants it.
