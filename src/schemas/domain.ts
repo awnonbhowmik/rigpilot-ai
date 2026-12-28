@@ -1,3 +1,4 @@
+import { measurement } from "./benchmark-evidence";
 import { z } from "zod";
 import { planningSchema } from "./planning";
 
@@ -190,15 +191,21 @@ export const priceHistorySchema = z.object({
   observedAt: dateTime,
   source: sourceSchema,
 });
-export const benchmarkSchema = z.object({
-  componentId: id,
-  suite: label,
-  version: label,
-  workload: label,
-  score: z.number().nonnegative(),
-  unit: label,
-  source: sourceSchema,
-});
+export const benchmarkSchema = z
+  .object({
+    componentId: id,
+    suite: label,
+    version: label,
+    workload: label,
+    score: z.number().nonnegative(),
+    unit: label,
+    source: sourceSchema,
+    evidence: measurement.optional(),
+  })
+  .refine(
+    ({ score, evidence }) =>
+      !evidence || score === evidence.distribution.median,
+  );
 export const userPreferencesSchema = z.object({
   allowedRetailers: z.array(id).min(1).max(40),
   excludedRetailers: z.array(id).max(40),
@@ -241,6 +248,7 @@ export const workloadSchema = z.enum([
   "analytics",
   "virtualization",
   "video-editing",
+  "rendering",
   "streaming",
   "scientific",
 ]);
@@ -285,10 +293,17 @@ export const costEstimateSchema = z.object({
   estimatedTaxCents: centsSchema.nullable(),
   totalCents: centsSchema.nullable(),
 });
+export const recommendationProfile = z.enum([
+  "economical",
+  "balanced",
+  "maximum-performance",
+  "energy-efficient",
+  "upgrade-focused",
+]);
 export const optimizationResultSchema = z.object({
   candidates: z.array(
     z.object({
-      profile: z.enum(["economical", "balanced", "maximum-performance"]),
+      profile: recommendationProfile,
       build: buildConfigurationSchema,
       cost: costEstimateSchema,
       compatibility: compatibilityResultSchema,

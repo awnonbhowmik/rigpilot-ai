@@ -58,6 +58,9 @@ await admin.unsafe(`
   GRANT SELECT, INSERT ON build_revision, owner_purchase_adjustment, price_observations TO rigpilot_fixture;
   GRANT SELECT, INSERT, UPDATE ON owner_purchase, owner_inventory, tracking_preference TO rigpilot_fixture;
   GRANT USAGE ON SEQUENCE price_observations_id_seq TO rigpilot_fixture;
+  GRANT SELECT, INSERT, UPDATE, DELETE ON owner_system, owner_system_inventory TO rigpilot_fixture;
+  GRANT SELECT, INSERT ON personal_benchmark TO rigpilot_fixture;
+  GRANT SELECT, INSERT, UPDATE ON owner_energy, owner_ownership TO rigpilot_fixture;
 `);
 const auth = createOwnerAuth(
   { origin, ownerId, secret, clientId, clientSecret },

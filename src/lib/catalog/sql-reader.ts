@@ -1,5 +1,7 @@
 import { sql, type SQL } from "drizzle-orm";
 import { catalogSearchSchema } from "@/schemas/catalog";
+import { bundledBenchmarks } from "@/lib/performance/bundled";
+import { publicBenchmarks } from "@/lib/performance/dataset";
 import { componentSchema } from "@/schemas/domain";
 import manifest from "../../../data/buildcores/manifest.json";
 import { normalizeSearch, normalizeSocket, specFilters } from "./categories";
@@ -84,8 +86,20 @@ export function createPostgresCatalog(
       );
       return rows[0] ? componentSchema.parse(rows[0].specification) : null;
     },
-    async getBenchmarks() {
-      return [];
+    async getBenchmarks(componentId, signal) {
+      signal?.throwIfAborted();
+      try {
+        const rows = await reader.query<{ data: unknown }>(
+          sql`SELECT data FROM benchmark_aggregate WHERE component_id=${componentId} ORDER BY dataset_id DESC, id LIMIT 40`,
+        );
+        if (rows.length)
+          return publicBenchmarks.parse(rows.map(({ data }) => data));
+      } catch {
+        signal?.throwIfAborted();
+      }
+      return (await bundledBenchmarks()).filter(
+        (record) => record.componentId === componentId,
+      );
     },
   };
 }

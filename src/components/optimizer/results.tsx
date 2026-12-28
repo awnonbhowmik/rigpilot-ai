@@ -18,6 +18,12 @@ import { toggleComparison, useOptimizerSession } from "./session";
 
 export const money = (value: number | null | undefined) =>
   value === null || value === undefined ? "Unknown" : formatCents(value);
+const moneyRange = (range?: { low: number; high: number }) =>
+  range
+    ? range.low === range.high
+      ? money(range.low)
+      : `${money(range.low)} to ${money(range.high)}`
+    : "Unknown";
 export const budgetNames: Record<OptimizedBuild["budget"]["status"], string> = {
   verified: "Budget verified",
   estimated: "Estimated budget",
@@ -67,6 +73,15 @@ export function OptimizeResults({
               ? "No feasible configuration exists in the evaluated pool."
               : "No feasible configuration was found within this search scope."}
         </p>
+        {diagnostics.benchmarkCoverage && (
+          <p className="muted">
+            {diagnostics.benchmarkCoverage.workload} benchmark coverage ·{" "}
+            {diagnostics.benchmarkCoverage.cpu} CPU parts ·{" "}
+            {diagnostics.benchmarkCoverage.gpu} GPU parts ·{" "}
+            {diagnostics.benchmarkCoverage.completedWithEvidence} evaluated
+            builds with evidence
+          </p>
+        )}
         <p className="muted">Compatibility evidence {result.evidenceVersion}</p>
         <p className="muted">
           {diagnostics.considered} choices · {diagnostics.checked} compatibility
@@ -177,6 +192,20 @@ export function OptimizeResults({
               <summary>Objectives and preference evidence</summary>
               <ObjectiveDetails build={build} />
             </details>
+            {build.performance?.map((row) => (
+              <p className="muted" key={row.metric}>
+                {row.metric.toUpperCase()} evidence · {row.basis} ·{" "}
+                {row.samples} samples · {row.scope}
+                {row.deliveredValue !== undefined &&
+                  ` · ${row.deliveredValue.toFixed(3)} per delivered dollar`}
+                {row.source.startsWith("https://") && (
+                  <>
+                    {" "}
+                    · <Link href={row.source}>Benchmark source</Link>
+                  </>
+                )}
+              </p>
+            ))}
             {showSave && !build.illustrative && (
               <DraftSaveButton draft={build.draft} />
             )}
@@ -350,6 +379,7 @@ export function OptimizerComparison() {
         </Button>
       </Card>
     );
+  const baseline = builds[0];
   const rows: { label: string; show(build: OptimizedBuild): string }[] = [
     {
       label: "Incremental budget amount",
@@ -358,6 +388,50 @@ export function OptimizerComparison() {
     {
       label: "Parts and known delivery",
       show: ({ budget }) => money(budget.knownDeliveredCents),
+    },
+    {
+      label: "Benchmark evidence",
+      show: ({ performance }) =>
+        performance
+          ?.map(
+            (item) =>
+              `${item.metric.toUpperCase()} · ${item.basis} · ${item.samples} samples`,
+          )
+          .join(" / ") ?? "Unavailable",
+    },
+    {
+      label: "CPU / GPU benchmark per delivered dollar",
+      show: ({ performance }) =>
+        performance
+          ?.filter((item) => item.deliveredValue !== undefined)
+          .map(
+            (item) =>
+              `${item.metric.toUpperCase()} ${item.deliveredValue?.toFixed(3)}`,
+          )
+          .join(" / ") || "Unknown",
+    },
+    {
+      label: "Modeled annual electricity",
+      show: ({ metrics }) =>
+        metrics.energy?.unit === "kWh/year"
+          ? `${metrics.energy.value.toFixed(1)} kWh/year · upper estimate`
+          : "Unknown",
+    },
+    {
+      label: "Monthly electricity estimate",
+      show: ({ ownershipProjection }) =>
+        moneyRange(ownershipProjection?.monthlyElectricity),
+    },
+    {
+      label: "Projected ownership",
+      show: ({ ownershipProjection }) =>
+        ownershipProjection?.forwardCost
+          ? `${moneyRange(ownershipProjection.forwardCost)} over ${ownershipProjection.years} years`
+          : "Unknown",
+    },
+    {
+      label: "Reused units",
+      show: ({ reuseUnits }) => String(reuseUnits ?? 0),
     },
     {
       label: "Budget status",
@@ -434,6 +508,29 @@ export function OptimizerComparison() {
         metrics.gpu
           ? `${metrics.gpu.value} ${metrics.gpu.unit} · ${metrics.gpu.basis}`
           : "No comparable evidence",
+    },
+    {
+      label: `Performance change vs. ${baseline.label}`,
+      show: ({ metrics }) =>
+        (["cpu", "gpu"] as const)
+          .flatMap((kind) => {
+            const first = baseline.metrics[kind];
+            const current = metrics[kind];
+            if (
+              !first?.cohortKey ||
+              first.cohortKey !== current?.cohortKey ||
+              first.value <= 0 ||
+              current.value <= 0
+            )
+              return [];
+            const change =
+              (current.value / first.value - 1) *
+              (first.direction === "min" ? -100 : 100);
+            return [
+              `${kind.toUpperCase()} ${change.toFixed(1)}% ${first.direction === "min" ? "reduction" : "throughput change"}`,
+            ];
+          })
+          .join(" / ") || "No comparable evidence",
     },
     {
       label: "Preferences met",

@@ -1,0 +1,23 @@
+{
+  "id": "blender-open-data-2026-12-28",
+  "source": "Blender Open Data",
+  "page": "https://opendata.blender.org/download",
+  "download": "https://opendata.blender.org/snapshots/opendata-latest.zip",
+  "license": "CC0-1.0",
+  "sha256": "275d24fa76cdd8f28623a371f5ab7793d4dc69a273813b5a5159a27c2a108581",
+  "archiveBytes": 104129987,
+  "member": "opendata-2026-12-28-000000+0000.jsonl",
+  "retrievedAt": "2026-12-28T17:12:11Z",
+  "version": "4.5.0",
+  "scriptVersion": "3.1.1",
+  "scriptHash": "5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+  "scene": "monster",
+  "sceneHash": "8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce",
+  "seconds": 30,
+  "minimumSamples": 3,
+  "systems": [
+    { "distribution": "Ubuntu", "version": "24.04" },
+    { "distribution": "Linux Mint", "version": "22.2" },
+    { "distribution": "Fedora Linux", "version": "42" }
+  ]
+}

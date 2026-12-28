@@ -50,6 +50,7 @@ const objectiveMetric = z.object({
   unit: z.string(),
   direction: z.enum(["min", "max"]),
   basis: z.string(),
+  cohortKey: z.string().optional(),
 });
 const preferenceFinding = z.object({
   label: z.string(),
@@ -74,6 +75,32 @@ export const optimizedBuildSchema = baseCandidate
     budget: budgetResult,
     purchases: z.array(purchaseLine),
     metrics: z.partialRecord(objective, objectiveMetric),
+    performance: z
+      .array(
+        z.object({
+          metric: z.enum(["cpu", "gpu"]),
+          identity: z.string(),
+          source: z.string(),
+          basis: z.string(),
+          samples: z.int().positive(),
+          scope: z.string(),
+          itemValue: z.number().nonnegative().optional(),
+          deliveredValue: z.number().nonnegative().optional(),
+        }),
+      )
+      .max(2)
+      .optional(),
+    reuseUnits: z.int().nonnegative().optional(),
+    ownershipProjection: z
+      .object({
+        monthlyElectricity: z.object({
+          low: z.int().nonnegative(),
+          high: z.int().nonnegative(),
+        }),
+        forwardCost: z.object({ low: z.int(), high: z.int() }).optional(),
+        years: z.number().positive(),
+      })
+      .optional(),
     facts: z.object({
       ramGiB: z.number().optional(),
       storageGB: z.number().optional(),
@@ -124,6 +151,14 @@ export const detailedOptimizationSchema = optimizationResultSchema.extend({
     completed: z.int(),
     verified: z.int(),
     provisional: z.int(),
+    benchmarkCoverage: z
+      .object({
+        workload: z.string(),
+        cpu: z.int(),
+        gpu: z.int(),
+        completedWithEvidence: z.int(),
+      })
+      .optional(),
     pool: z.partialRecord(kind, z.int().nonnegative()),
     limits: z.array(limit),
     elapsedMs: z.number().nonnegative(),

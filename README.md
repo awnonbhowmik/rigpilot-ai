@@ -12,6 +12,8 @@ The [Build Optimizer](docs/architecture/build-optimization.md) generates bounded
 
 The [private tracking workspace](docs/architecture/private-tracking.md) connects saved build revisions, inventory allocations, purchase accounting, price history and opt-in alerts. Manual Builder, Build Optimizer, and the 131-part optimizer catalog can feed the workspace. Production needs the owner database migration and runtime grants.
 
+The [Benchmark Explorer, Upgrade Advisor and ownership calculator](docs/architecture/performance-ownership.md) use versioned rendering evidence and disclosed energy inputs. The signed-in owner can save existing systems, record local measurements, and compare proposed changes without publishing personal data.
+
 ## Stack and architecture
 
 Next.js App Router, React, strict TypeScript, Tailwind CSS, shadcn-compatible components, Lucide, and Recharts power the interface. Zod validates domain inputs. Drizzle and the Neon serverless client define the PostgreSQL foundation. Vitest, React Testing Library, and Playwright cover validation. GitHub Actions runs CI and Netlify provides deployment.
@@ -78,4 +80,4 @@ The public app serves the attributed noncommercial hardware sample and labeled d
 
 BuildCores OpenDB is pinned and its normalized sample is distributed separately under CC BY-NC-SA 4.0. See the [license and attribution details](docs/architecture/hardware-catalog.md#data-and-license) and the [catalog decision record](docs/decisions/0004-hardware-catalog.md).
 
-The [roadmap](docs/roadmap.md) describes the next benchmarking and ownership-cost milestone.
+The [roadmap](docs/roadmap.md) describes the Phase 9 production hardening milestone.

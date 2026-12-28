@@ -2,6 +2,11 @@
 
 import Link from "next/link";
 import {
+  useOwnerPerformance,
+  usePublicBenchmarks,
+} from "@/components/performance/client";
+import { recommendationProfile, workloadSchema } from "@/schemas/domain";
+import {
   acquisitionRequirements,
   getPrivateBuild,
   usePrivateBuild,
@@ -103,6 +108,13 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
   const draft = useManualDraft();
   const { result, input } = useOptimizerSession();
   const resumed = usePrivateBuild();
+  const publicData = usePublicBenchmarks();
+  const performance = useOwnerPerformance(owner, false);
+  const [benchmarkWorkload, setBenchmarkWorkload] =
+    useState<OptimizationInput["benchmarkWorkload"]>();
+  const [profiles, setProfiles] = useState<
+    NonNullable<OptimizationInput["profiles"]>
+  >(["economical", "balanced", "maximum-performance"]);
   const [inventory, setInventory] = useState<Workspace>();
   const [picked, setPicked] = useState(resumed.selected);
   const [inventoryError, setInventoryError] = useState("");
@@ -402,6 +414,25 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
       ...purchasing,
       requirements: { ...purchasing.requirements, preferences: prefs },
       components: catalog,
+      profiles,
+      benchmarkWorkload,
+      benchmarks: [
+        ...(publicData.records ?? []),
+        ...(performance.data?.measurements.map(({ data }) => data) ?? []),
+      ].slice(0, 600),
+      ownershipInputs: (performance.data?.scenarios ?? [])
+        .flatMap(({ data }) =>
+          data.candidateKey
+            ? [
+                {
+                  key: data.candidateKey,
+                  energy: data.candidatePower,
+                  costs: data.candidate,
+                },
+              ]
+            : [],
+        )
+        .slice(0, 25),
       offers: availableQuotes,
       evaluatedAt: new Date().toISOString(),
       taxBasisPoints:
@@ -687,7 +718,62 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
               </ul>
             </details>
           )}
-          <p className="muted">{catalogNote}</p>
+          <p className="muted">{catalogNote || publicData.error}</p>
+          <details>
+            <summary>Benchmarks and recommendation profiles</summary>
+            <label>
+              Benchmark workload
+              <select
+                value={benchmarkWorkload ?? ""}
+                onChange={({ target }) =>
+                  setBenchmarkWorkload(
+                    workloadSchema.safeParse(target.value).data,
+                  )
+                }
+              >
+                <option value="">Confirmed workload</option>
+                {workloadSchema.options.map((item) => (
+                  <option value={item} key={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p>
+              Choose up to three profiles. Benchmark coverage varies by workload
+              and operating system.
+            </p>
+            {recommendationProfile.options.map((value, i) => (
+              <label key={value} className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={profiles.includes(value)}
+                  disabled={
+                    profiles.includes(value)
+                      ? profiles.length === 1
+                      : profiles.length === 3
+                  }
+                  onChange={({ target }) =>
+                    setProfiles((prior) =>
+                      target.checked
+                        ? [...prior, value]
+                        : prior.filter((item) => item !== value),
+                    )
+                  }
+                />
+                {
+                  [
+                    "Economical",
+                    "Balanced",
+                    "Performance",
+                    "Energy efficient",
+                    "Upgrade focused",
+                  ][i]
+                }
+              </label>
+            ))}
+            <Link href="/benchmarks">Inspect benchmark sources</Link>
+          </details>
           <div className="compatibility-inputs">
             <label>
               Search scope

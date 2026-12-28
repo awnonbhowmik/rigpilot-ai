@@ -177,6 +177,7 @@ export function candidatePools(
   context: OptimizationContext,
   costs: PartCost,
   reject: (code: string, reason: string) => void,
+  priorities = new Map<string, number>(),
 ) {
   // Draft and owned snapshots take precedence over the catalog copy.
   const parts = new Map(context.components.map((part) => [part.id, part]));
@@ -242,6 +243,7 @@ export function candidatePools(
         (a, b) =>
           Number(b.owned) - Number(a.owned) ||
           b.preferred - a.preferred ||
+          (priorities.get(b.part.id) ?? 0) - (priorities.get(a.part.id) ?? 0) ||
           Number(b.price) - Number(a.price) ||
           (a.price && b.price ? a.floor - b.floor : 0) ||
           (evidence.get(b.part.id) ?? 0) - (evidence.get(a.part.id) ?? 0) ||
@@ -250,7 +252,11 @@ export function candidatePools(
     // Round-robin platform or generation groups before narrowing the search.
     const groups = new Map<string, Component[]>();
     for (const { part } of ranked) {
-      const key = grouping(part);
+      const key =
+        grouping(part) +
+        (priorities.size && (part.kind === "cpu" || part.kind === "gpu")
+          ? `:${priorities.has(part.id)}`
+          : "");
       const group = groups.get(key) ?? [];
       group.push(part);
       groups.set(key, group);

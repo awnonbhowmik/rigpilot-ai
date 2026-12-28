@@ -67,6 +67,7 @@ export function guardCatalog(
     get: (id) => read(`get:${id}`, () => provider.get(id)),
     search: (query) =>
       read(`search:${JSON.stringify(query)}`, () => provider.search(query)),
-    getBenchmarks: (id) => provider.getBenchmarks(id),
+    getBenchmarks: (id) =>
+      read(`benchmarks:${id}`, () => provider.getBenchmarks(id)),
   };
 }

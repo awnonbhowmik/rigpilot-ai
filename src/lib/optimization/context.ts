@@ -6,7 +6,10 @@ import {
   buildRequirementsSchema,
   centsSchema,
   componentSchema,
+  recommendationProfile,
+  workloadSchema,
 } from "@/schemas/domain";
+import { energyProfile, ownershipAssumptions } from "@/lib/performance/energy";
 import { objectiveWeights } from "@/schemas/planning";
 import { retailerResultSchema } from "@/schemas/retailer";
 
@@ -43,6 +46,23 @@ export const optimizationContextSchema = contextSchema.extend({
   components: z.array(componentSchema).max(400),
   offers: z.array(optimizerOfferSchema).max(600).default([]),
   benchmarks: z.array(benchmarkSchema).max(600).default([]),
+  benchmarkWorkload: workloadSchema.optional(),
+  profiles: z
+    .array(recommendationProfile)
+    .min(1)
+    .max(3)
+    .refine((items) => new Set(items).size === items.length)
+    .default(["economical", "balanced", "maximum-performance"]),
+  ownershipInputs: z
+    .array(
+      z.object({
+        key: z.string().min(1).max(4000),
+        energy: energyProfile,
+        costs: ownershipAssumptions,
+      }),
+    )
+    .max(25)
+    .default([]),
   objectives: objectiveWeights.optional(),
   evaluatedAt: z.iso.datetime({ offset: true }),
   taxBasisPoints: z.int().min(0).max(3_000).optional(),
