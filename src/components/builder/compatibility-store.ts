@@ -36,6 +36,8 @@ function subscribe(notify: () => void) {
     window.removeEventListener("storage", notify);
   };
 }
+export const getCompatibilitySettings = read;
+
 export function useCompatibilitySettings() {
   return useSyncExternalStore(subscribe, read, () => defaults);
 }

@@ -22,6 +22,13 @@
       "when": 1798429553387,
       "tag": "0002_owner_and_retailer_search",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798435805973,
+      "tag": "0003_ai_usage_controls",
+      "breakpoints": true
     }
   ]
 }

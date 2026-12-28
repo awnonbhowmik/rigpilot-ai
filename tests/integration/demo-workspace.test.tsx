@@ -7,20 +7,21 @@ import { GET } from "@/app/api/health/route";
 
 afterEach(cleanup);
 
-it("creates a demo brief from validated entries", () => {
+it("creates a rule-based brief from validated entries", () => {
   render(<RequirementsForm />);
   fireEvent.change(screen.getByLabelText("Budget (USD)"), {
     target: { value: "1450.50" },
   });
-  fireEvent.change(screen.getByLabelText("Operating system"), {
-    target: { value: "linux" },
-  });
   fireEvent.change(screen.getByLabelText("What do you need this PC to do?"), {
-    target: { value: "Build software locally" },
+    target: { value: "Write Java code on Ubuntu" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Preview build brief" }));
-  expect(screen.getByText("$1,450.50")).toBeInTheDocument();
-  expect(screen.getByText("Demo preview")).toBeInTheDocument();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Interpret Requirements" }),
+  );
+  expect(screen.getByText("$1,450.50 maximum")).toBeInTheDocument();
+  expect(
+    screen.getByText("Rule-based interpretation", { selector: "span" }),
+  ).toBeInTheDocument();
 });
 
 it("provides a credential-free health response without caching", async () => {
@@ -44,16 +45,18 @@ it("applies a validated credential-free requirements brief to the local compatib
   fireEvent.change(screen.getByLabelText("Budget (USD)"), {
     target: { value: "1000" },
   });
-  fireEvent.change(screen.getByLabelText("Operating system"), {
-    target: { value: "linux" },
-  });
   fireEvent.change(screen.getByLabelText("What do you need this PC to do?"), {
-    target: { value: "Linux workstation" },
+    target: { value: "Linux workstation for software development" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Preview build brief" }));
   fireEvent.click(
-    screen.getByRole("button", { name: "Apply brief to Manual Builder" }),
+    screen.getByRole("button", { name: "Interpret Requirements" }),
   );
+  fireEvent.click(
+    screen.getByLabelText(
+      "I reviewed the brief and any remaining uncertainties",
+    ),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Apply to Build" }));
   expect(
     screen.getByText("Build brief applied to the Manual Builder."),
   ).toBeInTheDocument();
