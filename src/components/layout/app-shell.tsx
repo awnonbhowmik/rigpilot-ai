@@ -182,7 +182,7 @@ export function AppShell({
               <span>Search workspace...</span>
               <kbd>Ctrl K</kbd>
             </button>
-            <Badge tone="purple" className="topbar-demo">
+            <Badge tone="accent" className="topbar-demo">
               <span className="demo-dot" />{" "}
               {ownerArea ? "Owner mode" : "Demo mode"}
             </Badge>

@@ -18,7 +18,7 @@ export function BuildList() {
               href={`/compare#${build.id}`}
             >
               <span
-                className={`tile tile-${build.id === "gaming" ? "purple" : build.id === "development" ? "blue" : "neutral"}`}
+                className={`tile tile-${build.id === "gaming" ? "accent" : build.id === "development" ? "blue" : "neutral"}`}
               >
                 <Icon size={18} />
               </span>

@@ -512,7 +512,7 @@ export function RequirementsForm({ owner = false }: { owner?: boolean }) {
         <Card className="feature-card">
           <h2>Review build brief</h2>
           <div className="compatibility-overview">
-            <Badge tone="purple">{modeNames[source]}</Badge>
+            <Badge tone="accent">{modeNames[source]}</Badge>
             {typeof currentBudget === "number" && (
               <strong>{formatCents(currentBudget)} maximum</strong>
             )}
