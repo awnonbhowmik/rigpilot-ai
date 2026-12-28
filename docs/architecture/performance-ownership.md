@@ -93,11 +93,6 @@ GRANT SELECT, INSERT, UPDATE ON owner_energy, owner_ownership TO rigpilot_privat
 
 Confirm grants and role isolation in a disposable environment before using any personal data. Production was independently observed serving its healthy, credential-free Phase 7 deployment with owner sign-in disabled. Migrations, role behavior, OAuth session handling, and private persistence can be tested locally. Hosted schema, grants, OAuth, exact owner authorization, canonical catalog import, SerpApi Free, saved builds, inventory, purchases and watches require production verification. [Private tracking grants](private-tracking.md) · [Neon catalog setup](hardware-catalog.md) · [Retailer controls](retailer-search.md)
 
-## Phase 9 production checklist
+## Production activation
 
-1. Keep the deployment on Free. Confirm usage, quotas, preview credentials, production function scoping and backups. Stage schema and catalog changes in a disposable environment and record rollback and restore steps before rollout.
-2. Apply the reviewed migrations through 0005 with an administrative connection. Use separate least-privilege catalog and private runtime roles. Verify migration state and anonymous and authenticated permissions with synthetic records.
-3. Verify the pinned canonical catalog licenses and IDs, optionally import the pinned CC0 aggregate pack, and compare local and hosted counts, storage and timings.
-4. Configure production GitHub OAuth and the immutable owner ID. Verify correct account, wrong account, session revocation, expired session, protected APIs, and preview anonymity before providing personal records.
-5. Verify saved build revisions, inventory allocations, purchase ledger, watch and alert behavior, benchmark privacy, and a complete energy scenario. Check accessibility, narrow layouts, themes, service outages and recovery.
-6. Enable live search only after owner approval and verification of eligible SerpApi Free terms, shared quota reservation, retention settings, and kill switches. Confirm provider timeouts, logs, and stop conditions. Keep paid overages and cloud inference disabled.
+Use the [unified deployment and recovery guide](../production/deployment.md) for Phase 9 grants, schema, owner verification, backup and live provider approval. The [release checklist](../production/readiness.md) records what has been independently verified.

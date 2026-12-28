@@ -1,33 +1,48 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
-const config: NextConfig = {
-  poweredByHeader: false,
-  agentRules: false,
-  experimental: { agentUpgrade: false },
-  devIndicators: false,
-  async headers() {
-    const headers = [
-      { key: "X-Content-Type-Options", value: "nosniff" },
-      { key: "X-Frame-Options", value: "DENY" },
-      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-      {
-        key: "Permissions-Policy",
-        value: "camera=(), microphone=(), geolocation=()",
-      },
-      {
-        key: "Content-Security-Policy",
-        value:
-          "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'",
-      },
-    ];
-    if (process.env.NODE_ENV === "production") {
-      headers.push({
-        key: "Strict-Transport-Security",
-        value: "max-age=31536000",
-      });
-    }
-    return [{ source: "/:path*", headers }];
-  },
-};
-
-export default config;
+export default function config(phase: string): NextConfig {
+  const revision = process.env.COMMIT_REF ?? process.env.GITHUB_SHA;
+  const context = process.env.CONTEXT;
+  return {
+    env: {
+      RIGPILOT_BUILD_REVISION:
+        revision && /^[a-f0-9]{40}$/i.test(revision)
+          ? revision.toLowerCase()
+          : "",
+      RIGPILOT_BUILD_TIMESTAMP:
+        phase === PHASE_PRODUCTION_BUILD ? new Date().toISOString() : "",
+      RIGPILOT_PUBLIC_ONLY:
+        context === "deploy-preview" || context === "branch-deploy"
+          ? "true"
+          : "false",
+    },
+    poweredByHeader: false,
+    agentRules: false,
+    experimental: { agentUpgrade: false },
+    devIndicators: false,
+    async headers() {
+      const headers = [
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        {
+          key: "Permissions-Policy",
+          value: "camera=(), microphone=(), geolocation=()",
+        },
+        {
+          key: "Content-Security-Policy",
+          value:
+            "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'",
+        },
+      ];
+      if (process.env.NODE_ENV === "production") {
+        headers.push({
+          key: "Strict-Transport-Security",
+          value: "max-age=31536000",
+        });
+      }
+      return [{ source: "/:path*", headers }];
+    },
+  };
+}

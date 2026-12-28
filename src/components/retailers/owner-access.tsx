@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { endOwnerSession } from "@/components/layout/owner-session";
 
 export function OwnerAccess({
   signedIn,
@@ -32,6 +33,7 @@ export function OwnerAccess({
       );
       if (!response.ok) throw new Error();
       if (signedIn) {
+        endOwnerSession();
         window.location.replace(new URL("/settings", window.location.origin));
       } else {
         const result = (await response.json()) as { url?: string };

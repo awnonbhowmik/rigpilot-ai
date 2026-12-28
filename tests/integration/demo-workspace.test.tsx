@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import { RequirementsForm } from "@/components/builder/requirements-form";
 import { GET } from "@/app/api/health/route";
+import { version } from "../../package.json";
 
 afterEach(cleanup);
 
@@ -30,6 +31,9 @@ it("provides a credential-free health response without caching", async () => {
   expect(await response.json()).toEqual({
     status: "ok",
     mode: "demonstration",
+    version,
+    revision: null,
+    builtAt: null,
   });
 });
 

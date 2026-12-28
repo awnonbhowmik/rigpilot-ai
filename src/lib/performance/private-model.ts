@@ -4,7 +4,7 @@ import {
   hardwareIdentity,
 } from "@/schemas/benchmark-evidence";
 import { benchmarkSchema } from "@/schemas/domain";
-import { recordId } from "@/lib/tracking/model";
+import { recordId } from "@/schemas/record-id";
 import { energyProfile, ownershipAssumptions } from "./energy";
 
 const label = z.string().trim().min(1).max(160);

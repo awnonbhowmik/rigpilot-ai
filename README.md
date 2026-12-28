@@ -29,7 +29,7 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Environment setup is optional. Copy `.env.example` to `.env.local` only when you need to customize a setting. `GET /api/health` reports public app health and demo status.
+Open [http://localhost:3000](http://localhost:3000). Environment setup is optional. Copy `.env.example` to `.env.local` only when you need to customize a setting. `GET /api/health` reports public app health, mode, version, and known deployment revision.
 
 | Variable                                                                                  | Behavior                                                                                         |
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -64,15 +64,9 @@ With the reviewed source checkout, use `npm run catalog:dry-run` to validate it.
 
 The GitHub repository is `awnonbhowmik/rigpilot-ai`, with default branch `main` and remote `origin`. Use branches and pull requests for ongoing development. The CI workflow runs formatting, lint, types, unit and integration tests, and a production build on pushes and pull requests targeting `main`. CI uses npm caching and read-only repository permissions. Browser tests run on demand to conserve CI minutes.
 
-## Deploy to Netlify Free
+## Production setup and release readiness
 
-1. Sign in to a **Free** Netlify team. Choose **Add new project → Import a Git repository → GitHub**.
-2. Grant the Netlify GitHub App access to the `rigpilot-ai` repository and select `main` for production.
-3. Use the repository root. The included `netlify.toml` sets Node 24, build command `npm run build`, and publish directory `.next`. Netlify automatically selects the Next.js adapter for App Router and Route Handlers.
-4. Leave credentials and provider limits unset for the bundled sample or demo. For an opted-in Neon catalog, follow the [read-only production setup](docs/architecture/hardware-catalog.md#neon-and-netlify-free-setup). Keep previews credential-free. For production owner access and retailer search, follow the [Phase 3 deployment steps](docs/architecture/retailer-search.md).
-5. Request `rigpilot-ai` as the site name if available. Use the assigned free `.netlify.app` address, then verify the dashboard and `/api/health` on that address.
-
-Free usage limits and pricing can change. Stay on the Free plan and wait for credits to reset if Netlify pauses the project. Builds, requests and bandwidth count toward applicable usage limits. Defer deploy previews or automatic deployments when they would exhaust the budget. [Netlify deployment guide](https://docs.netlify.com/start/quickstarts/deploy-from-repository/) · [Netlify billing and pause behavior](https://docs.netlify.com/manage/billing/resume-paused-projects/)
+Use the [production deployment and recovery guide](docs/production/deployment.md) for Netlify, Neon, role grants, GitHub OAuth and approved retailer activation. The app remains credential-free by default. Review the [release readiness checklist](docs/production/readiness.md) before activating hosted features or tagging version 1.0.
 
 ## Security and third-party data
 

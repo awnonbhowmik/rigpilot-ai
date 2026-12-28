@@ -8,6 +8,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { createOwnerAuth } from "@/lib/auth/config";
+import { applyRolePolicy } from "@/lib/database/role-policy";
 
 const binaries = process.argv[2];
 if (!binaries)
@@ -49,29 +50,19 @@ await migrate(database, { migrationsFolder: "drizzle" });
 await database.execute(
   sql`INSERT INTO authorized_owner(github_id) VALUES (${ownerId})`,
 );
-await admin.unsafe(`
-  CREATE ROLE rigpilot_fixture LOGIN;
-  GRANT USAGE ON SCHEMA public TO rigpilot_fixture;
-  GRANT SELECT ON authorized_owner, catalog_components, ai_control, ai_request, retailer_control, retailer_usage_window TO rigpilot_fixture;
-  GRANT SELECT, INSERT, UPDATE, DELETE ON auth_user, auth_session, auth_account, auth_verification, owner_build_offer TO rigpilot_fixture;
-  GRANT SELECT, INSERT, UPDATE, DELETE ON saved_builds, inventory_allocation, owner_watch, owner_alert TO rigpilot_fixture;
-  GRANT SELECT, INSERT ON build_revision, owner_purchase_adjustment, price_observations TO rigpilot_fixture;
-  GRANT SELECT, INSERT, UPDATE ON owner_purchase, owner_inventory, tracking_preference TO rigpilot_fixture;
-  GRANT USAGE ON SEQUENCE price_observations_id_seq TO rigpilot_fixture;
-  GRANT SELECT, INSERT, UPDATE, DELETE ON owner_system, owner_system_inventory TO rigpilot_fixture;
-  GRANT SELECT, INSERT ON personal_benchmark TO rigpilot_fixture;
-  GRANT SELECT, INSERT, UPDATE ON owner_energy, owner_ownership TO rigpilot_fixture;
-`);
+await admin.unsafe("CREATE ROLE rigpilot_private_runtime LOGIN");
+const reader = {
+  async query<Row extends Record<string, unknown>>(
+    statement: Parameters<typeof database.execute>[0],
+  ) {
+    return [...(await database.execute<Row>(statement))];
+  },
+};
+await applyRolePolicy(reader, "runtime");
 const auth = createOwnerAuth(
   { origin, ownerId, secret, clientId, clientSecret },
   database,
-  {
-    async query<Row extends Record<string, unknown>>(
-      statement: Parameters<typeof database.execute>[0],
-    ) {
-      return [...(await database.execute<Row>(statement))];
-    },
-  },
+  reader,
   async () => Response.json({ id: Number(ownerId), login: "synthetic-owner" }),
 );
 const originalFetch = globalThis.fetch;
@@ -86,7 +77,7 @@ globalThis.fetch = async (input) => {
 };
 const cookies = [];
 try {
-  for (let index = 0; index < 2; index++) {
+  for (let index = 0; index < 3; index++) {
     const login = await auth.handler(
       new Request(origin + "/api/auth/sign-in/social", {
         method: "POST",
@@ -146,7 +137,7 @@ const next = spawn(
       GITHUB_CLIENT_ID: clientId,
       GITHUB_CLIENT_SECRET: clientSecret,
       PRIVATE_DATABASE_URL:
-        "postgres://rigpilot_fixture@127.0.0.1:55483/postgres",
+        "postgres://rigpilot_private_runtime@127.0.0.1:55483/postgres",
       RETAILER_LIVE_ENABLED: "false",
       RETAILER_RESULT_RETENTION: "none",
       SERPAPI_API_KEY: "",

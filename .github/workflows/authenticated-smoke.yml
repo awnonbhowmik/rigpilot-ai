@@ -1,0 +1,43 @@
+name: Authenticated smoke tests
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  owner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run against disposable loopback PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! test -x "$(pg_config --bindir)/initdb"; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql
+          fi
+          fixture_log="$(mktemp)"
+          node --import tsx scripts/testing/owner-workspace.mts "$(pg_config --bindir)" > "$fixture_log" 2>&1 &
+          fixture_pid=$!
+          trap 'kill -TERM "$fixture_pid" 2>/dev/null || true; wait "$fixture_pid" || true; rm -f "$fixture_log"' EXIT
+          for i in {1..60}; do
+            kill -0 "$fixture_pid" || { cat "$fixture_log"; exit 1; }
+            if curl -fsS http://127.0.0.1:3103/api/health > /dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          export RIGPILOT_OWNER_E2E_FIXTURE="$(sed -n 's/^Set RIGPILOT_OWNER_E2E_FIXTURE to \(.*\/sessions.json\) and run the owner Playwright scenario\.$/\1/p' "$fixture_log")"
+          if ! test -r "$RIGPILOT_OWNER_E2E_FIXTURE"; then cat "$fixture_log"; exit 1; fi
+          npx playwright test tests/e2e/private-workspace.spec.ts tests/e2e/performance-ownership.spec.ts tests/e2e/production-readiness.spec.ts -g 'a signed-in owner|the owner plans' --workers=1

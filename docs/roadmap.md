@@ -10,6 +10,6 @@
 | 6     | Build optimization                           | Implemented bounded, evidence-aware build suggestions, selective quote discovery, comparison and Manual Builder handoff.                                            |
 | 7     | Price history, alerts, and inventory         | Implemented private build revisions, inventory allocation, purchase accounting, manual price history, watchlists, and opt-in in-app alerts.                         |
 | 8     | Performance benchmarking and ownership costs | Implemented versioned Blender evidence, existing systems, upgrade comparisons, and energy and ownership scenarios.                                                  |
-| 9     | Security hardening and comprehensive testing | Stage the production schema and grants, verify OAuth and private operations, and test accessibility, logging, and provider failure recovery.                        |
+| 9     | Security hardening and comprehensive testing | Prepared a release candidate with audited grants, readiness, backup restore, and browser checks. Hosted activation remains pending.                                 |
 
-Authentication and usage controls are rollout gates for live calls and private data in earlier phases. Phase 9 covers broader review and verification.
+Authentication and usage controls are rollout gates for live calls and private data in earlier phases. The [release readiness checklist](production/readiness.md) tracks implementation verification and the remaining owner activation steps.

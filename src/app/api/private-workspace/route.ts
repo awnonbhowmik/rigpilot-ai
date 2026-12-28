@@ -16,6 +16,11 @@ import {
 import { optimizerParts } from "@/lib/catalog/optimizer-pool";
 import manifest from "../../../../data/buildcores/manifest.json";
 import sample from "../../../../public/catalog-data/sample.json";
+import { readDatabaseReadiness } from "@/lib/database/readiness";
+import { roleCapabilities } from "@/lib/database/role-policy";
+import { operationalFailure } from "@/lib/security/operational-log";
+import { readPerformance } from "@/lib/performance/private-store";
+import { privateArchive } from "@/lib/tracking/model";
 
 export const runtime = "nodejs";
 const headers = {
@@ -41,6 +46,49 @@ async function handle(request: Request) {
     if (request.method === "GET") {
       const url = new URL(request.url);
       switch (url.searchParams.get("view")) {
+        case "diagnostics": {
+          const env = serverEnvironment();
+          const info = await readDatabaseReadiness(db, owner.githubId);
+          const grants = info.schema
+            ? await roleCapabilities(db, "runtime")
+            : null;
+          const quota = info.quota.available
+            ? await createQuota(
+                db,
+                {
+                  hourly: env.RETAILER_HOURLY_REQUEST_LIMIT,
+                  monthly: env.RETAILER_MONTHLY_REQUEST_LIMIT,
+                },
+                env.RETAILER_RESULT_RETENTION === "normalized",
+              )
+                .settings()
+                .catch(() => null)
+            : null;
+          return json({
+            ...info,
+            authentication: true,
+            database: true,
+            catalogBackend: env.CATALOG_BACKEND,
+            curatedParts: optimizerParts.length,
+            evidenceVersion: compatibilityEngine.evidenceVersion,
+            retailerConfigured:
+              env.RETAILER_LIVE_ENABLED === "true" &&
+              Boolean(env.SERPAPI_API_KEY),
+            runtimeGrants:
+              grants &&
+              !grants.can_create &&
+              grants.schema_usage &&
+              grants.sequence_usage &&
+              grants.column_update &&
+              !grants.missing.length,
+            hourly: quota
+              ? { ...quota.hourly, limit: env.RETAILER_HOURLY_REQUEST_LIMIT }
+              : null,
+            monthly: quota
+              ? { ...quota.monthly, limit: env.RETAILER_MONTHLY_REQUEST_LIMIT }
+              : null,
+          });
+        }
         case "ready": {
           const env = serverEnvironment();
           const readiness = await db.query<{
@@ -96,7 +144,15 @@ async function handle(request: Request) {
               await connection.query(
                 sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY`,
               );
-              return exportArchive(connection, owner.githubId);
+              const [tracking, performance] = await Promise.all([
+                exportArchive(connection, owner.githubId),
+                readPerformance(connection, owner.githubId),
+              ]);
+              return privateArchive.parse({
+                ...tracking,
+                version: 2,
+                performance,
+              });
             }),
           );
         case null:
@@ -143,10 +199,12 @@ async function handle(request: Request) {
   } catch (error) {
     if (error instanceof TrackingError)
       return json({ error: error.message }, error.status);
+    const requestId = operationalFailure("private-workspace", "database");
     return json(
       {
         error:
           "The private workspace database or migration is unavailable. Try again when it is ready.",
+        requestId,
       },
       503,
     );

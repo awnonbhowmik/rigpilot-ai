@@ -3,8 +3,10 @@ import { settingsSchema } from "@/lib/compatibility/context";
 import { draftSchema } from "@/lib/catalog/draft";
 import { retailerDestination, safeWebUrl } from "@/lib/retailers/urls";
 import { componentSchema, userPreferencesSchema } from "@/schemas/domain";
+import { recordId } from "@/schemas/record-id";
+import { privatePerformance } from "@/lib/performance/private-model";
 
-export const recordId = z.uuid({ version: "v4" });
+export { recordId };
 const partId = z.string().min(1).max(120);
 const name = z.string().trim().min(1).max(160);
 const notes = z.string().trim().max(1600).default("");
@@ -263,7 +265,7 @@ export const revisionRecord = z.object({
 });
 export const allocationRecord = allocationData.extend({ quantity: units });
 
-export const privateArchive = z.strictObject({
+const trackingArchive = z.strictObject({
   version: z.literal(1),
   builds: z.array(savedBuild).max(200),
   revisions: z.array(revisionRecord.extend({ buildId: recordId })).max(1000),
@@ -275,6 +277,13 @@ export const privateArchive = z.strictObject({
   observations: z.array(savedObservation).max(3000),
   alerts: alertPreferences,
 });
+export const privateArchive = z.discriminatedUnion("version", [
+  trackingArchive,
+  trackingArchive.extend({
+    version: z.literal(2),
+    performance: privatePerformance,
+  }),
+]);
 export const mutation = z.discriminatedUnion("op", [
   z.object({
     op: z.literal("save-build"),

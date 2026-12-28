@@ -26,7 +26,14 @@ const postgres = guardCatalog(
 
 export function catalogFor(view: CatalogView) {
   if (view === "optimizer") return optimizerCatalog;
-  return selectCatalog(view, serverEnvironment().CATALOG_BACKEND, {
+  let backend: ReturnType<typeof serverEnvironment>["CATALOG_BACKEND"] =
+    "sample";
+  try {
+    backend = serverEnvironment().CATALOG_BACKEND;
+  } catch {
+    // A bad private setting must leave the bundled catalog usable.
+  }
+  return selectCatalog(view, backend, {
     sample,
     demo: demoCatalog,
     postgres: () => postgres,

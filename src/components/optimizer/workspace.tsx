@@ -120,6 +120,8 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
   const [inventoryError, setInventoryError] = useState("");
   const [catalog, setCatalog] = useState<Component[]>([]);
   const [catalogNote, setCatalogNote] = useState("");
+  const [imported, setImported] = useState<Component[]>([]);
+  const [loadingImported, setLoadingImported] = useState(false);
   const [scope, setScope] = useState<keyof typeof scopes>("standard");
   const [stock, setStock] = useState<Stock[]>(input?.owned ?? []);
   const [tax, setTax] = useState(
@@ -147,6 +149,48 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
   const [review, setReview] = useState<Review>();
   const worker = useRef<Worker | undefined>(undefined);
   const request = useRef<AbortController | undefined>(undefined);
+
+  async function loadImported() {
+    const pinned = draft.find(
+      ({ locked, part }) =>
+        locked && (part.kind === "cpu" || part.kind === "motherboard"),
+    )?.part;
+    const hints = new URLSearchParams();
+    if (
+      (pinned?.kind === "cpu" || pinned?.kind === "motherboard") &&
+      pinned.socket
+    )
+      hints.set("socket", pinned.socket);
+    if (
+      settings.options.cuda?.importance === "required" ||
+      settings.requirements?.minimums?.cuda
+    )
+      hints.set("cuda", "true");
+    setLoadingImported(true);
+    setImported([]);
+    try {
+      const response = await fetch(`/api/owner/optimizer-catalog?${hints}`, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(12_000),
+      });
+      if (!response.ok) throw new Error();
+      const rows = z
+        .object({ items: componentSchema.array().max(96) })
+        .parse(await response.json()).items;
+      setImported(rows);
+      setCatalogNote(
+        rows.length
+          ? `${rows.length} bounded candidates loaded from the canonical database. Compatibility and pricing still need evaluation.`
+          : "No imported catalog candidates matched. The curated pool is available.",
+      );
+    } catch {
+      setCatalogNote(
+        "The imported catalog is unavailable. The curated pool is available.",
+      );
+    } finally {
+      setLoadingImported(false);
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -413,7 +457,11 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
       ...current,
       ...purchasing,
       requirements: { ...purchasing.requirements, preferences: prefs },
-      components: catalog,
+      components: [
+        ...new Map(
+          [...catalog, ...imported].map((part) => [part.id, part]),
+        ).values(),
+      ],
       profiles,
       benchmarkWorkload,
       benchmarks: [
@@ -719,6 +767,18 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
             </details>
           )}
           <p className="muted">{catalogNote || publicData.error}</p>
+          {owner && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={running || loadingImported}
+              onClick={() => void loadImported()}
+            >
+              {loadingImported
+                ? "Loading imported candidates…"
+                : "Include imported catalog candidates"}
+            </Button>
+          )}
           <details>
             <summary>Benchmarks and recommendation profiles</summary>
             <label>

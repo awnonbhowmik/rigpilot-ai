@@ -3,14 +3,23 @@ import "server-only";
 import { headers } from "next/headers";
 import { cache } from "react";
 import { privateDatabase, privateStore } from "@/lib/database/private";
-import { serverEnvironment } from "@/lib/security/environment";
+import {
+  publicOnlyDeployment,
+  serverEnvironment,
+} from "@/lib/security/environment";
 import { createOwnerAuth } from "./config";
 import { authorizedUser } from "./owner";
 
 let instance: ReturnType<typeof createOwnerAuth> | undefined;
 
 export function authSettings() {
-  const env = serverEnvironment();
+  if (publicOnlyDeployment()) return null;
+  let env;
+  try {
+    env = serverEnvironment();
+  } catch {
+    return null;
+  }
   if (
     !env.AUTH_BASE_URL ||
     !env.AUTH_SECRET ||
@@ -19,8 +28,6 @@ export function authSettings() {
     !env.OWNER_GITHUB_ID ||
     !env.PRIVATE_DATABASE_URL
   )
-    return null;
-  if (["deploy-preview", "branch-deploy"].includes(process.env.CONTEXT ?? ""))
     return null;
   const url = new URL(env.AUTH_BASE_URL);
   if (
@@ -57,12 +64,12 @@ export function ownerAuth() {
 }
 
 async function checkOwner(incoming: Headers) {
-  const settings = authSettings();
-  const auth = ownerAuth();
-  if (!settings || !auth) return null;
+  if (!incoming.get("cookie")?.includes("better-auth.session_token"))
+    return null;
   try {
-    if (!incoming.get("cookie")?.includes("better-auth.session_token"))
-      return null;
+    const settings = authSettings();
+    const auth = ownerAuth();
+    if (!settings || !auth) return null;
     const session = await auth.api.getSession({
       headers: incoming,
       query: { disableCookieCache: true, disableRefresh: true },

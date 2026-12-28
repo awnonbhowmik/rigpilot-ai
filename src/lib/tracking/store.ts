@@ -4,6 +4,8 @@ import { z } from "zod";
 import type { CatalogSqlReader } from "@/lib/catalog/sql-reader";
 import type { PrivateStore } from "@/lib/retailers/quota";
 import { buildBudget, purchaseBalance } from "./accounting";
+import { TrackingError } from "./errors";
+import { restorePerformance } from "@/lib/performance/private-store";
 import {
   alreadyPurchased,
   evaluatePoint,
@@ -36,14 +38,7 @@ import {
   type SavedPurchase,
 } from "./model";
 
-export class TrackingError extends Error {
-  constructor(
-    message: string,
-    readonly status = 409,
-  ) {
-    super(message);
-  }
-}
+export { TrackingError };
 function reject(message: string): never {
   throw new TrackingError(message);
 }
@@ -756,13 +751,26 @@ export async function trackingMutation(
           WHERE ${scoped} AND data->>'status' <> 'dismissed'`);
         return { ok: true };
       case "preview-import":
-      case "import":
-        return importArchive(
+      case "import": {
+        const apply = command.op === "import";
+        const tracking = await importArchive(db, owner, command.archive, apply);
+        if (command.archive.version === 1) return tracking;
+        const restored = await restorePerformance(
           db,
           owner,
-          command.archive,
-          command.op === "import",
+          command.archive.performance,
+          apply,
+          {
+            builds: new Set(command.archive.builds.map(({ id }) => id)),
+            inventory: new Set(command.archive.inventory.map(({ id }) => id)),
+          },
         );
+        return {
+          ...tracking,
+          counts: { ...tracking.counts, ...restored.counts },
+          skipped: tracking.skipped + restored.skipped,
+        };
+      }
     }
   });
 }

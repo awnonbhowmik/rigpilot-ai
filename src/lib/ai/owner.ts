@@ -1,3 +1,4 @@
+import { operationalFailure } from "@/lib/security/operational-log";
 import { createHmac } from "node:crypto";
 import { outputJsonSchema, systemPrompt } from "./prompt";
 import { AiError, aiErrors } from "./errors";
@@ -113,5 +114,19 @@ export async function ownerInterpret(
 export function aiFailure(error: unknown, headers: HeadersInit) {
   const code = error instanceof AiError ? error.code : "unavailable";
   const [status, message] = aiErrors[code];
-  return Response.json({ code, error: message }, { status, headers });
+  const category =
+    code === "quota" ||
+    code === "timeout" ||
+    code === "response" ||
+    code === "unavailable"
+      ? code
+      : null;
+  return Response.json(
+    {
+      code,
+      error: message,
+      requestId: category ? operationalFailure("ai", category) : undefined,
+    },
+    { status, headers },
+  );
 }
