@@ -1,0 +1,220 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  ArrowRight,
+  ChevronRight,
+  Cpu,
+  FlaskConical,
+  Menu,
+  Search,
+  X,
+} from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { navigation } from "./navigation";
+import { ThemeToggle } from "./theme-toggle";
+
+const allLinks = navigation.flatMap(({ links }) => links);
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const active = allLinks.find(({ href }) => href === pathname) ?? allLinks[0];
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const searchDialog = useRef<HTMLDialogElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const mobileTrigger = useRef<HTMLButtonElement>(null);
+  const mobileClose = useRef<HTMLButtonElement>(null);
+  const visibleLinks = allLinks.filter(({ label }) =>
+    label.toLowerCase().includes(query.toLowerCase().trim()),
+  );
+
+  useEffect(() => {
+    function handleShortcut(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchDialog.current?.showModal();
+        searchInput.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    mobileClose.current?.focus();
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape" && !searchDialog.current?.open) {
+        setMobileOpen(false);
+        mobileTrigger.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileOpen]);
+
+  function openSearch() {
+    searchDialog.current?.showModal();
+    searchInput.current?.focus();
+  }
+
+  return (
+    <div className="app-shell">
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+      {mobileOpen && (
+        <button
+          type="button"
+          className="nav-scrim"
+          aria-label="Close navigation"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+      <aside
+        id="app-sidebar"
+        className={mobileOpen ? "sidebar sidebar-open" : "sidebar"}
+      >
+        <div className="sidebar-top">
+          <Link
+            className="brand"
+            href="/dashboard"
+            onClick={() => setMobileOpen(false)}
+            aria-label="RigPilot AI dashboard"
+          >
+            <span className="brand-icon">
+              <Cpu size={23} strokeWidth={2.15} />
+            </span>
+            <span>
+              RigPilot <strong>AI</strong>
+            </span>
+          </Link>
+          <Button
+            ref={mobileClose}
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="mobile-close"
+            aria-label="Close navigation"
+            onClick={() => setMobileOpen(false)}
+          >
+            <X size={20} />
+          </Button>
+        </div>
+        <nav aria-label="Main navigation" className="sidebar-nav">
+          {navigation.map(({ title, links }) => (
+            <div className="nav-group" key={title}>
+              <p>{title}</p>
+              {links.map(({ href, label, icon: Icon }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="nav-link"
+                  aria-current={pathname === href ? "page" : undefined}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <Icon size={17} strokeWidth={1.8} />
+                  <span>{label}</span>
+                </Link>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="sidebar-footer">
+          <span className="sidebar-demo-icon">
+            <FlaskConical size={17} />
+          </span>
+          <span>
+            <strong>Demo workspace</strong>
+            <small>Sample data only</small>
+          </span>
+        </div>
+      </aside>
+      <div className="workspace">
+        <header className="topbar">
+          <div className="topbar-left">
+            <Button
+              ref={mobileTrigger}
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="mobile-menu"
+              aria-expanded={mobileOpen}
+              aria-controls="app-sidebar"
+              aria-label="Open navigation"
+              onClick={() => setMobileOpen(true)}
+            >
+              <Menu size={21} />
+            </Button>
+            <span className="breadcrumb-prefix">
+              Workspace <ChevronRight size={14} />
+            </span>
+            <span className="breadcrumb-current">{active.label}</span>
+          </div>
+          <div className="topbar-actions">
+            <button
+              type="button"
+              className="search-trigger"
+              onClick={openSearch}
+              aria-label="Search workspace"
+            >
+              <Search size={16} />
+              <span>Search workspace...</span>
+              <kbd>Ctrl K</kbd>
+            </button>
+            <Badge tone="purple" className="topbar-demo">
+              <span className="demo-dot" /> Demo mode
+            </Badge>
+            <ThemeToggle />
+          </div>
+        </header>
+        <main className="main-content" id="main-content">
+          {children}
+        </main>
+      </div>
+      <dialog
+        ref={searchDialog}
+        className="search-dialog"
+        onClose={() => setQuery("")}
+        aria-labelledby="search-title"
+      >
+        <div className="search-dialog-header">
+          <h2 id="search-title">Search workspace</h2>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Close search"
+            onClick={() => searchDialog.current?.close()}
+          >
+            <X size={19} />
+          </Button>
+        </div>
+        <input
+          ref={searchInput}
+          aria-label="Find a page"
+          placeholder="Find a page..."
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        <div className="search-results">
+          {visibleLinks.map(({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => searchDialog.current?.close()}
+            >
+              <Icon size={16} /> {label} <ArrowRight size={15} />
+            </Link>
+          ))}
+          {visibleLinks.length === 0 && <p role="status">No matching pages.</p>}
+        </div>
+      </dialog>
+    </div>
+  );
+}

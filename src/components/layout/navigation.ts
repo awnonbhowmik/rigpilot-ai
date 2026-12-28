@@ -1,0 +1,46 @@
+import {
+  Bell,
+  Boxes,
+  ClipboardList,
+  GitCompareArrows,
+  LayoutDashboard,
+  Settings,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
+  Tag,
+} from "lucide-react";
+
+export const navigation = [
+  {
+    title: "Workspace",
+    links: [
+      { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+      { label: "AI Builder", href: "/builder", icon: Sparkles },
+      {
+        label: "Manual Builder",
+        href: "/builder/manual",
+        icon: SlidersHorizontal,
+      },
+      { label: "Deal Finder", href: "/deals", icon: Tag },
+      { label: "Build Comparison", href: "/compare", icon: GitCompareArrows },
+      {
+        label: "Compatibility Checker",
+        href: "/compatibility",
+        icon: ShieldCheck,
+      },
+    ],
+  },
+  {
+    title: "Tracking",
+    links: [
+      { label: "My Hardware", href: "/inventory", icon: Boxes },
+      { label: "Price Watchlist", href: "/watchlist", icon: Bell },
+      { label: "Purchase Tracker", href: "/purchases", icon: ClipboardList },
+    ],
+  },
+  {
+    title: "Preferences",
+    links: [{ label: "Settings", href: "/settings", icon: Settings }],
+  },
+];
