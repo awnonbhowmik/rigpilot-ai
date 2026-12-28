@@ -28,3 +28,32 @@ export async function openPinnedSource(directory: string) {
   }
   return read;
 }
+
+export async function fullPinnedPaths(directory: string) {
+  const { stdout } = await exec(
+    "git",
+    [
+      "-C",
+      directory,
+      "ls-tree",
+      "-r",
+      "-z",
+      manifest.revision,
+      "--",
+      "open-db",
+    ],
+    { maxBuffer: 12 * 1024 * 1024 },
+  );
+  const paths = stdout.split("\0").flatMap((entry) => {
+    const match =
+      /^100(?:644|755) blob [a-f0-9]+\t(open-db\/(?:CPU|GPU|Motherboard|RAM|Storage|PSU|PCCase|CPUCooler)\/[a-f0-9-]{36}\.json)$/.exec(
+        entry,
+      );
+    return match ? [match[1]] : [];
+  });
+  if (!paths.length || paths.length > 40_000)
+    throw new Error(
+      "The pinned upstream catalog is outside the supported full-import scope",
+    );
+  return paths;
+}

@@ -10,6 +10,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   Tag,
+  WandSparkles,
 } from "lucide-react";
 
 export const navigation = [
@@ -18,6 +19,7 @@ export const navigation = [
     links: [
       { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
       { label: "AI Builder", href: "/builder", icon: Sparkles },
+      { label: "Build Optimizer", href: "/optimizer", icon: WandSparkles },
       {
         label: "Manual Builder",
         href: "/builder/manual",

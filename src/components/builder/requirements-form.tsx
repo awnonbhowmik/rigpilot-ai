@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -734,7 +735,12 @@ export function RequirementsForm({ owner = false }: { owner?: boolean }) {
             {saved && (
               <div>
                 <p role="status">{saved}</p>
-                <a href="/compatibility">Open Compatibility Checker</a>
+                <div className="draft-controls">
+                  <Button asChild>
+                    <Link href="/optimizer">Generate builds</Link>
+                  </Button>
+                  <Link href="/compatibility">Open Compatibility Checker</Link>
+                </div>
               </div>
             )}
           </form>

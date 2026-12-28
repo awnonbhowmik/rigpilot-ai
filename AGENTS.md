@@ -14,3 +14,4 @@
 - Authorize private operations against the immutable GitHub owner identity and a database session. Reserve shopping quota in shared PostgreSQL before every outbound search. Keep raw provider payloads and secrets out of storage and logs.
 - Keep hardware validation deterministic. Use exact hardware IDs and reviewed, versioned evidence. Keep estimates and user inputs explicit and bound topology searches.
 - Interpret requirements locally by default. Keep optional inference advisory and owner-authorized, with explicit privacy review, persistent quota reservation, and provider terms checks before cloud activation.
+- Keep optimizer search bounded and browser-local. Preserve locked snapshots and owned quantities, report search limits and missing evidence, and require explicit owner authorization for new shopping requests. Keep transient optimizer quotes out of persistent browser data.

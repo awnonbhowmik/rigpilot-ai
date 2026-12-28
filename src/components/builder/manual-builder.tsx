@@ -9,6 +9,7 @@ import { SourceBadge } from "@/components/catalog/source-info";
 import { SpecList } from "@/components/catalog/spec-list";
 import { categoryLabels, componentKinds } from "@/lib/catalog/categories";
 import { quantityLimit, type DraftAction } from "@/lib/catalog/draft";
+import { AppliedOptimizationCosts } from "@/components/optimizer/applied-costs";
 import { CustomPartForm } from "./custom-part-form";
 import { useManualDraft, updateManualDraft } from "./draft-store";
 import {
@@ -270,6 +271,7 @@ export function ManualBuilder({
         onUpdate={setMessage}
         onDone={() => setEditing(undefined)}
       />
+      <AppliedOptimizationCosts draft={draft} />
       {owner && <BuildPricing draft={draft} pricing={pricing} />}
       <CompatibilityOptions />
       <CompatibilityFindings draft={draft} result={report} />

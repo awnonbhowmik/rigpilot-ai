@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.27.1",
+  "version": "2026.12.28.1",
   "records": [
     {
       "id": "amd-ryzen-5-7600",
@@ -452,6 +452,110 @@
             "minKernel": "5.10"
           }
         ]
+      }
+    },
+    {
+      "id": "intel-core-i5-12500",
+      "subjectId": "opendb-34711b7b-a952-4b0d-a251-3774b3406e3d",
+      "manufacturer": "Intel",
+      "url": "https://www.intel.com/content/www/us/en/products/sku/96144/intel-core-i512500-processor-18m-cache-up-to-4-60-ghz/specifications.html",
+      "retrievedAt": "2026-12-28T00:00:00Z",
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cpuArchitecture": "x86-64",
+        "cpuGeneration": "Alder Lake",
+        "memoryMaxGiB": 128,
+        "channels": 2,
+        "peakWatts": 117,
+        "activeDisplays": 4
+      }
+    },
+    {
+      "id": "asus-dual-rtx4060-8g",
+      "subjectId": "opendb-c52fca1d-a5a6-4fe3-82f7-1ee25bab24f9",
+      "manufacturer": "ASUS",
+      "url": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx4060-8g/techspec/",
+      "retrievedAt": "2026-12-28T00:00:00Z",
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "activeDisplays": 4,
+        "psuRecommendationWatts": 550,
+        "connectors": {
+          "PCIe8": 1
+        },
+        "outputs": [
+          {
+            "id": "hdmi",
+            "connection": "HDMI"
+          },
+          {
+            "id": "dp1",
+            "connection": "DP"
+          },
+          {
+            "id": "dp2",
+            "connection": "DP"
+          },
+          {
+            "id": "dp3",
+            "connection": "DP"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nvidia-rtx4060-compute",
+      "subjectId": "opendb-c52fca1d-a5a6-4fe3-82f7-1ee25bab24f9",
+      "manufacturer": "NVIDIA",
+      "url": "https://developer.nvidia.com/cuda/gpus",
+      "retrievedAt": "2026-12-28T00:00:00Z",
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cuda": {
+          "compute": 8.9
+        }
+      }
+    },
+    {
+      "id": "asus-prime-ap201-tg-radiator",
+      "subjectId": "opendb-6224e208-9084-4369-9f23-dc1d2b5c6a52",
+      "manufacturer": "ASUS",
+      "url": "https://www.asus.com/us/motherboards-components/cases/prime/asus-prime-ap201-tempered-glass-microatx-case/techspec/",
+      "retrievedAt": "2026-12-28T00:00:00Z",
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "rearExpansionSlots": 4,
+        "radiators": [
+          {
+            "position": "top",
+            "sizesMm": [120, 140, 240, 280, 360]
+          },
+          {
+            "position": "rear",
+            "sizesMm": [120]
+          }
+        ]
+      }
+    },
+    {
+      "id": "silverstone-sg11-cooling-manual",
+      "subjectId": "opendb-00487393-e98c-4e50-9519-d83f58497429",
+      "manufacturer": "SilverStone",
+      "url": "https://usermanual.wiki/Silverstone/MultiSG11Manual.487037615.pdf#page=4",
+      "retrievedAt": "2026-12-28T00:00:00Z",
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "license": "Manufacturer facts only. Source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "radiators": []
       }
     }
   ]

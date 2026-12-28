@@ -43,10 +43,13 @@ function postgresReader(db: ISql): CatalogSqlReader {
   };
 }
 
-export async function openAdminDatabase(local: boolean) {
+export async function openAdminDatabase(
+  local: boolean,
+  directory = ".rigpilot/catalog-pg",
+) {
   if (local) {
-    await mkdir(".rigpilot", { recursive: true });
-    const db = await PGlite.create(".rigpilot/catalog-pg");
+    await mkdir(directory, { recursive: true });
+    const db = await PGlite.create(directory);
     return {
       db: localAdmin(db),
       migrate: () => migratePglite(pgliteDrizzle(db), { migrationsFolder }),

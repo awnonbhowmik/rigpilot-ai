@@ -17,6 +17,9 @@ import {
   matchesCompatibility,
   replacements,
 } from "@/lib/compatibility/recommendations";
+import { defaultRetailerPreferences } from "@/config/retailers";
+import { createOptimizationEngine } from "@/lib/optimization/engine";
+import { retailerResultSchema } from "@/schemas/retailer";
 import sample from "../../public/catalog-data/sample.json";
 
 const now = "2026-12-27T00:00:00Z";
@@ -724,4 +727,83 @@ it("does not mix a graphics driver version into a separately identified Linux co
       "networking-required",
     ).status,
   ).toBe("incompatible");
+});
+
+it("verifies a priced configuration against a fully evidenced synthetic hardware set", () => {
+  const qualifiedPsu = componentSchema.parse({ ...psu, modular: "fully" });
+  const qualifiedCase = componentSchema.parse({ ...enclosure, frontUsb: [] });
+  const fixed = items(
+    cpu,
+    board,
+    memory,
+    gpu,
+    qualifiedPsu,
+    qualifiedCase,
+    cooler,
+    nvme,
+  ).map((entry) => ({ ...entry, locked: true }));
+  const fixtureEngine = createCompatibilityEngine({
+    version: "optimizer-fixture",
+    records: [
+      ...core.map((record) => {
+        if (record.subjectId === gpu.id)
+          return { ...record, facts: { ...record.facts, sustainedWatts: 210 } };
+        if (record.subjectId === memory.id)
+          return {
+            ...record,
+            facts: { ...record.facts, sustainedWatts: 8, peakWatts: 10 },
+          };
+        return record;
+      }),
+    ],
+  });
+  const result = createOptimizationEngine(fixtureEngine).optimize(
+    {
+      evaluatedAt: now,
+      draft: fixed,
+      options: {
+        bios: "V2",
+        displays: [{ quantity: 1, connections: ["HDMI"], mode: sourceMode }],
+      },
+      requirements: {
+        budgetCents: 80_000,
+        workload: "general",
+        operatingSystem: "either",
+        notes: "Fictional test fixture",
+        lockedComponentIds: [],
+        preferences: defaultRetailerPreferences,
+        planning: {
+          includesShipping: true,
+          includesTax: true,
+          budgetCeilingExclusive: true,
+        },
+      },
+      components: fixed.map(({ part }) => part),
+      offers: fixed.map(({ part }) => ({
+        offer: retailerResultSchema.parse({
+          id: `quote-${part.id}`,
+          componentId: part.id,
+          title: part.name,
+          retailerId: "newegg",
+          currency: "USD",
+          condition: "new",
+          marketplace: false,
+          homeDelivery: true,
+          availability: "in-stock",
+          priceCents: 5000,
+          shippingCents: 0,
+          taxCents: 0,
+          shippingStatus: "confirmed-free",
+          match: { status: "exact", evidence: ["Fictional exact match"] },
+          source,
+        }),
+      })),
+    },
+    { now: () => 0 },
+  );
+  expect(result.candidates[0]?.unresolved).toEqual([]);
+  expect(result.candidates[0]).toMatchObject({
+    eligibility: "verified",
+    budget: { status: "verified", budgetAmountCents: 40_000 },
+  });
 });

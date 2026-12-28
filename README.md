@@ -8,6 +8,8 @@ The dashboard uses labeled demonstrations. The [AI Builder](docs/architecture/ai
 
 Optional Ollama inference uses a signed-in, loopback development session. Gemini is disabled for this personal application under the current provider terms. See the [configuration and privacy guide](docs/architecture/ai-requirements.md) for local setup and the cloud policy.
 
+The [Build Optimizer](docs/architecture/build-optimization.md) generates bounded configurations from a confirmed brief. Its separate 131-part pool loads on demand. Compare up to three results and apply a reviewed configuration to Manual Builder. Existing owner controls govern optional live quote discovery.
+
 ## Stack and architecture
 
 Next.js App Router, React, strict TypeScript, Tailwind CSS, shadcn-compatible components, Lucide, and Recharts power the interface. Zod validates domain inputs. Drizzle and the Neon serverless client define the PostgreSQL foundation. Vitest, React Testing Library, and Playwright cover validation. GitHub Actions runs CI and Netlify provides deployment.
@@ -52,7 +54,7 @@ For browser tests, first run `npx playwright install chromium` and `npm run buil
 
 ## Catalog migration and import
 
-With the reviewed source checkout, use `npm run catalog:dry-run` to validate it. Run `npm run db:local` to migrate embedded PostgreSQL, then `npm run catalog:import -- --local` and `npm run catalog:stats -- --local`. For Neon, select a Free project and use a separate owner connection for `npm run db:migrate` and `npm run catalog:import`. Full source, migration, recovery and reader-role instructions are in the [catalog operations guide](docs/architecture/hardware-catalog.md).
+With the reviewed source checkout, use `npm run catalog:dry-run` to validate it. Run `npm run db:local` to migrate embedded PostgreSQL, then `npm run catalog:import -- --local` and `npm run catalog:stats -- --local`. For Neon, select a Free project and use a separate owner connection for `npm run db:migrate` and `npm run catalog:import`. For a measured full administrative import and its storage cost, see the [Phase 6 catalog guide](docs/architecture/phase-6-catalog-readiness.md). Full source, migration, recovery and reader-role instructions are in the [catalog operations guide](docs/architecture/hardware-catalog.md).
 
 ## Git and CI
 
@@ -74,4 +76,4 @@ The public app serves the attributed noncommercial hardware sample and labeled d
 
 BuildCores OpenDB is pinned and its normalized sample is distributed separately under CC BY-NC-SA 4.0. See the [license and attribution details](docs/architecture/hardware-catalog.md#data-and-license) and the [catalog decision record](docs/decisions/0004-hardware-catalog.md).
 
-The [roadmap](docs/roadmap.md) describes the next milestone for build optimization and the reviewed catalog prerequisites.
+The [roadmap](docs/roadmap.md) describes upcoming private inventory, pricing history, and benchmarking work.
