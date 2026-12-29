@@ -109,10 +109,17 @@ export function PartPrice({
     const form = new FormData(event.currentTarget);
     const value = (key: string) => String(form.get(key) ?? "").trim();
     const shipping = value("shipping");
+    const tax = value("tax");
+    const taxCents = tax ? parseDollarInput(tax) : undefined;
     const price = parseDollarInput(value("price"));
     const shippingCents = shipping ? parseDollarInput(shipping) : null;
-    if (price === null || price <= 0 || (shipping && shippingCents === null)) {
-      setMessage("Enter a valid item price and per-item shipping amount.");
+    if (
+      price === null ||
+      price <= 0 ||
+      (shipping && shippingCents === null) ||
+      taxCents === null
+    ) {
+      setMessage("Enter valid USD amounts for price, shipping and tax.");
       return;
     }
     setBusy(true);
@@ -125,6 +132,12 @@ export function PartPrice({
         seller: value("seller") || undefined,
         priceCents: price,
         shippingCents,
+        taxCents,
+        checkedQuantity: value("quantity")
+          ? Number(value("quantity"))
+          : undefined,
+        exactProduct: form.has("exactProduct"),
+        checkedFreeDelivery: form.has("checkedFreeDelivery"),
         deliveryZip: value("zip") || undefined,
         homeDelivery: form.has("delivery"),
         marketplace:
@@ -133,7 +146,9 @@ export function PartPrice({
             : value("marketplace") === "yes",
         condition: value("condition"),
         availability: value("availability"),
-        checkedAt: value("checkedAt"),
+        checkedAt: value("time")
+          ? new Date(`${value("checkedAt")}T${value("time")}`).toISOString()
+          : value("checkedAt"),
       });
       setManualOpen(false);
     } catch (failure) {
@@ -284,6 +299,25 @@ export function PartPrice({
               />
             </label>
             <label>
+              Checked quantity
+              <input
+                name="quantity"
+                type="number"
+                min={1}
+                max={16}
+                placeholder="Unknown"
+              />
+            </label>
+            <label>
+              Tax per item (USD)
+              <input
+                name="tax"
+                inputMode="decimal"
+                placeholder="Unknown"
+                maxLength={13}
+              />
+            </label>
+            <label>
               Delivery ZIP code
               <input
                 name="zip"
@@ -325,9 +359,21 @@ export function PartPrice({
                 defaultValue={new Date().toISOString().slice(0, 10)}
               />
             </label>
+            <label>
+              Local check time
+              <input name="time" type="time" />
+            </label>
           </div>
           <label className="checkbox-label">
             <input type="checkbox" name="delivery" /> Home delivery
+          </label>
+          <label className="checkbox-label">
+            <input type="checkbox" name="checkedFreeDelivery" /> Checkout showed
+            free home delivery to the checked ZIP
+          </label>
+          <label className="checkbox-label">
+            <input type="checkbox" name="exactProduct" /> I checked the exact
+            model and variant
           </label>
           <div>
             <Button size="sm" type="submit" disabled={busy}>

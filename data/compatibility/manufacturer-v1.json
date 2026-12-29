@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.29.2",
+  "version": "2026.12.29.3",
   "records": [
     {
       "id": "p11-eb69638-cpu-7564da71",
@@ -1599,6 +1599,196 @@
         "powerCableNotes": "Two EPS ends share one cable. The two-connector PCIe converter shares the native 12V-2x6 port."
       },
       "partNumber": "CP-9020302-NA"
+    },
+    {
+      "id": "p13-06cb3a7e-physical-displays",
+      "subjectId": "opendb-06cb3a7e-23af-4b09-ac1d-36614c4a1a89",
+      "manufacturer": "MSI",
+      "model": "MSI GeForce RTX 4060 Ti GAMING X TRIO 8G GDDR6",
+      "partNumber": "GeForce RTX 4060 Ti GAMING X TRIO 8G",
+      "url": "https://us.msi.com/Graphics-Card/GeForce-RTX-4060-Ti-GAMING-X-TRIO-8G/Specification",
+      "retrievedAt": "2026-12-29T15:42:14Z",
+      "reviewedAt": "2026-12-29T15:42:14Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "activeDisplays": 4,
+        "outputs": [
+          {
+            "id": "dp1",
+            "connection": "DP"
+          },
+          {
+            "id": "dp2",
+            "connection": "DP"
+          },
+          {
+            "id": "dp3",
+            "connection": "DP"
+          },
+          {
+            "id": "hdmi",
+            "connection": "HDMI",
+            "modes": [
+              {
+                "width": 3840,
+                "height": 2160,
+                "hz": 120
+              },
+              {
+                "width": 7680,
+                "height": 4320,
+                "hz": 60
+              }
+            ]
+          }
+        ],
+        "gpuDimensions": {
+          "lengthMm": 338,
+          "heightMm": 141,
+          "widthMm": 52
+        },
+        "connectors": {
+          "PCIe8": 1
+        },
+        "psuRecommendationWatts": 550
+      }
+    },
+    {
+      "id": "p13-355fee30-physical-displays",
+      "subjectId": "opendb-355fee30-0bd5-4ae5-8a47-8adda2b1ba64",
+      "manufacturer": "MSI",
+      "model": "MSI GAMING SLIM GeForce RTX 4060 Ti 16GB GDDR6 Black",
+      "partNumber": "GeForce RTX 4060 Ti GAMING SLIM 16G",
+      "url": "https://www.msi.com/Graphics-Card/GeForce-RTX-4060-Ti-GAMING-SLIM-16G/Specification",
+      "retrievedAt": "2026-12-29T15:42:14Z",
+      "reviewedAt": "2026-12-29T15:42:14Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "activeDisplays": 4,
+        "outputs": [
+          {
+            "id": "dp1",
+            "connection": "DP"
+          },
+          {
+            "id": "dp2",
+            "connection": "DP"
+          },
+          {
+            "id": "dp3",
+            "connection": "DP"
+          },
+          {
+            "id": "hdmi",
+            "connection": "HDMI",
+            "modes": [
+              {
+                "width": 3840,
+                "height": 2160,
+                "hz": 120
+              },
+              {
+                "width": 7680,
+                "height": 4320,
+                "hz": 60
+              }
+            ]
+          }
+        ],
+        "gpuDimensions": {
+          "lengthMm": 307,
+          "heightMm": 125,
+          "widthMm": 46
+        },
+        "connectors": {
+          "PCIe8": 1
+        },
+        "psuRecommendationWatts": 550
+      }
+    },
+    {
+      "id": "p13-rm750e-2025-cables",
+      "subjectId": "opendb-48e491cd-f984-46f9-a1e2-9fe05245cdd2",
+      "manufacturer": "Corsair",
+      "model": "Corsair RM750e (2025) Black 750W Fully Modular",
+      "partNumber": "CP-9020295-NA",
+      "url": "https://www.corsair.com/us/en/p/psu/cp-9020295-na/rme-series-rm750e-fully-modular-low-noise-atx-power-supply-cp-9020295-na",
+      "retrievedAt": "2026-12-29T15:42:14Z",
+      "reviewedAt": "2026-12-29T15:42:14Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "connectors": {
+          "ATX24": 1,
+          "EPS8": 2,
+          "PCIe8": 1,
+          "12V-2x6": 1,
+          "SATA": 6
+        },
+        "powerCableNotes": "Two separate EPS cables. Native 12V-2x6 and alternate dual PCIe 8-pin share one PSU-side port."
+      }
+    },
+    {
+      "id": "p13-rm850e-2025-cables",
+      "subjectId": "opendb-3cb3a850-2b1f-4b75-b205-959244486164",
+      "manufacturer": "Corsair",
+      "model": "Corsair RM850e (2025) ATX 850W Fully Modular",
+      "partNumber": "CP-9020296-NA",
+      "url": "https://www.corsair.com/us/en/p/psu/cp-9020296-na/rme-series-rm850e-fully-modular-low-noise-atx-power-supply-cp-9020296-na",
+      "retrievedAt": "2026-12-29T15:42:14Z",
+      "reviewedAt": "2026-12-29T15:42:14Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "connectors": {
+          "ATX24": 1,
+          "EPS8": 2,
+          "PCIe8": 1,
+          "12V-2x6": 1,
+          "SATA": 6
+        },
+        "powerCableNotes": "Two separate EPS cables. Native 12V-2x6 and alternate dual PCIe 8-pin share one PSU-side port."
+      }
+    },
+    {
+      "id": "p13-b650m-hm2plus-integrated-outputs",
+      "subjectId": "opendb-120f0a13-e633-4a3e-a8a2-98e9c98d708c",
+      "manufacturer": "ASRock",
+      "model": "ASRock B650M-H/M.2+ AM5 DDR5 Micro-ATX",
+      "partNumber": "90-MXBMS0-A0UAYZ",
+      "url": "https://asrock.com/mb/amd/B650M-HM.2%2B/",
+      "retrievedAt": "2026-12-29T15:42:14Z",
+      "reviewedAt": "2026-12-29T15:42:14Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "outputs": [
+          {
+            "id": "board-dp",
+            "connection": "DP",
+            "modes": [
+              {
+                "width": 3840,
+                "height": 2160,
+                "hz": 120
+              }
+            ]
+          },
+          {
+            "id": "board-hdmi",
+            "connection": "HDMI",
+            "modes": [
+              {
+                "width": 3840,
+                "height": 2160,
+                "hz": 120
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

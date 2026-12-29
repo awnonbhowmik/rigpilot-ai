@@ -37,5 +37,75 @@
       "credit": "FritzchensFritz via Wikimedia Commons",
       "thumbnailPath": "/catalog-data/images/ryzen-7-7800x3d-thumb.webp"
     }
+  },
+  {
+    "id": "opendb-88335ff6-ffb7-4410-87d0-2b28cf7b1008",
+    "productImage": {
+      "path": "/catalog-data/images/ryzen-9-5900x.webp",
+      "thumbnailPath": "/catalog-data/images/ryzen-9-5900x-thumb.webp",
+      "alt": "AMD Ryzen 9 5900X in its original tray with model and part number visible on the heat spreader",
+      "width": 659,
+      "height": 720,
+      "source": "https://commons.wikimedia.org/wiki/File:AMD_Ryzen_9_5900X_by_BugWarp_01.jpg",
+      "license": "CC0-1.0",
+      "credit": "BugWarp",
+      "adaptation": "Resized and encoded as WebP"
+    }
+  },
+  {
+    "id": "opendb-19fbd8f2-a226-4b83-9e5d-683db638d337",
+    "productImage": {
+      "path": "/catalog-data/images/intel-core-i5-12400f.webp",
+      "thumbnailPath": "/catalog-data/images/intel-core-i5-12400f-thumb.webp",
+      "alt": "Intel Core i5-12400F processor with model and SRL5Z code visible on the heat spreader",
+      "width": 612,
+      "height": 720,
+      "source": "https://commons.wikimedia.org/wiki/File:Intel%40intel7%2810nmESF%29%40AlderLake%40ADL-S%286P%2B0E%29%40i5-12400F%40SRL5Z_DSCx01%40VIS_%2852402436460%29.jpg",
+      "license": "CC0-1.0",
+      "credit": "FritzchensFritz",
+      "adaptation": "Rotated, resized and encoded as WebP"
+    }
+  },
+  {
+    "id": "opendb-41a8238b-049f-46db-a304-0c8ece1a8d73",
+    "productImage": {
+      "path": "/catalog-data/images/intel-core-i7-12700k.webp",
+      "thumbnailPath": "/catalog-data/images/intel-core-i7-12700k-thumb.webp",
+      "alt": "Intel Core i7-12700K from above, showing its model and SRL4N marking",
+      "width": 603,
+      "height": 720,
+      "source": "https://commons.wikimedia.org/wiki/File:Intel_CPU_Core_i7_12700K_Alder_Lake_top.jpg",
+      "license": "CC-BY-SA-4.0",
+      "credit": "Eric Gaba for Wikimedia Commons",
+      "adaptation": "Resized and encoded as WebP"
+    }
+  },
+  {
+    "id": "opendb-28155df9-8c91-4150-8786-96b8c54c309c",
+    "productImage": {
+      "path": "/catalog-data/images/intel-core-i7-13700k.webp",
+      "thumbnailPath": "/catalog-data/images/intel-core-i7-13700k-thumb.webp",
+      "alt": "Intel Core i7-13700K with the model and SRMB8 marking visible on its heat spreader",
+      "width": 650,
+      "height": 720,
+      "source": "https://commons.wikimedia.org/wiki/File:Intel_Core_i7_13700K.jpg",
+      "license": "CC-BY-4.0",
+      "credit": "4300streetcar",
+      "adaptation": "Resized and encoded as WebP"
+    }
+  },
+  {
+    "id": "opendb-5b3f1331-be66-43b0-b094-ac032d946b0c",
+    "productImage": {
+      "path": "/catalog-data/images/ryzen-5-8500g.webp",
+      "thumbnailPath": "/catalog-data/images/ryzen-5-8500g-thumb.webp",
+      "alt": "AMD Ryzen 5 8500G held in a hand with its exact model visible on the heat spreader",
+      "width": 680,
+      "height": 720,
+      "source": "https://commons.wikimedia.org/wiki/File:Video_zu_den_AMD_Ryzen_8000-CPUs_%28%D0%9C%D0%BE%D0%B9_%D0%9A%D0%BE%D0%BC%D0%BF%D1%8C%D1%8E%D1%82%D0%B5%D1%80%29_07.png",
+      "license": "CC-BY-3.0",
+      "credit": "Мой Компьютер via Wikimedia Commons",
+      "adaptation": "Cropped from the licensed video frame, resized and encoded as WebP"
+    }
   }
 ]

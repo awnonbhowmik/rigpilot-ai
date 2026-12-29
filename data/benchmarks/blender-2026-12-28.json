@@ -17,6 +17,7 @@
   "minimumSamples": 3,
   "systems": [
     { "distribution": "Ubuntu", "version": "24.04" },
+    { "distribution": "Ubuntu", "version": "22.04" },
     { "distribution": "Linux Mint", "version": "22.2" },
     { "distribution": "Fedora Linux", "version": "42" }
   ]

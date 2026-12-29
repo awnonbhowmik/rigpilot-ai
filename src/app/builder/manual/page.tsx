@@ -17,11 +17,16 @@ export default async function ManualBuilderPage() {
         title="Manual Builder"
         description="Choose components and review a draft saved in this browser."
         actions={
-          <Button asChild>
-            <Link href="/catalog">
-              <Search size={16} /> Browse hardware
-            </Link>
-          </Button>
+          <div className="draft-controls">
+            <Button asChild>
+              <Link href="/builder/shopping">Shopping Plan</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/catalog">
+                <Search size={16} /> Browse hardware
+              </Link>
+            </Button>
+          </div>
         }
       />
       <ManualBuilder owner={owner} sample={optimizerParts} />

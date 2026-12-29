@@ -12,25 +12,13 @@ import discovery from "../../public/catalog-data/discovery.json";
 afterEach(cleanup);
 
 it("uses the category illustration when a reviewed product image fails to load", () => {
-  const part = componentSchema.parse({
-    ...discovery[0],
-    id: "fixture-visual-test",
-    productImage: {
-      path: "/catalog-data/images/test-processor.webp",
-      alt: "Example processor",
-      width: 320,
-      height: 240,
-      source: "https://example.org/image-permission",
-      license: "Fixture permission",
-      credit: "Fixture credit",
-    },
-  });
+  const part = componentSchema.parse(discovery[0]);
   const { container } = render(<PartVisual kind={part.kind} part={part} />);
-  const photo = screen.getByRole("img", { name: "Example processor" });
+  const photo = screen.getByRole("img", { name: /AMD Ryzen 5 7600 processor/ });
   expect(photo).toHaveAttribute("loading", "lazy");
   fireEvent.error(photo);
   expect(
-    screen.queryByRole("img", { name: "Example processor" }),
+    screen.queryByRole("img", { name: /AMD Ryzen 5 7600 processor/ }),
   ).not.toBeInTheDocument();
   expect(container.querySelector("svg[aria-hidden=true]")).toBeInTheDocument();
 });

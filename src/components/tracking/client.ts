@@ -30,7 +30,7 @@ export async function trackingRequest<T>(
     );
   return body as T;
 }
-export function useTracking() {
+export function useTracking(active = true) {
   const [value, setValue] = useState<Workspace>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -48,6 +48,7 @@ export function useTracking() {
     }
   }, []);
   useEffect(() => {
+    if (!active) return;
     const request = new AbortController();
     trackingRequest<Workspace>("", undefined, request.signal)
       .then(setValue)
@@ -60,7 +61,7 @@ export function useTracking() {
           );
       });
     return () => request.abort();
-  }, []);
+  }, [active]);
   async function perform(command: Mutation, message: string) {
     if (busy) return false;
     setBusy(true);

@@ -15,7 +15,11 @@ import {
 import { hardware } from "@/lib/tracking/model";
 import { buildCosts } from "@/lib/optimization/costing";
 import { optimizationContextSchema } from "@/lib/optimization/context";
-import { productImage, reviewedImages } from "@/lib/hardware/images";
+import {
+  photoLicenseUrl,
+  productImage,
+  reviewedImages,
+} from "@/lib/hardware/images";
 import { partEvidence } from "@/lib/hardware/status";
 import { shortlistCandidates } from "@/lib/catalog/candidate-selection";
 import { matchProduct } from "@/lib/retailers/matching";
@@ -73,10 +77,13 @@ it("validates reviewed sources, stable hardware IDs, images and complementary co
     ] as const)
       expect(kinds.has(kind)).toBe(true);
   }
-  expect(reviewedImages).toHaveLength(3);
+  expect(reviewedImages.length).toBeGreaterThan(3);
   for (const { id, productImage } of reviewedImages) {
     expect(ids.has(id)).toBe(true);
-    expect(productImage.license).toBe("CC0-1.0");
+    expect(photoLicenseUrl(productImage.license)).toMatch(
+      /^https:\/\/creativecommons\.org\//,
+    );
+    expect(productImage.source).toContain("commons.wikimedia.org");
     expect(existsSync("public" + productImage.thumbnailPath)).toBe(true);
   }
   expect(productImage(part("7564da71"))).toMatchObject({
@@ -89,7 +96,7 @@ it("validates reviewed sources, stable hardware IDs, images and complementary co
     "/catalog-data/images/ryzen-5-7600.webp",
   );
   expect(productImage(part("ff4b4766"))).toBeUndefined();
-  expect(benchmarks).toHaveLength(30);
+  expect(benchmarks).toHaveLength(31);
   expect(new Set(benchmarks.map(({ workload }) => workload))).toEqual(
     new Set(["rendering"]),
   );

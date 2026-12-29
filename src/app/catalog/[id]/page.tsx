@@ -11,7 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { SpecList } from "@/components/catalog/spec-list";
 import { HardwareEvidence } from "@/components/catalog/hardware-evidence";
-import { productImage } from "@/lib/hardware/images";
+import { photoLicenseUrl, productImage } from "@/lib/hardware/images";
 import {
   CatalogAttribution,
   SourceBadge,
@@ -127,8 +127,11 @@ export default async function PartDetails({
           </div>
           {photo ? (
             <p className="muted">
-              Photograph by {photo.credit} · {photo.license} ·{" "}
+              Photograph by {photo.credit} ·{" "}
+              <a href={photoLicenseUrl(photo.license)}>{photo.license}</a> ·{" "}
               <a href={photo.source}>Image source</a>
+              {" · "}
+              {photo.adaptation ?? "Resized and encoded as WebP"}
             </p>
           ) : (
             <p className="muted">Generic category illustration</p>

@@ -390,6 +390,30 @@ export function RequirementsForm({ owner = false }: { owner?: boolean }) {
             >
               Use workstation example
             </Button>
+            <label>
+              Other build presets{" "}
+              <select
+                defaultValue=""
+                onChange={(event) => {
+                  if (event.target.value) setText(event.target.value);
+                  event.target.value = "";
+                }}
+              >
+                <option value="">Choose a starting brief</option>
+                <option value="An office PC under $500 for web and documents on Windows. Use 16 GB RAM, a 500 GB SSD, integrated graphics, one monitor and a compact case.">
+                  Office PC
+                </option>
+                <option value="A gaming PC under $850 for 1080p gaming on Windows. Use 32 GB RAM, a 1 TB SSD, a dedicated GPU and one monitor.">
+                  1080p gaming PC
+                </option>
+                <option value="A Linux CUDA workstation under $1100 with 64 GB RAM, a 1 TB SSD, a dedicated NVIDIA GPU and two monitors. Prefer energy efficiency.">
+                  CUDA workstation
+                </option>
+                <option value="A compact Linux home NAS under $650, with 16 GB RAM, two 4 TB drives, a small boot SSD, integrated graphics and low idle power.">
+                  Home NAS
+                </option>
+              </select>
+            </label>
             <Button type="button" size="sm" variant="ghost" onClick={reset}>
               Reset interpretation
             </Button>

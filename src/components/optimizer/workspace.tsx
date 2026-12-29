@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  acquiredAccessories,
+  buildAcquisition,
+} from "@/lib/tracking/acquisition";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { catalogURL } from "@/lib/catalog/links";
@@ -396,7 +401,25 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
       current.requirements,
       latest ? buildBudget(latest, ledger).spentCents : 0,
     );
-    return { requirements, owned, draft };
+    const acquisition = buildAcquisition(
+      draft,
+      current.options,
+      latest?.id,
+      ledger,
+    );
+    const assigned = new Set(
+      acquisition.rows
+        .filter(({ assigned }) => assigned)
+        .map(({ part }) => part.id),
+    );
+    return {
+      requirements,
+      owned,
+      draft: draft.map((entry) =>
+        assigned.has(entry.part.id) ? { ...entry, locked: true } : entry,
+      ),
+      acquiredAccessories: acquiredAccessories(acquisition),
+    };
   }
 
   async function generate() {
@@ -615,6 +638,8 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
         JSON.stringify(input.userEvidence) ||
       JSON.stringify(freshContext.owned) !==
         JSON.stringify(input.owned ?? []) ||
+      JSON.stringify(freshContext.acquiredAccessories) !==
+        JSON.stringify(input.acquiredAccessories) ||
       JSON.stringify(currentDraft) !== review.expected
     ) {
       setError(
@@ -658,7 +683,7 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
       offers: input.offers?.filter(
         ({ offer }) => owner || offer.source.mode === "user",
       ),
-      draft: currentDraft,
+      draft: freshContext.draft,
       requirements: { ...req, preferences },
       evaluatedAt: new Date().toISOString(),
     });

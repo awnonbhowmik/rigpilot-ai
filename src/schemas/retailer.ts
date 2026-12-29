@@ -30,6 +30,7 @@ export const retailerResultSchema = retailerOfferSchema.extend({
   originalPriceCents: centsSchema.optional(),
   discountCents: centsSchema.optional(),
   taxCents: centsSchema.optional(),
+  checkedQuantity: z.int().min(1).max(16).optional(),
   quotedTaxCents: centsSchema.optional(),
   quotedTotalCents: centsSchema.optional(),
   match: productMatchSchema,
@@ -67,7 +68,11 @@ export const localOfferSchema = z
     marketplace: z.boolean().nullable().default(null),
     condition: offerCondition,
     availability: retailerOfferSchema.shape.availability,
-    checkedAt: z.iso.date(),
+    checkedAt: z.union([z.iso.date(), z.iso.datetime({ offset: true })]),
+    taxCents: centsSchema.optional(),
+    checkedQuantity: z.int().min(1).max(16).optional(),
+    exactProduct: z.boolean().optional(),
+    checkedFreeDelivery: z.boolean().optional(),
   })
   .strict();
 export const offerSelectionSchema = z

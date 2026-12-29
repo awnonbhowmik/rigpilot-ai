@@ -493,6 +493,13 @@ export function MyBuilds() {
                   <Button
                     type="button"
                     variant="outline"
+                    onClick={() => resume(build, "/builder/shopping")}
+                  >
+                    Shopping Plan
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
                     onClick={() => resume(build, "/optimizer")}
                   >
                     Optimize with inventory

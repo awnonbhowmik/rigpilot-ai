@@ -201,12 +201,22 @@ export const watchData = z
       .refine((items) => new Set(items).size === items.length)
       .default([]),
     targetCents: cents.optional(),
+    maxItemCents: cents.optional(),
     maxDeliveredCents: cents.optional(),
+    purchaseBy: z.iso.date().optional(),
+    waitAllowed: z.boolean().optional(),
     policy: userPreferencesSchema,
     urgency: z.enum(["flexible", "soon", "needed"]).default("flexible"),
     paused: z.boolean().default(false),
     notes,
   })
+  .refine(
+    ({ targetCents, maxItemCents }) =>
+      targetCents === undefined ||
+      maxItemCents === undefined ||
+      targetCents <= maxItemCents,
+    "The target price exceeds the maximum item price.",
+  )
   .refine(
     ({ policy }) =>
       policy.allowedRetailers.some(
@@ -223,6 +233,8 @@ export const observationData = z
     currency: z.literal("USD"),
     itemCents: cents,
     shippingCents: cents.nullable(),
+    taxCents: cents.optional(),
+    checkedQuantity: z.int().min(1).max(16).optional(),
     observedAt: instant,
     shipping: z.enum(["unknown", "paid", "confirmed-free", "pickup-only"]),
     availability: z.enum(["in-stock", "unknown", "out-of-stock"]),

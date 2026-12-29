@@ -3,7 +3,8 @@ import { sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { CatalogSqlReader } from "@/lib/catalog/sql-reader";
 import type { PrivateStore } from "@/lib/retailers/quota";
-import { buildBudget, purchaseBalance } from "./accounting";
+import { buildBudget, purchaseBalance, type Ledger } from "./accounting";
+import { buildAcquisition } from "./acquisition";
 import { TrackingError } from "./errors";
 import { restorePerformance } from "@/lib/performance/private-store";
 import {
@@ -17,7 +18,6 @@ import {
   alertPreferences,
   allocationRecord,
   buildData,
-  componentOf,
   inventoryData,
   privateArchive,
   purchaseData,
@@ -269,8 +269,7 @@ function checkEdit(
   before: SavedBuild,
   after: BuildData,
   unlock: string[],
-  purchases: SavedPurchase[],
-  adjustments: Workspace["adjustments"],
+  ledger: Ledger,
 ) {
   for (const prior of before.data.draft.filter(({ locked }) => locked)) {
     const next = stableLockedPart(after.draft, prior);
@@ -279,24 +278,23 @@ function checkEdit(
         "A locked part would change. Save an explicit unlock before replacing that part.",
       );
   }
-  const purchased = new Map<string, number>();
-  for (const row of purchases.filter(
-    ({ data }) => data.buildId === before.id && data.status !== "planned",
-  )) {
-    const part = componentOf(row.data.hardware);
-    if (part)
-      purchased.set(
-        part.id,
-        (purchased.get(part.id) ?? 0) +
-          purchaseBalance(row, adjustments).remainingUnits,
-      );
-  }
-  for (const prior of before.data.draft) {
+  const acquisitions = buildAcquisition(
+    before.data.draft,
+    before.data.settings.options,
+    before.id,
+    ledger,
+  );
+  const nextParts = buildAcquisition(
+    after.draft,
+    after.settings.options,
+    undefined,
+  ).rows;
+  for (const prior of acquisitions.rows) {
     const quantity = Math.min(
       prior.quantity,
-      purchased.get(prior.part.id) ?? 0,
+      prior.purchased + (prior.assigned ? prior.owned : 0),
     );
-    const next = after.draft.find(({ part }) => part.id === prior.part.id);
+    const next = nextParts.find(({ part }) => part.id === prior.part.id);
     if (
       quantity &&
       (!next ||
@@ -304,7 +302,9 @@ function checkEdit(
         json(next.part) !== json(prior.part))
     )
       reject(
-        "A purchased part would be replaced or reduced. Record any return before changing the build.",
+        prior.purchased
+          ? "A purchased part would be replaced or reduced. Record any return before changing the build."
+          : "An allocated part would be replaced or reduced. Release its allocation first.",
       );
   }
   return buildData.parse(after);
@@ -443,15 +443,22 @@ export async function trackingMutation(
           reject(
             "The build changed in another session. Reload it before saving.",
           );
-        const data = previous
-          ? checkEdit(
-              previous,
-              command.data,
-              command.unlock ?? [],
-              await read.purchases(),
-              await read.adjustments(),
-            )
-          : command.data;
+        let data = command.data;
+        if (previous) {
+          const [purchases, adjustments, allocations, inventory] =
+            await Promise.all([
+              read.purchases(),
+              read.adjustments(),
+              read.allocations(),
+              read.stock(),
+            ]);
+          data = checkEdit(previous, data, command.unlock ?? [], {
+            purchases,
+            adjustments,
+            allocations,
+            inventory,
+          });
+        }
         const revision = (previous?.revision ?? 0) + 1;
         if (!previous) requireLimit((await read.builds()).length, 200);
         requireLimit((await read.revisions()).length, 1000);

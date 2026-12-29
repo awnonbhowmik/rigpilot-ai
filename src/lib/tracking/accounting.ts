@@ -280,8 +280,14 @@ export function optimizationStock(
   for (const [id, quantity] of fulfilled) {
     const stock = byPart.get(id)!;
     const existing = pinned.find(({ part }) => part.id === id);
-    if (!existing) pinned.push({ part: stock.part, quantity, locked: true });
-    else if (existing.quantity < quantity)
+    if (!existing) {
+      const selected = build?.data.draft.find(({ part }) => part.id === id);
+      pinned.push({
+        part: selected?.part ?? stock.part,
+        quantity: Math.max(quantity, selected?.quantity ?? 0),
+        locked: true,
+      });
+    } else if (existing.quantity < quantity)
       throw new Error(
         "A saved lock is smaller than the recorded purchase quantity.",
       );

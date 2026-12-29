@@ -25,7 +25,14 @@ export const accessoryCatalog = z
         depthMm: z.int().positive().max(100),
       }),
       common.extend({
-        kind: z.enum(["monitor", "pen-display", "adapter", "usb-card"]),
+        kind: z.enum([
+          "monitor",
+          "pen-display",
+          "adapter",
+          "usb-card",
+          "cable",
+          "usb-hub",
+        ]),
       }),
     ]),
   )
@@ -41,6 +48,8 @@ export const accessoryLabels = {
   "pen-display": "Pen Displays",
   adapter: "Display Adapters",
   "usb-card": "USB Expansion",
+  cable: "Video Cables",
+  "usb-hub": "USB Hubs",
 };
 export const maxAccessoryQuantity = 16;
 export const accessorySelection = z
