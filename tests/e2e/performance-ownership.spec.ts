@@ -66,6 +66,19 @@ test("a signed-in owner can describe a laptop and compare a provisional workstat
   test.skip(!fixture, "This test uses two loopback owner fixture sessions.");
   test.setTimeout(120_000);
   const origin = "http://127.0.0.1:3103";
+  // Compile and verify the worker against fictional inputs before starting the owner workflow.
+  const demo = await browser.newPage({ baseURL: origin });
+  try {
+    await demo.goto("/optimizer", { waitUntil: "networkidle" });
+    await demo
+      .getByRole("button", { name: "Generate fictional builds" })
+      .click();
+    await expect(
+      demo.getByRole("heading", { name: "Search results" }),
+    ).toBeVisible({ timeout: 25_000 });
+  } finally {
+    await demo.close();
+  }
   const [first, second] = JSON.parse(
     await readFile(fixture!, "utf8"),
   ) as string[];

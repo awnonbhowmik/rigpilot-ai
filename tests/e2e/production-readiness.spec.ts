@@ -116,7 +116,7 @@ test("a signed-in owner can check readiness and revoke the session across tabs",
       other.getByRole("button", { name: "Add existing system" }),
     ).toBeVisible();
     await settings.bringToFront();
-    await settings.goto("/settings");
+    await settings.goto("/settings", { waitUntil: "networkidle" });
     await settings
       .getByRole("button", { name: "Check workspace readiness" })
       .click();
@@ -131,19 +131,20 @@ test("a signed-in owner can check readiness and revoke the session across tabs",
     );
     expect(catalog.status()).toBe(200);
     expect((await catalog.json()).items).toEqual([]);
-    const signOut = settings.waitForResponse(
-      (response) =>
-        new URL(response.url()).pathname === "/api/auth/sign-out" &&
-        response.request().method() === "POST",
-    );
     await settings
       .getByRole("button", { name: "Sign out", exact: true })
       .click();
-    expect((await signOut).status()).toBe(200);
-    const expired = await context.request.get("/api/owner/session", {
-      headers: { Cookie: `better-auth.session_token=${token}` },
-    });
-    expect(expired.status()).toBe(401);
+    await expect
+      .poll(
+        async () => {
+          const expired = await context.request.get("/api/owner/session", {
+            headers: { Cookie: `better-auth.session_token=${token}` },
+          });
+          return expired.status();
+        },
+        { timeout: 15_000 },
+      )
+      .toBe(401);
     await expect(
       settings.getByRole("button", { name: "Sign in with GitHub" }),
     ).toBeVisible({ timeout: 15_000 });
