@@ -9,6 +9,7 @@ test("opens a credential-free shopping plan from the exact builder draft", async
     if (/\/api\/(?:private-workspace|owner\/)/.test(request.url()))
       privateOperations.push(request.url());
   });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/catalog/category/processors?pick=add");
   const cpu = page.getByRole("row").filter({
@@ -46,7 +47,10 @@ test("opens a credential-free shopping plan from the exact builder draft", async
         await (window as unknown as { axe: typeof axe }).axe.run({
           runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa"] },
         })
-      ).violations.map(({ id }) => id),
+      ).violations.map(({ id, nodes }) => ({
+        id,
+        targets: nodes.map(({ target }) => target),
+      })),
     );
     expect(issues).toEqual([]);
     if (theme === "dark")
