@@ -5,10 +5,10 @@ RigPilot runs as one Next.js application. App Router Server Components render th
 - `src/schemas` defines Zod contracts and `src/types` derives types from them.
 - `src/lib` owns provider interfaces, shipping constraints, money, validation, and PostgreSQL connection definitions.
 - `src/config` holds retailer defaults and clearly labeled demonstration fixtures.
-- `src/components` holds the application shell, shadcn-compatible primitives, and feature components.
+- `src/components` holds the application shell and shared UI primitives. User-facing features and feature-specific models live under `src/features`.
 - `tests` separates unit, integration, and browser verification.
 
-Feature components sit alongside shared layout primitives. Hooks live with the code that uses them. The repository creates utility folders when they first have a concrete caller.
+Feature hooks live with the code that uses them. The [repository guide](../development/repository-structure.md) maps source, styles, scripts and data.
 
 See the [catalog operations guide](hardware-catalog.md) for source provenance, data licensing, migrations, and database configuration.
 

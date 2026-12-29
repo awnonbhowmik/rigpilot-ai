@@ -38,7 +38,7 @@ npm run catalog:dry-run -- --full --source /path/to/pinned-opendb
 npm run db:local -- --directory "$catalog_trial"
 npm run catalog:import -- --full --local --directory "$catalog_trial" --source /path/to/pinned-opendb
 npm run catalog:stats -- --local --directory "$catalog_trial"
-node --import tsx scripts/catalog/benchmark-optimizer.ts "$catalog_trial"
+node --import tsx scripts/benchmarks/benchmark-optimizer.ts "$catalog_trial"
 ```
 
 For an explicitly authorized administrative import on a separate database, set `DATABASE_ADMIN_URL` to the owner connection and omit `--local --directory "$catalog_trial"`. Verify the destination and license first. The public app never initiates imports.
@@ -47,13 +47,13 @@ For an explicitly authorized administrative import on a separate database, set `
 
 The previous 24 bundled parts remain the default browse sample. The separate optimizer selection has 131 normalized rows with 94 incomplete, zero rejected and zero duplicates. It includes 18 CPUs, 17 boards, 16 RAM kits, 18 GPUs, 15 drives, 16 PSUs, 15 cases and 16 coolers. It adds older and newer Intel and AMD platforms, integrated graphics, Radeon and Arc, and several compact enclosures.
 
-1. Start with the upstream part number and verify the pinned file and product identity. Add the category, file and SHA-256 to `data/buildcores/optimizer-selection.json`.
+1. Start with the upstream part number and verify the pinned file and product identity. Add the category, file and SHA-256 to `data/catalog/optimizer-selection.json`.
 2. Add precise manufacturer facts to the versioned compatibility bundle. Review CPU and board model/BIOS, memory, storage topology, cooler mounting, power connectors and physical display limits for the intended cohort.
 3. Regenerate and validate with the pinned source. Review the asset and benchmark search coverage.
 
 ```sh
-npm run catalog:dry-run -- --source /path/to/pinned-opendb --selection data/buildcores/optimizer-selection.json --snapshot public/catalog-data/optimizer.json
+npm run catalog:dry-run -- --source /path/to/pinned-opendb --selection data/catalog/optimizer-selection.json --snapshot public/catalog-data/optimizer.json
 npx prettier --write public/catalog-data/optimizer.json
 ```
 
-The [upstream license and notice](hardware-catalog.md#data-and-license) govern both snapshots. Keep wider assets outside default page bundles and publish licensing and provenance with each expanded selection.
+The [upstream license and notice](../../architecture/hardware-catalog.md#data-and-license) govern both snapshots. Keep wider assets outside default page bundles and publish licensing and provenance with each expanded selection.

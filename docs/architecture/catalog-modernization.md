@@ -18,7 +18,7 @@ The credential-free catalog grew from 24 browseable products to 632. The former 
 
 Each canonical identifier is `opendb-<upstream UUID>`. The normalizer retains published part numbers and source provenance. Hardware families group related products for discovery. Compatibility, offers, bookmarks and benchmarks use the exact variant. Desktop and mobile designations are based on explicit model or specification evidence. An unresolved platform stays unknown.
 
-BuildCores OpenDB revision `7ce5f4628daed5f9c3cc0c6c8ea6fe63a0b5b012` is distributed as normalized, attributed noncommercial data under CC BY-NC-SA 4.0. The pinned dry run accepted all 632 selected records, with zero rejected or duplicated records in the selection. It flagged 435 records with missing fields. Review the [upstream notice](../../public/catalog-data/UPSTREAM-NOTICE.md), [license](../../public/catalog-data/LICENSE.txt), and [selection manifest](../../data/buildcores/discovery-selection.json).
+BuildCores OpenDB revision `7ce5f4628daed5f9c3cc0c6c8ea6fe63a0b5b012` is distributed as normalized, attributed noncommercial data under CC BY-NC-SA 4.0. The pinned dry run accepted all 632 selected records, with zero rejected or duplicated records in the selection. It flagged 435 records with missing fields. Review the [upstream notice](../../public/catalog-data/UPSTREAM-NOTICE.md), [license](../../public/catalog-data/LICENSE.txt), and [selection manifest](../../data/catalog/discovery-selection.json).
 
 All 632 default product visuals are category illustrations. The image schema accepts a reviewed local WebP, AVIF, PNG or JPG with intrinsic dimensions, alt text, license, source and credit. Images load lazily. A missing or failed image uses the category illustration. External photos, logos and storefront assets require a separate rights review. The supported dataset paths cover the eight primary categories. Accessories retain their existing requirements context in the builder. Catalog entries for case fans, monitors, networking or expansion cards, USB and display adapters, tablets and UPS equipment await licensed specification evidence.
 
@@ -65,9 +65,9 @@ Across three fresh local Chromium pages, the catalog document loaded in 215–53
 
 The before captures show the Phase 9 main branch. The after captures show the Phase 10 Webpack production build using the credential-free catalog. Chromium used fixed desktop, tablet and phone viewports.
 
-| View                            | Before                                                           | After                                                          |
-| ------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------- |
-| Catalog, desktop 1440 px        | [Before desktop catalog](../visuals/before-catalog-desktop.webp) | [After desktop catalog](../visuals/after-catalog-desktop.webp) |
-| Catalog, tablet 768 px          | [Before tablet catalog](../visuals/before-catalog-tablet.webp)   | [After tablet catalog](../visuals/after-catalog-tablet.webp)   |
-| Catalog, phone 390 px           | [Before phone catalog](../visuals/before-catalog-phone.webp)     | [After phone catalog](../visuals/after-catalog-phone.webp)     |
-| Manual Builder, desktop 1440 px | [Before desktop builder](../visuals/before-builder-desktop.webp) | [After desktop builder](../visuals/after-builder-desktop.webp) |
+| View                            | Before                                                                            | After                                                                           |
+| ------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Catalog, desktop 1440 px        | [Before desktop catalog](../archive/phase-10/visuals/before-catalog-desktop.webp) | [After desktop catalog](../archive/phase-10/visuals/after-catalog-desktop.webp) |
+| Catalog, tablet 768 px          | [Before tablet catalog](../archive/phase-10/visuals/before-catalog-tablet.webp)   | [After tablet catalog](../archive/phase-10/visuals/after-catalog-tablet.webp)   |
+| Catalog, phone 390 px           | [Before phone catalog](../archive/phase-10/visuals/before-catalog-phone.webp)     | [After phone catalog](../archive/phase-10/visuals/after-catalog-phone.webp)     |
+| Manual Builder, desktop 1440 px | [Before desktop builder](../archive/phase-10/visuals/before-builder-desktop.webp) | [After desktop builder](../archive/phase-10/visuals/after-builder-desktop.webp) |

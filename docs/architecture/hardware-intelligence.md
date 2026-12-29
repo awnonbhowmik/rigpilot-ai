@@ -9,8 +9,8 @@ The discovery catalog now contains 634 primary parts. The two additions are the 
 ```sh
 git show 7047f6f:public/catalog-data/discovery.json > /tmp/rigpilot-p11-base-parts.json
 git show 7047f6f:public/benchmark-data/blender.json > /tmp/rigpilot-p11-base-benchmarks.json
-node --import tsx scripts/catalog/audit-evidence.ts --baseline --snapshot /tmp/rigpilot-p11-base-parts.json --benchmarks /tmp/rigpilot-p11-base-benchmarks.json
-node --import tsx scripts/catalog/audit-evidence.ts
+node --import tsx scripts/audits/audit-evidence.ts --baseline --snapshot /tmp/rigpilot-p11-base-parts.json --benchmarks /tmp/rigpilot-p11-base-benchmarks.json
+node --import tsx scripts/audits/audit-evidence.ts
 ```
 
 The audit reports missing specifications by category and manufacturer. It separates displayed omissions from inputs commonly needed by rules. A missing disk RPM, for example, is ordinary for an SSD. A missing exact CPU support entry, four-DIMM speed limit or live display limit can affect a build. Counts indicate evidence presence somewhere for a model. A specific revision, pairing or firmware can still lack coverage.
@@ -63,13 +63,13 @@ The pinned CC0 Blender archive was reprocessed with reviewed desktop identity ma
 
 The manufacturer supplement is 41.5 kB uncompressed and 4.8 kB with gzip. Both evidence packs together are 63.7 kB uncompressed. The accessory registry is 2.2 kB and the one local photo is 122.4 kB. Catalog search operates on the server and sends only a page of results or a bounded candidate shortlist to the browser.
 
-The local compatibility harness sampled 2,000 iterations on Node 24. One full draft took 0.60 ms median and 1.07 ms at p95. A page of 24 candidate fit checks took 15.40 ms median and 35.65 ms at p95. Curated in-memory search across 634 parts took 6.33 ms median and 9.37 ms at p95. [Compatibility harness](../../scripts/catalog/benchmark-compatibility.ts)
+The local compatibility harness sampled 2,000 iterations on Node 24. One full draft took 0.60 ms median and 1.07 ms at p95. A page of 24 candidate fit checks took 15.40 ms median and 35.65 ms at p95. Curated in-memory search across 634 parts took 6.33 ms median and 9.37 ms at p95. [Compatibility harness](../../scripts/benchmarks/benchmark-compatibility.ts)
 
 With the full pinned catalog in disposable PGlite, the scoped CPU facet query, GPU alias search and 96-item workstation shortlist took 6.97 ms, 111.03 ms and 289.25 ms at p95, respectively, over 20 samples each. These measurements describe the local test database.
 
 Across three fresh Chromium pages on the local production build, the catalog's load event finished in 220–494 ms. Processor filter changes appeared in 119–150 ms, and the active page used 12.7–15.3 MiB of JavaScript heap. Initial encoded JavaScript was 249.8 KiB with no discovery snapshot or image request on the first page. The 128-product workstation shortlist returned in 893 ms, and results appeared 2.25 seconds after clicking Generate. The optimizer page used 15.9 MiB of JavaScript heap. The mobile accessory layout fit its 390 px viewport and passed axe checks in both themes.
 
-[Ryzen 5 5600G before](../visuals/phase-11-product-before.webp) · [After](../visuals/phase-11-product-after.webp) · [Mobile accessory catalog](../visuals/phase-11-accessory-mobile.webp)
+[Ryzen 5 5600G before](../archive/phase-11/visuals/phase-11-product-before.webp) · [After](../archive/phase-11/visuals/phase-11-product-after.webp) · [Mobile accessory catalog](../archive/phase-11/visuals/phase-11-accessory-mobile.webp)
 
 ## Hosted activation and next milestone
 

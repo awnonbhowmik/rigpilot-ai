@@ -33,18 +33,18 @@ Eight of 634 primary products have licensed photographs. Five are new in Phase 1
 An image requires a matching model and reviewable redistribution rights. Similar models, unlicensed manufacturer and retailer images, and generated replacements do not enter the manifest. Owners can contribute photos they have permission to release under a supported license. Use this report to see the remaining catalog queue.
 
 ```sh
-node --import tsx scripts/catalog/audit-images.ts --missing
-node --import tsx scripts/catalog/audit-evidence.ts
+node --import tsx scripts/assets/audit-images.ts --missing
+node --import tsx scripts/audits/audit-evidence.ts
 ```
 
 ## Browser captures and measurements
 
 The Manual Builder comparison shows Phase 12 on the left and Phase 13 on the right with the same processor selected. The Shopping Plan captures show the public draft after following the new action.
 
-| Viewport            | Manual Builder                                               | Shopping Plan                                         |
-| ------------------- | ------------------------------------------------------------ | ----------------------------------------------------- |
-| Desktop, 1440 × 900 | [Before and after](../visuals/phase-13-builder-desktop.webp) | [New view](../visuals/phase-13-shopping-desktop.webp) |
-| Phone, 390 × 844    | [Before and after](../visuals/phase-13-builder-mobile.webp)  | [New view](../visuals/phase-13-shopping-mobile.webp)  |
+| Viewport            | Manual Builder                                                                | Shopping Plan                                                          |
+| ------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Desktop, 1440 × 900 | [Before and after](../archive/phase-13/visuals/phase-13-builder-desktop.webp) | [New view](../archive/phase-13/visuals/phase-13-shopping-desktop.webp) |
+| Phone, 390 × 844    | [Before and after](../archive/phase-13/visuals/phase-13-builder-mobile.webp)  | [New view](../archive/phase-13/visuals/phase-13-shopping-mobile.webp)  |
 
 In local production Chromium, Shopping Plan rendered its selected processor in 229 ms on the desktop viewport and 258 ms on the phone viewport. The on-demand alternative pass took 99–104 ms, including its first local data load. The shopping page transferred 270.3 KiB of encoded scripts and used 27.2–28.6 MiB of JavaScript heap. The checked workspace routes made zero private requests in public mode. The optimizer retrieved 128 candidates in 837 ms and displayed results in 2.21 seconds using 17.8 MiB of heap.
 
