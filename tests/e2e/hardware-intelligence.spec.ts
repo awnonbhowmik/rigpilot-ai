@@ -95,6 +95,9 @@ test("serves the relocated hardware photos and app icon through legacy URLs", as
     ],
     ["/icon.svg", "/icons/rigpilot.svg"],
   ]) {
+    const alias = await request.get(legacy, { maxRedirects: 0 });
+    expect(alias.status()).toBe(307);
+    expect(alias.headers().location).toBe(current);
     const [original, relocated] = await Promise.all([
       request.get(legacy),
       request.get(current),

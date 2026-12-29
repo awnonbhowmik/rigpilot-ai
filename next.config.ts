@@ -21,12 +21,17 @@ export default function config(phase: string): NextConfig {
     agentRules: false,
     experimental: { agentUpgrade: false },
     devIndicators: false,
-    async rewrites() {
+    async redirects() {
       return [
-        { source: "/icon.svg", destination: "/icons/rigpilot.svg" },
+        {
+          source: "/icon.svg",
+          destination: "/icons/rigpilot.svg",
+          permanent: false,
+        },
         {
           source: "/catalog-data/images/:file",
           destination: "/hardware-images/:file",
+          permanent: false,
         },
       ];
     },

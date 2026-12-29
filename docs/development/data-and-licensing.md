@@ -12,6 +12,6 @@
 
 The source-to-snapshot pipeline uses `npm run catalog:dry-run` with a pinned checkout, an approved selection in `data/catalog`, and an optional `--snapshot` output. Distribute the [notice](../../public/catalog-data/UPSTREAM-NOTICE.md) and [CC BY-NC-SA 4.0 license](../../public/catalog-data/LICENSE.txt) with the normalized OpenDB data. A commissioned or full catalog import is an administrative operation. See the [catalog guide](../architecture/hardware-catalog.md).
 
-Product photographs have their own license and exact hardware IDs. Each [manifest entry](../../data/hardware/images-v1.json) records creator, source, license, dimensions and alternative text. The local originals and 96 px thumbnails are under [hardware-images](../../public/hardware-images/). Review permissions per photo before redistribution. Legacy photo URLs and stored asset paths remain supported.
+Product photographs have their own license and exact hardware IDs. Each [manifest entry](../../data/hardware/images-v1.json) records creator, source, license, dimensions and alternative text. The local originals and 96 px thumbnails are under [hardware-images](../../public/hardware-images/). Review permissions per photo before redistribution. Legacy photo URLs redirect to the new local files, and existing stored asset paths remain valid.
 
 The public benchmark archive tracks test protocol and hardware variant. Treat user measurements and saved workspace records as private and owner-scoped. Source provenance never replaces compatibility checks.
