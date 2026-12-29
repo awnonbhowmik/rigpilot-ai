@@ -11,13 +11,14 @@ import { useOptimizerSession } from "./session";
 
 export function AppliedOptimizationCosts({ draft }: { draft: Draft }) {
   const { applied } = useOptimizerSession();
-  const { requirements } = useCompatibilitySettings();
+  const { requirements, options } = useCompatibilitySettings();
   const [viewedAt, setViewedAt] = useState(() => new Date().toISOString());
   if (!applied || !requirements || !draft.length) return null;
 
   const input = optimizationContextSchema.safeParse({
     ...applied.input,
     requirements,
+    options,
     draft,
     evaluatedAt:
       viewedAt < applied.input.evaluatedAt

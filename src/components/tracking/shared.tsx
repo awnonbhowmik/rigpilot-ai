@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { z } from "zod";
+import { accessoryCatalog, getAccessory } from "@/lib/hardware/accessories";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { componentKinds, categoryLabels } from "@/lib/catalog/categories";
@@ -167,7 +168,9 @@ export function HardwareFields({
           name="part"
           required
           defaultValue={
-            current?.type === "accessory" ? "accessory" : (original?.id ?? "")
+            current?.type === "accessory"
+              ? (current.catalogId ?? "accessory")
+              : (original?.id ?? "")
           }
         >
           <option value="" disabled>
@@ -175,6 +178,13 @@ export function HardwareFields({
           </option>
           <option value="custom">Custom PC part</option>
           <option value="accessory">Accessory or peripheral</option>
+          <optgroup label="Reviewed accessories">
+            {accessoryCatalog.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </optgroup>
           {parts.map(({ id, name }) => (
             <option key={id} value={id}>
               {name}
@@ -242,6 +252,15 @@ export function HardwareFields({
 
 export function readHardware(form: FormData, parts: Component[]) {
   const id = value(form, "part");
+  const accessory = getAccessory(id);
+  if (accessory)
+    return parseForm(hardware, {
+      type: "accessory",
+      catalogId: id,
+      name: accessory.name,
+      model: accessory.model,
+      manufacturer: accessory.manufacturer,
+    });
   if (id !== "custom" && id !== "accessory") {
     return parseForm(hardware, {
       type: "component",

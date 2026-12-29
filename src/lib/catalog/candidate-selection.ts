@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { workloadSchema } from "@/schemas/domain";
 import type { Component } from "@/types/domain";
+import { hardwareCohorts } from "@/lib/hardware/cohorts";
+import { reviewedRecordsFor } from "@/lib/hardware/status";
 import { componentKinds, normalizeSocket } from "./categories";
 import { fold, hardwarePlatform, productFamily } from "./discovery";
 
@@ -20,6 +22,20 @@ export const candidateHints = z.strictObject({
   cuda: z.boolean().default(false),
 });
 export type CandidateHints = z.input<typeof candidateHints>;
+export function matchingCohortParts(hints: z.output<typeof candidateHints>) {
+  return new Set(
+    hardwareCohorts
+      .filter(
+        ({ workload, socket }) =>
+          (!hints.socket ||
+            normalizeSocket(hints.socket) === normalizeSocket(socket)) &&
+          (workload === hints.workload ||
+            (hints.workload === "linux" && workload === "development") ||
+            (hints.cuda && workload === "machine-learning")),
+      )
+      .flatMap(({ parts }) => parts),
+  );
+}
 export const candidateQuality: Record<Component["kind"], string[]> = {
   cpu: [
     "socket",
@@ -128,6 +144,7 @@ export function shortlistCandidates(
   perKind = 12,
 ) {
   const hints = candidateHints.parse(raw);
+  const cohortParts = matchingCohortParts(hints);
   const production =
     hints.workload === "development" ||
     hints.workload === "linux" ||
@@ -144,6 +161,8 @@ export function shortlistCandidates(
     }, 0);
     let weight =
       known * 4 +
+      (cohortParts.has(part.id) ? 10 : 0) +
+      Math.min(8, reviewedRecordsFor(part.id).length * 2) +
       (part.modelNumbers?.length ? 2 : 0) +
       (part.source.verifiedAt ? 4 : 0) +
       (measured.has(part.id) ? 12 : 0);

@@ -1,4 +1,5 @@
 import { allocate } from "../allocation";
+import { plannedAccessories } from "@/lib/hardware/accessories";
 import type { Facts } from "../evidence";
 import {
   fail,
@@ -34,10 +35,41 @@ function displayTopology(e: Evaluation, includePreferences = false) {
   const peripherals = (input.options.peripherals ?? []).filter(
     ({ importance }) => includePreferences || importance === "required",
   );
+  const hardware = plannedAccessories(input.options);
+  for (const { part: accessory, quantity } of hardware) {
+    if (accessory.kind !== "pen-display") continue;
+    const prior = peripherals.findIndex(
+      ({ deviceId }) => deviceId === accessory.id,
+    );
+    if (prior < 0)
+      peripherals.push({
+        deviceId: accessory.id,
+        quantity,
+        importance: "required",
+      });
+    else if (peripherals[prior].quantity < quantity)
+      peripherals[prior] = { ...peripherals[prior], quantity };
+  }
   const regularCount = input.requirements?.minimums?.monitors ?? 0;
+  const monitors = hardware.flatMap(({ part: accessory, quantity }) => {
+    if (accessory.kind !== "monitor") return [];
+    const monitor = field(accessory.id, "peripheral");
+    if (!monitor?.display) return [];
+    return Array.from({ length: quantity }, (_, i) => ({
+      name: `${accessory.name} #${i + 1}`,
+      screen: monitor.screen,
+      paths: monitor.modes,
+    }));
+  });
+  let namedMonitors = monitors.length;
   const regular: Demand[] = wanted.flatMap(
-    ({ name, quantity, connections, mode }) =>
-      Array.from({ length: quantity }, (_, i) => ({
+    ({ name, quantity, connections, mode }) => {
+      if ((!name || name === "General monitors") && !mode && !connections) {
+        const covered = Math.min(namedMonitors, quantity);
+        namedMonitors -= covered;
+        quantity -= covered;
+      }
+      return Array.from({ length: quantity }, (_, i) => ({
         name: `${name ?? "Monitor"} #${i + 1}`,
         screen: mode,
         paths: (connections ?? [undefined]).map((connection) => ({
@@ -45,8 +77,10 @@ function displayTopology(e: Evaluation, includePreferences = false) {
           usbData: "none",
           externalPower: false,
         })),
-      })),
+      }));
+    },
   );
+  regular.push(...monitors);
   const os = operatingSystem(input);
   const pDevices = peripherals.map((item) => ({
     item,
@@ -151,7 +185,13 @@ function displayTopology(e: Evaluation, includePreferences = false) {
     })),
   ];
   const osUsb = field(board, "usbDataPorts");
-  const adapterEvidence = (input.options.adapters ?? []).flatMap((item) => {
+  const selectedAdapters = new Map(
+    (input.options.adapters ?? []).map((item) => [item.id, item]),
+  );
+  for (const { part: accessory, quantity } of hardware)
+    if (accessory.kind === "adapter")
+      selectedAdapters.set(accessory.id, { id: accessory.id, quantity });
+  const adapterEvidence = [...selectedAdapters.values()].flatMap((item) => {
     const adapter = field(item.id, "adapter");
     return adapter ? [{ ...item, adapter }] : [];
   });
@@ -284,10 +324,19 @@ function displayTopology(e: Evaluation, includePreferences = false) {
     (gpu ? !!gpuPorts : !!boardPorts) &&
     (!boardAllowed || !gpu || !!boardPorts)
   )
-    return fail(
-      "No assignment satisfies the documented outputs, active-display limits and peripheral connection paths.",
-      spec,
-    );
+    return screenDevices.some((device) =>
+      device.paths.some(
+        (path) => path.accessory && !selectedAdapters.has(path.accessory),
+      ),
+    )
+      ? fail(
+          "The selected hardware has no matching pen display route. Review the exact converter and its USB data and power requirements.",
+          spec,
+        )
+      : fail(
+          "No assignment satisfies the documented outputs, active-display limits and peripheral connection paths.",
+          spec,
+        );
   return unknown(
     "display modes, active-source limits, documented adapters or USB data and power",
     "The requested displays lack a fully evidenced simultaneous connection layout.",

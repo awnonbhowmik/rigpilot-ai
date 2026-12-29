@@ -1,4 +1,5 @@
 import type { Draft } from "@/lib/catalog/draft";
+import { plannedAccessories } from "@/lib/hardware/accessories";
 import { matchesSellerAndRetailer } from "@/lib/retailers/provider";
 import { knownShipping, meetsShippingPolicy } from "@/lib/retailers/shipping";
 import type { RetailerResult } from "@/schemas/retailer";
@@ -140,6 +141,7 @@ function sumKnown(
 
 export function buildCosts(context: OptimizationContext) {
   const ownership = new Map(context.owned.map((item) => [item.part.id, item]));
+  const accessories = plannedAccessories(context.options);
   const byPart = new Map<string, OptimizerOffer[]>();
   for (const quote of context.offers) {
     const list = byPart.get(quote.offer.componentId) ?? [];
@@ -175,9 +177,21 @@ export function buildCosts(context: OptimizationContext) {
       : 0;
   }
   function lines(draft: Draft, preferConfirmed: boolean): PurchaseLine[] {
-    return draft.map(({ part, quantity }) => {
+    const purchases = [
+      ...draft.map(({ part, quantity }) => ({
+        part,
+        quantity,
+        accessoryOwned: undefined,
+      })),
+      ...accessories.map(({ part, quantity, owned }) => ({
+        part,
+        quantity,
+        accessoryOwned: owned,
+      })),
+    ];
+    return purchases.map(({ part, quantity, accessoryOwned }) => {
       const stock = ownership.get(part.id);
-      const owned = Math.min(quantity, stock?.quantity ?? 0);
+      const owned = Math.min(quantity, accessoryOwned ?? stock?.quantity ?? 0);
       const purchase = quantity - owned;
       const base = {
         componentId: part.id,

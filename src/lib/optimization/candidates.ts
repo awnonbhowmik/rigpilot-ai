@@ -5,6 +5,8 @@ import {
 } from "@/lib/catalog/categories";
 import { quantityLimit, type Draft } from "@/lib/catalog/draft";
 import type { Component } from "@/types/domain";
+import { matchingCohortParts } from "@/lib/catalog/candidate-selection";
+import { reviewedRecordsFor } from "@/lib/hardware/status";
 import type { OptimizationContext } from "./context";
 import { compareText } from "./costing";
 import type { PreferenceFinding } from "./result";
@@ -186,6 +188,10 @@ export function candidatePools(
   const fixed = fixedDraft(context).entries;
   const owned = new Set(context.owned.map(({ part }) => part.id));
   const evidence = new Map<string, number>();
+  const pool = matchingCohortParts({
+    workload: context.requirements.workload,
+    cuda: !!context.options.cuda || !!context.requirements.minimums?.cuda,
+  });
   function grouping(part: Component) {
     if (part.kind === "cpu" || part.kind === "motherboard")
       return normalizeSocket(part.socket ?? "");
@@ -220,7 +226,9 @@ export function candidatePools(
     }
     const sourceScore =
       Number(Boolean(part.source.verifiedAt)) * 2 +
-      Number(Boolean(part.modelNumbers?.length));
+      Number(Boolean(part.modelNumbers?.length)) +
+      Number(pool.has(part.id)) * 2 +
+      Math.min(4, reviewedRecordsFor(part.id).length);
     evidence.set(part.id, sourceScore);
     result[part.kind].push(part);
   }

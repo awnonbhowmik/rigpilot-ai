@@ -3,6 +3,7 @@ import { draftSchema } from "@/lib/catalog/draft";
 import { requirementImportance } from "@/schemas/planning";
 import { buildRequirementsSchema } from "@/schemas/domain";
 import { evidenceRecordSchema, connection, controllerKind } from "./evidence";
+import { accessoryPlan } from "@/lib/hardware/accessories";
 
 const text = z.string().trim().min(1).max(120);
 const amount = z.int().min(1).max(1_000_000);
@@ -65,6 +66,7 @@ export const optionsSchema = z
     displays: z.array(display).max(16).optional(),
     peripherals: z.array(peripheral).max(8).optional(),
     adapters: z.array(adapter).max(8).optional(),
+    accessories: accessoryPlan.optional(),
     expansion: z.array(expansion).max(12).optional(),
     networking: z
       .array(z.object({ kind: controllerKind, importance }))

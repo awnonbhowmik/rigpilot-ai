@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added exact manufacturer evidence, two sourced motherboard variants, planning cohorts, and a reproducible coverage audit.
+- Added accessory catalog, draft selection and budget integration, an attributed CC0 product photo, and actionable feasibility findings.
+- Expanded the CC0 Blender pack to 30 aggregates using the same reviewed protocols and pinned archive.
+
 - Expanded the credential-free real catalog to 632 parts across eight categories, with ranked hardware search, shareable facets, related variants, and a four-product comparison.
 - Introduced category pickers, context-aware replacements, a persistent draft budget summary, and owner purchasing links on product pages.
 - Ranked optimizer candidates by relevance and evidence with diverse platform cohorts. Added public browser checks for catalog discovery and reflow.

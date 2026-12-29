@@ -5,7 +5,10 @@ import { matchesSellerAndRetailer } from "./provider";
 import { knownShipping, meetsShippingPolicy } from "./shipping";
 
 export function costBuild(
-  draft: Draft,
+  draft: readonly {
+    part: Pick<Draft[number]["part"], "id">;
+    quantity: number;
+  }[],
   offers: readonly RetailerResult[],
   preferences: UserPreferences,
   budgetCents: number | null,

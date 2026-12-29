@@ -13,6 +13,8 @@ import {
   type HardwareMatch,
 } from "@/lib/performance/identity";
 import { optimizerParts } from "@/lib/catalog/optimizer-pool";
+import { curatedParts } from "@/lib/catalog/curated";
+import { hardwarePlatform } from "@/lib/catalog/discovery";
 import type { Benchmark } from "@/types/domain";
 import source from "../../data/benchmarks/blender-2026-12-28.json";
 import { persistPilot } from "./store";
@@ -68,7 +70,13 @@ async function verifyArchive(archive: string) {
 
 export async function readBlender(archive: string) {
   await verifyArchive(archive);
-  const match = hardwareMatcher(optimizerParts);
+  const matchedParts = new Map(
+    [
+      ...optimizerParts,
+      ...curatedParts.filter((part) => hardwarePlatform(part) === "Desktop"),
+    ].map((part) => [part.id, part]),
+  );
+  const match = hardwareMatcher([...matchedParts.values()]);
   type Group = {
     match: Exclude<HardwareMatch, string>;
     system: string;

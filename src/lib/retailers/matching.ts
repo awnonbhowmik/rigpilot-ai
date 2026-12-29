@@ -148,6 +148,15 @@ export function matchProduct(
     const generation = (
       part.kind === "memory" ? part.generation : part.memoryGeneration
     )?.toLowerCase();
+    if (
+      part.kind === "motherboard" &&
+      generation === "ddr5" &&
+      includes(name, "d4")
+    )
+      return {
+        status: "rejected",
+        evidence: ["The D4 motherboard suffix identifies a DDR4 variant."],
+      };
     if (generation && seenDdr.some((type) => type !== generation)) {
       return {
         status: "rejected",
@@ -156,7 +165,16 @@ export function matchProduct(
         ],
       };
     }
-    if (generation && !seenDdr.includes(generation)) variantKnown = false;
+    if (
+      generation &&
+      !seenDdr.includes(generation) &&
+      !(
+        part.kind === "motherboard" &&
+        generation === "ddr4" &&
+        includes(name, "d4")
+      )
+    )
+      variantKnown = false;
     if (part.kind === "memory" && part.capacityGiB) {
       const kit = /\b(\d+)\s*[x×]\s*(\d+)\s*(?:gb|gib)\b/i.exec(title);
       if (
@@ -205,6 +223,15 @@ export function matchProduct(
     if (!wattages.includes(part.capacityWatts)) variantKnown = false;
   }
   if (part.kind === "cpu") {
+    const ultra = /\bultra [3579] (\d{3}[a-z]{0,2})\b/;
+    const catalogUltra = requested.match(ultra)?.[1];
+    const listingUltra = name.match(ultra)?.[1];
+    if (catalogUltra && listingUltra && catalogUltra !== listingUltra)
+      return {
+        status: "rejected",
+        evidence: ["The Core Ultra model or suffix differs."],
+      };
+    if (catalogUltra && !listingUltra) variantKnown = false;
     const amdModel = /\b\d{4}(?:x3d|xt|x|g|f|u|h|hs|hx)?\b/g;
     const intelModel = /\b(?:i[3579]\s+)?\d{4,5}(?:kf|k|f|t|u|h|hx)?\b/g;
     const modelPattern = requested.includes("ryzen") ? amdModel : intelModel;

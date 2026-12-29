@@ -1,0 +1,86 @@
+import { expect, test } from "@playwright/test";
+import axe from "axe-core";
+
+test("shows exact product photos, board evidence and fallback illustrations", async ({
+  page,
+}) => {
+  await page.goto("/catalog/opendb-7564da71-725e-4a56-9d79-d80377b7a92f");
+  const image = page.getByRole("img", { name: /AMD Ryzen 5 5600G processor/ });
+  await expect(image).toHaveAttribute("width", "719");
+  await expect
+    .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  await expect(page.getByText(/FritzchensFritz.*CC0-1.0/)).toBeVisible();
+  await page.route("**/catalog-data/images/ryzen-5-5600g.webp", (route) =>
+    route.abort(),
+  );
+  await page.reload();
+  await expect(
+    page.locator(".product-detail-hero .part-visual svg"),
+  ).toBeVisible();
+  await expect(image).toHaveCount(0);
+  await page.goto("/catalog/opendb-eb69638a-40e5-4e10-b550-e6780e11ec32");
+  await expect(
+    page.getByText("Generic category illustration", { exact: true }),
+  ).toBeVisible();
+  await page.getByText("Reviewed sources and scope", { exact: true }).click();
+  await expect(page.getByText(/Minimum BIOS P1.80/)).toBeVisible();
+});
+
+test("plans a real accessory on mobile and separates unpriced from already-owned units", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/catalog/accessories");
+  const fan = page.locator(".feature-card").filter({
+    has: page.getByRole("heading", {
+      name: "Noctua NF-P12 redux-1700 PWM",
+      exact: true,
+    }),
+  });
+  await fan.getByRole("button", { name: "Add accessory" }).click();
+  await expect(fan.getByRole("status")).toHaveText(
+    "Added to the current draft.",
+  );
+  await page.getByRole("link", { name: "Open Manual Builder" }).click();
+  const section = page.getByRole("region", {
+    name: "Accessories",
+    exact: true,
+  });
+  await expect(section.getByText(/1 to purchase/)).toBeVisible();
+  const summary = page.getByRole("complementary", {
+    name: "Current build summary",
+  });
+  await expect(summary.getByText(/1 unpriced/)).toBeVisible();
+  const owned = section.getByRole("combobox", {
+    name: "Owned units for Noctua NF-P12 redux-1700 PWM",
+  });
+  await owned.selectOption("1");
+  await expect(section.getByText(/0 to purchase/)).toBeVisible();
+  await page.reload();
+  await expect(owned).toHaveValue("1");
+  await page.goto("/catalog/accessories");
+  for (const theme of ["dark", "light"]) {
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.evaluate(axe.source);
+    const violations = await page.evaluate(async () => {
+      const report = await (window as unknown as { axe: typeof axe }).axe.run({
+        runOnly: {
+          type: "tag",
+          values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+        },
+      });
+      return report.violations.map(({ id, nodes }) => ({
+        id,
+        targets: nodes.map(({ target }) => target),
+      }));
+    });
+    expect(violations).toEqual([]);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(390);
+    if (theme === "dark")
+      await page.getByRole("button", { name: "Toggle color theme" }).click();
+  }
+});

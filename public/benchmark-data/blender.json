@@ -53,6 +53,59 @@
     }
   },
   {
+    "componentId": "opendb-06aadbb9-bb14-4047-9f35-0777a9a1d8f8",
+    "suite": "Blender Open Data",
+    "version": "4.5.0",
+    "workload": "rendering",
+    "score": 546.1998350207753,
+    "unit": "samples/min",
+    "source": {
+      "provider": "blender-open-data",
+      "reference": "blender-a8d139f251eb0d9238d40d345dea6abe",
+      "retrievedAt": "2026-12-28T17:12:11Z",
+      "revision": "blender-open-data-2026-12-28",
+      "license": "CC0-1.0",
+      "url": "https://opendata.blender.org/download",
+      "mode": "external"
+    },
+    "evidence": {
+      "id": "blender-a8d139f251eb0d9238d40d345dea6abe",
+      "classification": "community",
+      "identity": {
+        "key": "amd-radeon-rx-7600-desktop-8",
+        "kind": "gpu",
+        "manufacturer": "AMD",
+        "model": "Radeon RX 7600",
+        "platform": "desktop",
+        "vramGiB": 8,
+        "scope": "processor-family"
+      },
+      "protocol": {
+        "test": "monster",
+        "backend": "HIP",
+        "configuration": "Cycles 8cb6b388974a · script 3.1.1 · 30s",
+        "os": "linux",
+        "osVersion": "Fedora Linux 42",
+        "architecture": "x86-64",
+        "direction": "max",
+        "basis": "community-cohort"
+      },
+      "distribution": {
+        "count": 14,
+        "min": 512.0434138432498,
+        "q1": 543.1986963549273,
+        "median": 546.1998350207753,
+        "q3": 550.7760440678431,
+        "max": 568.990453429608,
+        "mean": 545.0080374774856,
+        "standardDeviation": 13.683731714618732
+      },
+      "firstTestAt": "2025-08-13T20:11:13.874546+00:00",
+      "lastTestAt": "2025-10-25T08:38:33.519840+00:00",
+      "dataRevision": "blender-open-data-2026-12-28"
+    }
+  },
+  {
     "componentId": "opendb-01110bc3-78da-4304-8bb6-ec8f0e56fb0e",
     "suite": "Blender Open Data",
     "version": "4.5.0",
@@ -70,6 +123,59 @@
     },
     "evidence": {
       "id": "blender-ac816bc4d9fd684012ec9dc99c133339",
+      "classification": "community",
+      "identity": {
+        "key": "amd-radeon-rx-7600-desktop-8",
+        "kind": "gpu",
+        "manufacturer": "AMD",
+        "model": "Radeon RX 7600",
+        "platform": "desktop",
+        "vramGiB": 8,
+        "scope": "processor-family"
+      },
+      "protocol": {
+        "test": "monster",
+        "backend": "HIP",
+        "configuration": "Cycles 8cb6b388974a · script 3.1.1 · 30s",
+        "os": "linux",
+        "osVersion": "Ubuntu 24.04",
+        "architecture": "x86-64",
+        "direction": "max",
+        "basis": "community-cohort"
+      },
+      "distribution": {
+        "count": 5,
+        "min": 536.7154431488822,
+        "q1": 541.1641570922238,
+        "median": 544.8939923374865,
+        "q3": 546.4499219364377,
+        "max": 567.4619850376572,
+        "mean": 547.3370999105375,
+        "standardDeviation": 11.860561497580733
+      },
+      "firstTestAt": "2025-09-04T04:36:32.349162+00:00",
+      "lastTestAt": "2025-10-07T06:21:56.228512+00:00",
+      "dataRevision": "blender-open-data-2026-12-28"
+    }
+  },
+  {
+    "componentId": "opendb-06aadbb9-bb14-4047-9f35-0777a9a1d8f8",
+    "suite": "Blender Open Data",
+    "version": "4.5.0",
+    "workload": "rendering",
+    "score": 544.8939923374865,
+    "unit": "samples/min",
+    "source": {
+      "provider": "blender-open-data",
+      "reference": "blender-bb36b21fd3f967251edac272dc556b74",
+      "retrievedAt": "2026-12-28T17:12:11Z",
+      "revision": "blender-open-data-2026-12-28",
+      "license": "CC0-1.0",
+      "url": "https://opendata.blender.org/download",
+      "mode": "external"
+    },
+    "evidence": {
+      "id": "blender-bb36b21fd3f967251edac272dc556b74",
       "classification": "community",
       "identity": {
         "key": "amd-radeon-rx-7600-desktop-8",
@@ -158,6 +264,59 @@
     }
   },
   {
+    "componentId": "opendb-1309b5ed-47b5-4664-8061-9757526eb825",
+    "suite": "Blender Open Data",
+    "version": "4.5.0",
+    "workload": "rendering",
+    "score": 1539.9677100917863,
+    "unit": "samples/min",
+    "source": {
+      "provider": "blender-open-data",
+      "reference": "blender-743f44eeca72a7abb432109af5185097",
+      "retrievedAt": "2026-12-28T17:12:11Z",
+      "revision": "blender-open-data-2026-12-28",
+      "license": "CC0-1.0",
+      "url": "https://opendata.blender.org/download",
+      "mode": "external"
+    },
+    "evidence": {
+      "id": "blender-743f44eeca72a7abb432109af5185097",
+      "classification": "community",
+      "identity": {
+        "key": "nvidia-geforce-rtx-4060-desktop-8",
+        "kind": "gpu",
+        "manufacturer": "NVIDIA",
+        "model": "GeForce RTX 4060",
+        "platform": "desktop",
+        "vramGiB": 8,
+        "scope": "processor-family"
+      },
+      "protocol": {
+        "test": "monster",
+        "backend": "OPTIX",
+        "configuration": "Cycles 8cb6b388974a · script 3.1.1 · 30s",
+        "os": "linux",
+        "osVersion": "Ubuntu 24.04",
+        "architecture": "x86-64",
+        "direction": "max",
+        "basis": "community-cohort"
+      },
+      "distribution": {
+        "count": 6,
+        "min": 1501.6963896667146,
+        "q1": 1511.6458226177106,
+        "median": 1539.9677100917863,
+        "q3": 1554.3192403113703,
+        "max": 1574.2870440067104,
+        "mean": 1536.2045218390967,
+        "standardDeviation": 29.092798054795892
+      },
+      "firstTestAt": "2025-09-08T04:30:50.484370+00:00",
+      "lastTestAt": "2025-12-10T02:29:42.447476+00:00",
+      "dataRevision": "blender-open-data-2026-12-28"
+    }
+  },
+  {
     "componentId": "opendb-c52fca1d-a5a6-4fe3-82f7-1ee25bab24f9",
     "suite": "Blender Open Data",
     "version": "4.5.0",
@@ -228,6 +387,59 @@
     },
     "evidence": {
       "id": "blender-955674aeef993c72ede99125d8b18e4a",
+      "classification": "community",
+      "identity": {
+        "key": "nvidia-geforce-rtx-5070-desktop-12",
+        "kind": "gpu",
+        "manufacturer": "NVIDIA",
+        "model": "GeForce RTX 5070",
+        "platform": "desktop",
+        "vramGiB": 12,
+        "scope": "processor-family"
+      },
+      "protocol": {
+        "test": "monster",
+        "backend": "OPTIX",
+        "configuration": "Cycles 8cb6b388974a · script 3.1.1 · 30s",
+        "os": "linux",
+        "osVersion": "Linux Mint 22.2",
+        "architecture": "x86-64",
+        "direction": "max",
+        "basis": "community-cohort"
+      },
+      "distribution": {
+        "count": 25,
+        "min": 2831.8864518553974,
+        "q1": 2988.7250977655344,
+        "median": 3042.929759961941,
+        "q3": 3146.4127051985315,
+        "max": 3351.2150234823043,
+        "mean": 3062.5972960873523,
+        "standardDeviation": 115.0056242225292
+      },
+      "firstTestAt": "2025-12-02T13:27:34.250085+00:00",
+      "lastTestAt": "2026-01-20T00:00:09.160415+00:00",
+      "dataRevision": "blender-open-data-2026-12-28"
+    }
+  },
+  {
+    "componentId": "opendb-02458aa1-4fa3-40fd-bc82-902a55c88eec",
+    "suite": "Blender Open Data",
+    "version": "4.5.0",
+    "workload": "rendering",
+    "score": 3042.929759961941,
+    "unit": "samples/min",
+    "source": {
+      "provider": "blender-open-data",
+      "reference": "blender-6674b35bbbffdcab8de9d018e449b6bd",
+      "retrievedAt": "2026-12-28T17:12:11Z",
+      "revision": "blender-open-data-2026-12-28",
+      "license": "CC0-1.0",
+      "url": "https://opendata.blender.org/download",
+      "mode": "external"
+    },
+    "evidence": {
+      "id": "blender-6674b35bbbffdcab8de9d018e449b6bd",
       "classification": "community",
       "identity": {
         "key": "nvidia-geforce-rtx-5070-desktop-12",
@@ -370,6 +582,59 @@
     }
   },
   {
+    "componentId": "opendb-02458aa1-4fa3-40fd-bc82-902a55c88eec",
+    "suite": "Blender Open Data",
+    "version": "4.5.0",
+    "workload": "rendering",
+    "score": 3077.7033004095565,
+    "unit": "samples/min",
+    "source": {
+      "provider": "blender-open-data",
+      "reference": "blender-e0e0d3548a8dd9100ffb9844fadf6da3",
+      "retrievedAt": "2026-12-28T17:12:11Z",
+      "revision": "blender-open-data-2026-12-28",
+      "license": "CC0-1.0",
+      "url": "https://opendata.blender.org/download",
+      "mode": "external"
+    },
+    "evidence": {
+      "id": "blender-e0e0d3548a8dd9100ffb9844fadf6da3",
+      "classification": "community",
+      "identity": {
+        "key": "nvidia-geforce-rtx-5070-desktop-12",
+        "kind": "gpu",
+        "manufacturer": "NVIDIA",
+        "model": "GeForce RTX 5070",
+        "platform": "desktop",
+        "vramGiB": 12,
+        "scope": "processor-family"
+      },
+      "protocol": {
+        "test": "monster",
+        "backend": "OPTIX",
+        "configuration": "Cycles 8cb6b388974a · script 3.1.1 · 30s",
+        "os": "linux",
+        "osVersion": "Ubuntu 24.04",
+        "architecture": "x86-64",
+        "direction": "max",
+        "basis": "community-cohort"
+      },
+      "distribution": {
+        "count": 14,
+        "min": 2989.84987789339,
+        "q1": 3053.4800055709566,
+        "median": 3077.7033004095565,
+        "q3": 3110.4311976827466,
+        "max": 3208.5387245135657,
+        "mean": 3084.9804679391873,
+        "standardDeviation": 58.141122977393316
+      },
+      "firstTestAt": "2025-08-15T13:02:41.970284+00:00",
+      "lastTestAt": "2026-03-09T16:22:09.071738+00:00",
+      "dataRevision": "blender-open-data-2026-12-28"
+    }
+  },
+  {
     "componentId": "opendb-ad2dd5e9-8853-49cb-857e-f1d80e3a5d13",
     "suite": "Blender Open Data",
     "version": "4.5.0",
@@ -423,6 +688,58 @@
     }
   },
   {
+    "componentId": "opendb-045802be-240a-4bce-9e67-2722f885e671",
+    "suite": "Blender Open Data",
+    "version": "4.5.0",
+    "workload": "rendering",
+    "score": 217.44501211764305,
+    "unit": "samples/min",
+    "source": {
+      "provider": "blender-open-data",
+      "reference": "blender-4f0386521442a13e2bdf3447f6a489ae",
+      "retrievedAt": "2026-12-28T17:12:11Z",
+      "revision": "blender-open-data-2026-12-28",
+      "license": "CC0-1.0",
+      "url": "https://opendata.blender.org/download",
+      "mode": "external"
+    },
+    "evidence": {
+      "id": "blender-4f0386521442a13e2bdf3447f6a489ae",
+      "classification": "community",
+      "identity": {
+        "key": "opendb-045802be-240a-4bce-9e67-2722f885e671",
+        "kind": "cpu",
+        "manufacturer": "Intel",
+        "model": "Intel Core i9 13900K",
+        "platform": "desktop",
+        "scope": "exact-model"
+      },
+      "protocol": {
+        "test": "monster",
+        "backend": "CPU",
+        "configuration": "Cycles 8cb6b388974a · script 3.1.1 · 30s",
+        "os": "linux",
+        "osVersion": "Ubuntu 24.04",
+        "architecture": "x86-64",
+        "direction": "max",
+        "basis": "community-cohort"
+      },
+      "distribution": {
+        "count": 5,
+        "min": 212.37651876306757,
+        "q1": 215.73559245104926,
+        "median": 217.44501211764305,
+        "q3": 244.3613615815067,
+        "max": 269.20192397618024,
+        "mean": 231.82408177788935,
+        "standardDeviation": 24.485155260912972
+      },
+      "firstTestAt": "2025-07-23T23:30:46.489101+00:00",
+      "lastTestAt": "2025-09-13T00:25:47.654005+00:00",
+      "dataRevision": "blender-open-data-2026-12-28"
+    }
+  },
+  {
     "componentId": "opendb-04984638-674b-4384-8866-a7b20d55f8b4",
     "suite": "Blender Open Data",
     "version": "4.5.0",
@@ -471,6 +788,58 @@
       },
       "firstTestAt": "2025-09-04T04:39:42.541230+00:00",
       "lastTestAt": "2026-01-18T17:14:57.705067+00:00",
+      "dataRevision": "blender-open-data-2026-12-28"
+    }
+  },
+  {
+    "componentId": "opendb-09086e21-4979-41ba-a451-3f8bb1c9cc55",
+    "suite": "Blender Open Data",
+    "version": "4.5.0",
+    "workload": "rendering",
+    "score": 146.50289978458355,
+    "unit": "samples/min",
+    "source": {
+      "provider": "blender-open-data",
+      "reference": "blender-d7219d830fd846e1e0c8849c8420c50c",
+      "retrievedAt": "2026-12-28T17:12:11Z",
+      "revision": "blender-open-data-2026-12-28",
+      "license": "CC0-1.0",
+      "url": "https://opendata.blender.org/download",
+      "mode": "external"
+    },
+    "evidence": {
+      "id": "blender-d7219d830fd846e1e0c8849c8420c50c",
+      "classification": "community",
+      "identity": {
+        "key": "opendb-09086e21-4979-41ba-a451-3f8bb1c9cc55",
+        "kind": "cpu",
+        "manufacturer": "AMD",
+        "model": "AMD Ryzen 7 9700X",
+        "platform": "desktop",
+        "scope": "exact-model"
+      },
+      "protocol": {
+        "test": "monster",
+        "backend": "CPU",
+        "configuration": "Cycles 8cb6b388974a · script 3.1.1 · 30s",
+        "os": "linux",
+        "osVersion": "Linux Mint 22.2",
+        "architecture": "x86-64",
+        "direction": "max",
+        "basis": "community-cohort"
+      },
+      "distribution": {
+        "count": 6,
+        "min": 135.904372693647,
+        "q1": 138.75501469343266,
+        "median": 146.50289978458355,
+        "q3": 147.37163051176586,
+        "max": 178.6314492206804,
+        "mean": 148.56253587233948,
+        "standardDeviation": 15.651624142721607
+      },
+      "firstTestAt": "2025-10-14T17:41:46.179984+00:00",
+      "lastTestAt": "2026-01-10T02:56:24.324796+00:00",
       "dataRevision": "blender-open-data-2026-12-28"
     }
   },
@@ -579,6 +948,214 @@
     }
   },
   {
+    "componentId": "opendb-2ab00ac9-d91e-4250-9297-2bdd6f617d41",
+    "suite": "Blender Open Data",
+    "version": "4.5.0",
+    "workload": "rendering",
+    "score": 191.0959341975926,
+    "unit": "samples/min",
+    "source": {
+      "provider": "blender-open-data",
+      "reference": "blender-fa7227353b28284c7aea6257f8d5ab6c",
+      "retrievedAt": "2026-12-28T17:12:11Z",
+      "revision": "blender-open-data-2026-12-28",
+      "license": "CC0-1.0",
+      "url": "https://opendata.blender.org/download",
+      "mode": "external"
+    },
+    "evidence": {
+      "id": "blender-fa7227353b28284c7aea6257f8d5ab6c",
+      "classification": "community",
+      "identity": {
+        "key": "opendb-2ab00ac9-d91e-4250-9297-2bdd6f617d41",
+        "kind": "cpu",
+        "manufacturer": "AMD",
+        "model": "AMD Ryzen 9 7900",
+        "platform": "desktop",
+        "scope": "exact-model"
+      },
+      "protocol": {
+        "test": "monster",
+        "backend": "CPU",
+        "configuration": "Cycles 8cb6b388974a · script 3.1.1 · 30s",
+        "os": "linux",
+        "osVersion": "Linux Mint 22.2",
+        "architecture": "x86-64",
+        "direction": "max",
+        "basis": "community-cohort"
+      },
+      "distribution": {
+        "count": 29,
+        "min": 178.7867164787348,
+        "q1": 187.49691934829679,
+        "median": 191.0959341975926,
+        "q3": 193.1795856178396,
+        "max": 196.1175849724009,
+        "mean": 190.09837852567082,
+        "standardDeviation": 4.390186751747486
+      },
+      "firstTestAt": "2025-11-23T10:41:09.108772+00:00",
+      "lastTestAt": "2026-01-20T00:03:57.390562+00:00",
+      "dataRevision": "blender-open-data-2026-12-28"
+    }
+  },
+  {
+    "componentId": "opendb-2ab00ac9-d91e-4250-9297-2bdd6f617d41",
+    "suite": "Blender Open Data",
+    "version": "4.5.0",
+    "workload": "rendering",
+    "score": 206.12440532778734,
+    "unit": "samples/min",
+    "source": {
+      "provider": "blender-open-data",
+      "reference": "blender-8f40cbaa3d6d06de7d620f530ca9e96d",
+      "retrievedAt": "2026-12-28T17:12:11Z",
+      "revision": "blender-open-data-2026-12-28",
+      "license": "CC0-1.0",
+      "url": "https://opendata.blender.org/download",
+      "mode": "external"
+    },
+    "evidence": {
+      "id": "blender-8f40cbaa3d6d06de7d620f530ca9e96d",
+      "classification": "community",
+      "identity": {
+        "key": "opendb-2ab00ac9-d91e-4250-9297-2bdd6f617d41",
+        "kind": "cpu",
+        "manufacturer": "AMD",
+        "model": "AMD Ryzen 9 7900",
+        "platform": "desktop",
+        "scope": "exact-model"
+      },
+      "protocol": {
+        "test": "monster",
+        "backend": "CPU",
+        "configuration": "Cycles 8cb6b388974a · script 3.1.1 · 30s",
+        "os": "linux",
+        "osVersion": "Ubuntu 24.04",
+        "architecture": "x86-64",
+        "direction": "max",
+        "basis": "community-cohort"
+      },
+      "distribution": {
+        "count": 33,
+        "min": 193.54969256390876,
+        "q1": 205.22286206592875,
+        "median": 206.12440532778734,
+        "q3": 207.3887217426635,
+        "max": 222.33554760196893,
+        "mean": 205.83003022778735,
+        "standardDeviation": 4.553049243105129
+      },
+      "firstTestAt": "2025-07-26T22:09:41.259311+00:00",
+      "lastTestAt": "2026-02-23T21:56:48.443321+00:00",
+      "dataRevision": "blender-open-data-2026-12-28"
+    }
+  },
+  {
+    "componentId": "opendb-4d8d9d6b-723c-40ee-b1e9-e6665c58ae75",
+    "suite": "Blender Open Data",
+    "version": "4.5.0",
+    "workload": "rendering",
+    "score": 252.42197910572176,
+    "unit": "samples/min",
+    "source": {
+      "provider": "blender-open-data",
+      "reference": "blender-0d4b6be7a54cd8b9b3b82ed3fc835eaa",
+      "retrievedAt": "2026-12-28T17:12:11Z",
+      "revision": "blender-open-data-2026-12-28",
+      "license": "CC0-1.0",
+      "url": "https://opendata.blender.org/download",
+      "mode": "external"
+    },
+    "evidence": {
+      "id": "blender-0d4b6be7a54cd8b9b3b82ed3fc835eaa",
+      "classification": "community",
+      "identity": {
+        "key": "opendb-4d8d9d6b-723c-40ee-b1e9-e6665c58ae75",
+        "kind": "cpu",
+        "manufacturer": "Intel",
+        "model": "Intel Core Ultra 7 265K",
+        "platform": "desktop",
+        "scope": "exact-model"
+      },
+      "protocol": {
+        "test": "monster",
+        "backend": "CPU",
+        "configuration": "Cycles 8cb6b388974a · script 3.1.1 · 30s",
+        "os": "linux",
+        "osVersion": "Linux Mint 22.2",
+        "architecture": "x86-64",
+        "direction": "max",
+        "basis": "community-cohort"
+      },
+      "distribution": {
+        "count": 3,
+        "min": 193.99890773336062,
+        "q1": 223.2104434195412,
+        "median": 252.42197910572176,
+        "q3": 252.60366042399446,
+        "max": 252.78534174226715,
+        "mean": 233.06874286044985,
+        "standardDeviation": 33.835957511866866
+      },
+      "firstTestAt": "2025-10-15T04:18:39.611072+00:00",
+      "lastTestAt": "2025-10-15T14:15:06.842204+00:00",
+      "dataRevision": "blender-open-data-2026-12-28"
+    }
+  },
+  {
+    "componentId": "opendb-4d8d9d6b-723c-40ee-b1e9-e6665c58ae75",
+    "suite": "Blender Open Data",
+    "version": "4.5.0",
+    "workload": "rendering",
+    "score": 243.66051378747036,
+    "unit": "samples/min",
+    "source": {
+      "provider": "blender-open-data",
+      "reference": "blender-2712f146c2f80821ab7ec0bf9ed5888d",
+      "retrievedAt": "2026-12-28T17:12:11Z",
+      "revision": "blender-open-data-2026-12-28",
+      "license": "CC0-1.0",
+      "url": "https://opendata.blender.org/download",
+      "mode": "external"
+    },
+    "evidence": {
+      "id": "blender-2712f146c2f80821ab7ec0bf9ed5888d",
+      "classification": "community",
+      "identity": {
+        "key": "opendb-4d8d9d6b-723c-40ee-b1e9-e6665c58ae75",
+        "kind": "cpu",
+        "manufacturer": "Intel",
+        "model": "Intel Core Ultra 7 265K",
+        "platform": "desktop",
+        "scope": "exact-model"
+      },
+      "protocol": {
+        "test": "monster",
+        "backend": "CPU",
+        "configuration": "Cycles 8cb6b388974a · script 3.1.1 · 30s",
+        "os": "linux",
+        "osVersion": "Ubuntu 24.04",
+        "architecture": "x86-64",
+        "direction": "max",
+        "basis": "community-cohort"
+      },
+      "distribution": {
+        "count": 7,
+        "min": 229.60750850964288,
+        "q1": 236.09886878254827,
+        "median": 243.66051378747036,
+        "q3": 254.3266028245911,
+        "max": 259.62280268407375,
+        "mean": 244.82025259935224,
+        "standardDeviation": 11.862078539775256
+      },
+      "firstTestAt": "2025-11-10T21:03:16.180558+00:00",
+      "lastTestAt": "2025-12-29T19:19:26.270469+00:00",
+      "dataRevision": "blender-open-data-2026-12-28"
+    }
+  },
+  {
     "componentId": "opendb-4dcfffec-423b-4052-8aca-db6c0f84bb43",
     "suite": "Blender Open Data",
     "version": "4.5.0",
@@ -683,6 +1260,58 @@
     }
   },
   {
+    "componentId": "opendb-54157058-0ff5-4208-9466-5ce1e985ca7a",
+    "suite": "Blender Open Data",
+    "version": "4.5.0",
+    "workload": "rendering",
+    "score": 167.46279609640234,
+    "unit": "samples/min",
+    "source": {
+      "provider": "blender-open-data",
+      "reference": "blender-180959f5acbbf9cfc4abb9ec36748392",
+      "retrievedAt": "2026-12-28T17:12:11Z",
+      "revision": "blender-open-data-2026-12-28",
+      "license": "CC0-1.0",
+      "url": "https://opendata.blender.org/download",
+      "mode": "external"
+    },
+    "evidence": {
+      "id": "blender-180959f5acbbf9cfc4abb9ec36748392",
+      "classification": "community",
+      "identity": {
+        "key": "opendb-54157058-0ff5-4208-9466-5ce1e985ca7a",
+        "kind": "cpu",
+        "manufacturer": "Intel",
+        "model": "Intel Core i5 14600KF",
+        "platform": "desktop",
+        "scope": "exact-model"
+      },
+      "protocol": {
+        "test": "monster",
+        "backend": "CPU",
+        "configuration": "Cycles 8cb6b388974a · script 3.1.1 · 30s",
+        "os": "linux",
+        "osVersion": "Ubuntu 24.04",
+        "architecture": "x86-64",
+        "direction": "max",
+        "basis": "community-cohort"
+      },
+      "distribution": {
+        "count": 3,
+        "min": 161.5437788294152,
+        "q1": 164.50328746290876,
+        "median": 167.46279609640234,
+        "q3": 169.1664445639414,
+        "max": 170.8700930314805,
+        "mean": 166.625555985766,
+        "standardDeviation": 4.7191908629610575
+      },
+      "firstTestAt": "2025-12-16T21:52:08.377246+00:00",
+      "lastTestAt": "2026-03-06T08:10:20.184370+00:00",
+      "dataRevision": "blender-open-data-2026-12-28"
+    }
+  },
+  {
     "componentId": "opendb-6b03b443-7b22-491c-b301-7e2a285359df",
     "suite": "Blender Open Data",
     "version": "4.5.0",
@@ -783,6 +1412,110 @@
       },
       "firstTestAt": "2025-12-18T12:59:20.260440+00:00",
       "lastTestAt": "2026-01-09T17:29:41.763067+00:00",
+      "dataRevision": "blender-open-data-2026-12-28"
+    }
+  },
+  {
+    "componentId": "opendb-70bae351-5e16-46d2-ac14-821d393b6244",
+    "suite": "Blender Open Data",
+    "version": "4.5.0",
+    "workload": "rendering",
+    "score": 138.06432436595685,
+    "unit": "samples/min",
+    "source": {
+      "provider": "blender-open-data",
+      "reference": "blender-73ec3059de094e928878d53d5c04a2dd",
+      "retrievedAt": "2026-12-28T17:12:11Z",
+      "revision": "blender-open-data-2026-12-28",
+      "license": "CC0-1.0",
+      "url": "https://opendata.blender.org/download",
+      "mode": "external"
+    },
+    "evidence": {
+      "id": "blender-73ec3059de094e928878d53d5c04a2dd",
+      "classification": "community",
+      "identity": {
+        "key": "opendb-70bae351-5e16-46d2-ac14-821d393b6244",
+        "kind": "cpu",
+        "manufacturer": "AMD",
+        "model": "AMD Ryzen 9 3900X",
+        "platform": "desktop",
+        "scope": "exact-model"
+      },
+      "protocol": {
+        "test": "monster",
+        "backend": "CPU",
+        "configuration": "Cycles 8cb6b388974a · script 3.1.1 · 30s",
+        "os": "linux",
+        "osVersion": "Ubuntu 24.04",
+        "architecture": "x86-64",
+        "direction": "max",
+        "basis": "community-cohort"
+      },
+      "distribution": {
+        "count": 7,
+        "min": 135.39891906529613,
+        "q1": 137.26281497653656,
+        "median": 138.06432436595685,
+        "q3": 140.45578560864482,
+        "max": 144.61020912419104,
+        "mean": 139.07295053225812,
+        "standardDeviation": 3.0808767140517324
+      },
+      "firstTestAt": "2025-09-10T13:19:07.861086+00:00",
+      "lastTestAt": "2026-02-20T12:54:41.226890+00:00",
+      "dataRevision": "blender-open-data-2026-12-28"
+    }
+  },
+  {
+    "componentId": "opendb-88335ff6-ffb7-4410-87d0-2b28cf7b1008",
+    "suite": "Blender Open Data",
+    "version": "4.5.0",
+    "workload": "rendering",
+    "score": 165.27494532373953,
+    "unit": "samples/min",
+    "source": {
+      "provider": "blender-open-data",
+      "reference": "blender-763b4320348eeed47102db409cacf297",
+      "retrievedAt": "2026-12-28T17:12:11Z",
+      "revision": "blender-open-data-2026-12-28",
+      "license": "CC0-1.0",
+      "url": "https://opendata.blender.org/download",
+      "mode": "external"
+    },
+    "evidence": {
+      "id": "blender-763b4320348eeed47102db409cacf297",
+      "classification": "community",
+      "identity": {
+        "key": "opendb-88335ff6-ffb7-4410-87d0-2b28cf7b1008",
+        "kind": "cpu",
+        "manufacturer": "AMD",
+        "model": "AMD Ryzen 9 5900X",
+        "platform": "desktop",
+        "scope": "exact-model"
+      },
+      "protocol": {
+        "test": "monster",
+        "backend": "CPU",
+        "configuration": "Cycles 8cb6b388974a · script 3.1.1 · 30s",
+        "os": "linux",
+        "osVersion": "Linux Mint 22.2",
+        "architecture": "x86-64",
+        "direction": "max",
+        "basis": "community-cohort"
+      },
+      "distribution": {
+        "count": 16,
+        "min": 159.52878741282416,
+        "q1": 163.0927335643586,
+        "median": 165.27494532373953,
+        "q3": 167.6023314954777,
+        "max": 169.60558785895358,
+        "mean": 165.15440043390404,
+        "standardDeviation": 3.2549732040851818
+      },
+      "firstTestAt": "2025-10-05T15:23:05.531700+00:00",
+      "lastTestAt": "2026-01-03T09:23:54.657256+00:00",
       "dataRevision": "blender-open-data-2026-12-28"
     }
   },

@@ -14,6 +14,7 @@ import { SpecList } from "@/components/catalog/spec-list";
 import { categoryLabels, componentKinds } from "@/lib/catalog/categories";
 import { quantityLimit, type DraftAction } from "@/lib/catalog/draft";
 import { AppliedOptimizationCosts } from "@/components/optimizer/applied-costs";
+import { AccessoryDraft } from "@/components/catalog/accessory-draft";
 import { DraftSaveButton } from "@/components/tracking/builds";
 import { CustomPartForm } from "./custom-part-form";
 import { useManualDraft, updateManualDraft } from "./draft-store";
@@ -380,22 +381,7 @@ export function ManualBuilder({
             className="feature-card draft-category"
             aria-label="Accessories"
           >
-            <div className="draft-card-title">
-              <h2>Accessories</h2>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/compatibility">
-                  Review display and adapter requirements
-                </Link>
-              </Button>
-            </div>
-            <p className="muted">
-              {[
-                ...(settings.options.peripherals ?? []).map(
-                  (item) => item.deviceId,
-                ),
-                ...(settings.options.adapters ?? []).map((item) => item.id),
-              ].join(" · ") || "No accessories specified."}
-            </p>
+            <AccessoryDraft owner={owner} pricing={pricing} />
           </Card>
         </div>
         <BuildSummary pricing={pricing} inBuilder />

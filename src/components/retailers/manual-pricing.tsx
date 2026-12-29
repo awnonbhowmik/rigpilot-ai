@@ -91,9 +91,11 @@ type Pricing = ReturnType<typeof useOwnerPricing>;
 export function PartPrice({
   part,
   pricing,
+  accessory = false,
 }: {
-  part: Component;
+  part: Pick<Component, "id" | "name"> & Partial<Pick<Component, "source">>;
   pricing: Pricing;
+  accessory?: boolean;
 }) {
   const offer = pricing.offers.find(
     ({ componentId }) => componentId === part.id,
@@ -164,6 +166,12 @@ export function PartPrice({
               ? "unknown"
               : formatCents(offer.shippingCents)}
           </small>
+          <small>
+            Condition {offer.condition} · Checked{" "}
+            <time dateTime={offer.source.retrievedAt}>
+              {offer.source.retrievedAt.slice(0, 10)}
+            </time>
+          </small>
           {!offerStillMatches(offer, pricing.prefs) && (
             <small className="form-error">
               This offer needs review under your saved retailer or delivery
@@ -211,7 +219,7 @@ export function PartPrice({
         <small>Unpriced</small>
       )}
       <div className="draft-controls">
-        {part.source.mode === "external" && (
+        {!accessory && part.source?.mode === "external" && (
           <Button size="sm" asChild variant="outline">
             <Link
               prefetch={false}
@@ -240,6 +248,10 @@ export function PartPrice({
           onSubmit={submit}
           aria-label={`Manual price for ${part.name}`}
         >
+          <p className="muted">
+            Check this exact model, its seller and condition, and shipping to
+            your ZIP on the retailer page. Leave any unchecked field unknown.
+          </p>
           <div className="form-columns">
             <label>
               Retailer

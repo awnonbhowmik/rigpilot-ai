@@ -8,6 +8,7 @@ import { useCompatibilitySettings } from "@/components/builder/compatibility-sto
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { compatibilityEngine } from "@/lib/compatibility/engine";
+import { plannedAccessories } from "@/lib/hardware/accessories";
 import { buildBudget } from "@/lib/tracking/accounting";
 import {
   buildData,
@@ -457,6 +458,14 @@ export function MyBuilds() {
                         {locked ? " · Locked" : ""}
                       </li>
                     ))}
+                    {plannedAccessories(build.data.settings.options).map(
+                      ({ part, quantity, owned }) => (
+                        <li key={part.id}>
+                          {quantity} × {part.name}
+                          {owned ? ` · ${owned} marked owned` : ""}
+                        </li>
+                      ),
+                    )}
                     {current.allocations
                       .filter(({ buildId }) => buildId === build.id)
                       .map(({ inventoryId, quantity }) => {

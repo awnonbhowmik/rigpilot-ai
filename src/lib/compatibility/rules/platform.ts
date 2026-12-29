@@ -55,7 +55,7 @@ export const platformRules = [
       const generation = field(cpu, "cpuGeneration");
       if (support.generation && !generation)
         return unknown("the CPU generation required by the support record");
-      return compare(
+      const verdict = compare(
         support.supported &&
           (!support.generation || generation === support.generation),
         "CPU support for this motherboard",
@@ -64,6 +64,10 @@ export const platformRules = [
           generation: generation ?? cpu?.architecture ?? "Unknown",
         },
       );
+      return {
+        ...verdict,
+        exactEvidence: !support.generation && !support.chipset,
+      };
     },
   ),
   firmware(
@@ -78,6 +82,13 @@ export const platformRules = [
         return na("The selected CPU is unsupported.");
       if (!support)
         return unknown("the exact CPU and board firmware support record");
+      if (support.allFirmware)
+        return {
+          ...pass(
+            "The board maker lists support across all published firmware for this processor.",
+          ),
+          exactEvidence: true,
+        };
       if (!support.minBios)
         return unknown(
           "the documented minimum firmware or confirmation that all revisions support this CPU",
@@ -86,7 +97,8 @@ export const platformRules = [
       const specs = {
         required: support.minBios,
         installed: installed ?? "Unknown",
-        flashback: board?.biosFlashback ?? "Unknown",
+        flashback:
+          field(board, "flashback") ?? board?.biosFlashback ?? "Unknown",
       };
       if (!installed)
         return unknown(
@@ -97,7 +109,7 @@ export const platformRules = [
       const comparison = orderedVersion(
         installed,
         support.minBios,
-        support.biosOrder,
+        support.biosOrder ?? field(board, "firmwareOrder"),
       );
       if (comparison === undefined)
         return unknown(
@@ -106,9 +118,12 @@ export const platformRules = [
           specs,
         );
       return comparison
-        ? pass("The installed BIOS meets the documented minimum.", specs)
+        ? {
+            ...pass("The installed BIOS meets the documented minimum.", specs),
+            exactEvidence: true,
+          }
         : fail(
-            board?.biosFlashback
+            specs.flashback === true
               ? "The board needs a BIOS update. Flashback is listed for this board."
               : "The board needs a BIOS update before it can boot with this CPU.",
             specs,

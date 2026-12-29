@@ -33,7 +33,7 @@ test("browse the licensed sample, filter, and inspect source-backed details", as
   await expect(
     page.getByRole("link", { name: "Pinned source record" }),
   ).toHaveAttribute("href", /7ce5f4628d/);
-  await expect(page.getByText("CUDA support")).toBeVisible();
+  await expect(page.getByText("CUDA support", { exact: true })).toBeVisible();
   await expect(
     page.getByText("Unknown", { exact: true }).first(),
   ).toBeVisible();

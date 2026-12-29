@@ -60,6 +60,8 @@ At review time Neon Free included 1 GB of PostgreSQL storage, 100 CU-hours and 5
 
 See the [Phase 10 catalog guide](catalog-modernization.md) for identity, search, validation, images and current measurement scope.
 
+The current public catalog contains 634 primary parts, plus a separate six-product accessory registry. See the [enrichment and image rules](hardware-intelligence.md).
+
 ## Phase 3 expansion review
 
 The pinned Git tree contains 26,466 JSON files across the eight supported category paths. A stratified dry run selected 12 evenly spaced filenames per category. All 96 passed normalization, with 77 marked incomplete and no detected duplicates in that sample. This evaluates record shape and missing data. It does not establish product-level accuracy or complete eligibility of the upstream dataset.

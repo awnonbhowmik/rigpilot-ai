@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test, devices } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { defaultRetailerPreferences } from "@/config/retailers";
+import { buildBudget } from "@/lib/tracking/accounting";
 import type { Workspace } from "@/lib/tracking/store";
 
 const ownerOrigin = "http://127.0.0.1:3103";
@@ -37,7 +38,7 @@ test("anonymous users see the public catalog and cannot access private records",
     ).status(),
   ).toBe(401);
   await page.goto("/catalog?source=optimizer");
-  await expect(page.getByText("632 products", { exact: true })).toBeVisible();
+  await expect(page.getByText("634 products", { exact: true })).toBeVisible();
   const part = page.getByRole("link", { name: /^Specifications for / }).first();
   await expect(part).toBeVisible();
   await part.click();
@@ -322,5 +323,21 @@ test("the owner plans, purchases and resumes a protected workstation", async ({
     ),
   ).toBeNull();
   await putAway.close();
+  const beforeAccessory = buildBudget(build, await workspace());
+  await page.goto("/inventory");
+  await page.getByRole("button", { name: "Add hardware" }).click();
+  await page.locator('select[name="part"]').selectOption("wacom-one-14-dtc141");
+  await page.getByRole("button", { name: "Save inventory item" }).click();
+  await expect(page.getByText("Inventory saved.")).toBeVisible();
+  const pen = page.locator(".feature-card").filter({
+    has: page.getByRole("heading", { name: "Wacom One 14", exact: true }),
+  });
+  await pen.getByText("Assign or release units").click();
+  await pen.getByLabel("Saved build").selectOption(build.id);
+  await pen.getByRole("button", { name: "Confirm assignment" }).click();
+  await expect(page.getByText("Build allocation updated.")).toBeVisible();
+  const withAccessory = buildBudget(build, await workspace());
+  expect(withAccessory.spentCents).toBe(beforeAccessory.spentCents);
+  expect(withAccessory.unpriced).toBe(beforeAccessory.unpriced - 1);
   await context.close();
 });

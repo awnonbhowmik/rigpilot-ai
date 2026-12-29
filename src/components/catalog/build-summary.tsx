@@ -9,6 +9,7 @@ import { usePrivateBuild } from "@/components/tracking/session";
 import { useOwnerPricing } from "@/components/retailers/manual-pricing";
 import { costBuild, offerStillMatches } from "@/lib/retailers/build-cost";
 import { formatCents } from "@/lib/validation/money";
+import { plannedAccessories } from "@/lib/hardware/accessories";
 
 export function EmptyCatalogBuildSummary({ owner }: { owner: boolean }) {
   const pricing = useOwnerPricing(owner);
@@ -27,6 +28,11 @@ export function BuildSummary({
   const report = useCompatibilityReport(draft);
   const { stock } = usePrivateBuild();
   const quantity = draft.reduce((sum, item) => sum + item.quantity, 0);
+  const accessories = plannedAccessories(settings.options);
+  const accessoryUnits = accessories.reduce(
+    (sum, item) => sum + item.quantity,
+    0,
+  );
   const purchase = draft.flatMap((item) => {
     const remaining =
       item.quantity -
@@ -37,10 +43,18 @@ export function BuildSummary({
     (sum, item) => sum + item.quantity,
     0,
   );
-  const owned = quantity - purchaseQuantity;
+  const accessoryPurchases = accessories.flatMap(({ part, quantity, owned }) =>
+    quantity > owned ? [{ part, quantity: quantity - owned }] : [],
+  );
+  const accessoryToBuy = accessoryPurchases.reduce(
+    (sum, item) => sum + item.quantity,
+    0,
+  );
+  const totalPurchases = purchaseQuantity + accessoryToBuy;
+  const owned = quantity + accessoryUnits - totalPurchases;
   const budget = settings.requirements?.budgetCents ?? null;
   const price = costBuild(
-    purchase,
+    [...purchase, ...accessoryPurchases],
     pricing.offers,
     pricing.prefs,
     budget,
@@ -71,8 +85,9 @@ export function BuildSummary({
           <strong>Your build</strong>
           <span>
             {quantity} {quantity === 1 ? "part" : "parts"}
+            {accessoryUnits > 0 && ` · ${accessoryUnits} accessory units`}
             {budget !== null ? ` · ${formatCents(budget)} budget` : ""}
-            {quantity ? ` · ${price.unpriced} unpriced` : ""}
+            {quantity || accessoryUnits ? ` · ${price.unpriced} unpriced` : ""}
           </span>
         </summary>
         <dl>
@@ -83,7 +98,7 @@ export function BuildSummary({
           <div>
             <dt>Known item subtotal</dt>
             <dd>
-              {purchaseQuantity > price.unpriced
+              {totalPurchases > price.unpriced
                 ? formatCents(price.subtotal)
                 : "Unknown"}
             </dd>
@@ -92,7 +107,7 @@ export function BuildSummary({
             <dt>Known shipping</dt>
             <dd>
               {price.shipping ||
-              (!price.unresolvedShipping && !price.unpriced && purchase.length)
+              (!price.unresolvedShipping && !price.unpriced && totalPurchases)
                 ? formatCents(price.shipping)
                 : "Unknown"}
             </dd>
@@ -100,7 +115,7 @@ export function BuildSummary({
           <div>
             <dt>Tax</dt>
             <dd>
-              {price.tax === null || !purchase.length
+              {price.tax === null || !totalPurchases
                 ? "Unconfirmed"
                 : formatCents(price.tax)}
             </dd>
@@ -132,7 +147,7 @@ export function BuildSummary({
         </dl>
         <div className="build-summary-foot">
           <span>
-            {quantity
+            {quantity || accessoryUnits
               ? `${report.overall.replaceAll("-", " ")} · ${unresolved} mandatory checks open`
               : "Choose parts to check fit"}
           </span>

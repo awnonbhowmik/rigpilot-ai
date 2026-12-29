@@ -43,7 +43,7 @@ CPU cores and GPU memory remain specifications. No benchmark records or electric
 
 ## Catalog, verification and deployment
 
-The Hardware Catalog uses the 632-part discovery snapshot by default. The optimizer starts from its 131-part seed (with the 24-part emergency fallback), then requests a bounded workload-aware shortlist when generation starts. An authenticated owner can also explicitly include candidates from the pinned PostgreSQL import. Both paths keep the search in the existing browser worker. The [Phase 10 catalog guide](catalog-modernization.md) specifies the shortlist rules and limits. See the [measured import and expansion procedure](phase-6-catalog-readiness.md).
+The Hardware Catalog uses the 634-part discovery snapshot by default. The optimizer starts from its 131-part seed (with the 24-part emergency fallback), then requests a bounded workload-aware shortlist when generation starts. An authenticated owner can also explicitly include candidates from the pinned PostgreSQL import. Both paths keep the search in the existing browser worker. The [Phase 10 catalog guide](catalog-modernization.md) specifies the shortlist rules and limits. See the [measured import and expansion procedure](phase-6-catalog-readiness.md).
 
 The compatibility bundle includes 23 source-backed records covering nine exact catalog parts and four other subjects, including the Wacom One 14 and its converter. Coverage varies by model, revision and rule. The curated snapshot supplies part identity and provenance. The engine reports each check whose evidence remains unresolved.
 
@@ -64,3 +64,7 @@ The 131-part run reached the category, beam, combination, iteration and complete
 The Ubuntu scenario preserves the strict $800 ceiling, four monitors plus one Wacom One 14, CUDA, Ubuntu, preferred 64 GiB and Micro-ATX, new parts, free home delivery and Micro Center exclusion. Missing display, compatibility and purchase evidence left the real configurations provisional. The fictional fixture produced a $496.00 parts-and-delivery example with a Sample Socket A Processor, 32 GiB DDR5 and a 2 TB SSD.
 
 Phase 7 connects private inventory and time-stamped manual or permitted historical quotes to optimizer inputs. Phase 8 supplies comparable rendering cohorts and owner energy scenarios under separate provenance and licensing rules. See the [performance and ownership guide](performance-ownership.md) for benchmark-aware search, supported objectives, and measured coverage.
+
+## Phase 11 candidate and accessory handling
+
+Complementary platforms and documented specifications influence the bounded candidate shortlist. The worker still ranks ownership, compatibility, price eligibility and scoped benchmark evidence. Required catalog accessories and separately selected items are quantity-aware purchase lines. The optimizer proposes no automatic adapter or live lookup. Candidate details link to the checks that block verification. [Planning cohorts and limitations](hardware-intelligence.md)

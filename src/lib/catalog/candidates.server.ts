@@ -5,6 +5,7 @@ import { componentKinds, normalizeSocket } from "./categories";
 import {
   candidateHints,
   candidateQuality,
+  matchingCohortParts,
   shortlistCandidates,
   type CandidateHints,
 } from "./candidate-selection";
@@ -22,6 +23,7 @@ export async function importedCandidates(
 ) {
   const input = candidateHints.parse(raw);
   const scopedSocket = input.socket ? normalizeSocket(input.socket) : undefined;
+  const cohortParts = [...matchingCohortParts(input)];
   const gpuText = sql`lower(coalesce(${field("gpuManufacturer")},'') || ' ' || coalesce(${field("graphicsProcessor")},'') || ' ' || name_key)`;
   const stratum = {
     cpu: sql`concat_ws('|',${field("socket")}, manufacturer_key)`,
@@ -99,6 +101,13 @@ export async function importedCandidates(
           benchmarkIds.map((id) => sql`${id}`),
           sql`,`,
         )}) THEN 12 ELSE 0 END`,
+      );
+    if (cohortParts.length)
+      flags.push(
+        sql`CASE WHEN id IN (${sql.join(
+          cohortParts.map((id) => sql`${id}`),
+          sql`,`,
+        )}) THEN 10 ELSE 0 END`,
       );
     const score = sql.join(
       [
