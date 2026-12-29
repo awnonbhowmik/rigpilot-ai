@@ -1,17 +1,31 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Plus } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ArrowUpRight,
+  Plus,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   useManualDraft,
   updateManualDraft,
 } from "@/components/builder/draft-store";
 import { useCompatibilitySettings } from "@/components/builder/compatibility-store";
+import { usePrivateBuild } from "@/components/tracking/session";
 import { categoryLabels } from "@/lib/catalog/categories";
 import { keySpecs } from "@/lib/catalog/discovery";
-import { compatibilityEngine } from "@/lib/compatibility/engine";
+import { builderRow, catalogURL } from "@/lib/catalog/links";
+import { pickerColumns, pickerSpecs } from "@/lib/catalog/picker-specs";
+import { quantityLimit } from "@/lib/catalog/draft";
+import {
+  compatibilityEngine,
+  type CandidateResult,
+} from "@/lib/compatibility/engine";
 import {
   compatibilityFilters,
   matchesCompatibility,
@@ -25,28 +39,65 @@ import { ComparePart, CompareTray } from "./compare-selection";
 import { BuildSummary } from "./build-summary";
 import { CatalogPrice, catalogPrice } from "./catalog-price";
 
+function Fit({ candidate }: { candidate?: CandidateResult }) {
+  if (!candidate) return <span className="muted">Fit unchecked</span>;
+  const label =
+    candidate.status === "verified"
+      ? "Verified applicable checks"
+      : candidate.status === "incompatible"
+        ? "Draft conflict"
+        : "Additional evidence needed";
+  const findings = candidate.findings
+    .filter(({ status }) => status !== "verified")
+    .slice(0, 4);
+  if (!findings.length && !candidate.reason) return <span>{label}</span>;
+  return (
+    <details className="hardware-fit">
+      <summary>{label}</summary>
+      {candidate.reason && <p>{candidate.reason}</p>}
+      {!!findings.length && (
+        <ul>
+          {findings.map(({ rule, summary }) => (
+            <li key={rule}>{summary}</li>
+          ))}
+        </ul>
+      )}
+    </details>
+  );
+}
+
 export function CompatibilityResults({
   items,
   demo,
   owner,
   query,
+  benchmarkIds = [],
 }: {
   items: Component[];
   demo: boolean;
   owner: boolean;
   query: CatalogSearch;
+  benchmarkIds?: string[];
 }) {
+  const router = useRouter();
   const draft = useManualDraft();
   const settings = useCompatibilitySettings();
+  const { purchased } = usePrivateBuild();
   const pricing = useOwnerPricing(owner && !demo);
   const [viewedAt] = useState(Date.now);
   const [filter, setFilter] = useState<CompatibilityFilter>("all");
-  const [sort, setSort] = useState("");
+  const [sorting, setSorting] = useState<{
+    column: string;
+    descending: boolean;
+  }>();
   const [message, setMessage] = useState("");
+  const columns = pickerColumns(query.kind);
+  const table = query.layout === "list";
   const rows = useMemo(
     () =>
       items.map((part) => ({
         part,
+        specs: pickerSpecs(part),
         candidate:
           draft.length || filter !== "all"
             ? compatibilityEngine.evaluateCandidate(
@@ -64,35 +115,218 @@ export function CompatibilityResults({
       ...row,
       price: catalogPrice(row.part.id, pricing, viewedAt),
     }));
-  const canSort =
-    matches.filter(({ price }) => price?.delivered != null).length > 1;
-  if (canSort && sort)
-    matches.sort((a, b) => {
-      const left = a.price?.delivered,
-        right = b.price?.delivered;
-      if (left == null || right == null)
-        return Number(left == null) - Number(right == null);
-      return (left - right) * (sort === "asc" ? 1 : -1);
+  if (sorting) {
+    const index = columns.findIndex(([heading]) => heading === sorting.column);
+    const sortValue = (row: (typeof matches)[number]) =>
+      sorting.column === "Component"
+        ? row.part.name
+        : sorting.column === "Price"
+          ? row.price?.delivered
+          : row.specs[index]?.sort;
+    matches.sort((left, right) => {
+      const a = sortValue(left),
+        b = sortValue(right);
+      if (a == null || b == null) return Number(a == null) - Number(b == null);
+      const order =
+        typeof a === "number" && typeof b === "number"
+          ? a - b
+          : String(a).localeCompare(String(b));
+      return sorting.descending ? -order : order;
     });
-  function add(part: Component) {
-    const result = updateManualDraft(
-      query.replace
-        ? { type: "replace", id: query.replace, part }
-        : { type: "add", part },
-    );
-    setMessage(result.error ?? `${part.name} added to your draft.`);
   }
+  function sortHeading(column: string) {
+    const selected = sorting?.column === column;
+    const Icon = selected
+      ? sorting.descending
+        ? ArrowDown
+        : ArrowUp
+      : ArrowUpDown;
+    return (
+      <th
+        scope="col"
+        role="columnheader"
+        aria-sort={
+          selected
+            ? sorting.descending
+              ? "descending"
+              : "ascending"
+            : undefined
+        }
+        key={column}
+      >
+        <span className="picker-stacked-heading">{column}</span>
+        <button
+          type="button"
+          aria-label={`Sort this page by ${column}`}
+          onClick={() =>
+            setSorting({
+              column,
+              descending: selected ? !sorting.descending : false,
+            })
+          }
+        >
+          {column}
+          <Icon size={12} aria-hidden="true" />
+        </button>
+      </th>
+    );
+  }
+  const target = draft.find(({ part }) => part.id === query.replace);
+  const stale = query.pick === "replace" && !!query.replace && !target;
+  const parts = matches.map(({ part, specs, candidate, price }) => {
+    const params = new URLSearchParams();
+    if (demo) params.set("source", "demo");
+    if (query.pick) params.set("pick", query.pick);
+    if (query.pick && query.kind) params.set("from", catalogURL(query));
+    if (query.replace) params.set("replace", query.replace);
+    const href = `/catalog/${part.id}${params.size ? `?${params}` : ""}`;
+    const current =
+      target ??
+      draft.find(
+        (item) =>
+          quantityLimit(part.kind) === 1 && item.part.kind === part.kind,
+      );
+    const bought = current && purchased.includes(current.part.id);
+    const locked = current?.locked;
+    const title = (
+      <Link prefetch={false} href={href}>
+        {part.name}
+      </Link>
+    );
+    const visual = (
+      <Link
+        className={table ? "picker-thumb" : "hardware-product-visual"}
+        prefetch={false}
+        href={href}
+        aria-label={`Specifications for ${part.name}${table ? "" : ` · ${categoryLabels[part.kind]}`}`}
+      >
+        <PartVisual part={part} kind={part.kind} compact={table} />
+      </Link>
+    );
+    const manufacturer = demo
+      ? "Demo fixture"
+      : (part.manufacturer ?? categoryLabels[part.kind]);
+    const actions = (
+      <div className="part-actions picker-actions">
+        <Button
+          type="button"
+          size="sm"
+          disabled={Boolean(locked || bought || stale)}
+          onClick={() => {
+            const result = updateManualDraft(
+              query.replace
+                ? { type: "replace", id: query.replace, part }
+                : { type: "add", part },
+            );
+            if (result.error) return setMessage(result.error);
+            if (query.pick) router.push(builderRow(part.kind));
+            else setMessage(`${part.name} added to your draft.`);
+          }}
+        >
+          <Plus size={14} />{" "}
+          {bought
+            ? "Purchased"
+            : locked
+              ? "Build slot locked"
+              : query.pick === "replace"
+                ? "Replace"
+                : "Add to build"}
+        </Button>
+        {!demo && <ComparePart part={part} checkbox={table} />}
+      </div>
+    );
+    if (!table)
+      return (
+        <li className="hardware-product" key={part.id}>
+          {visual}
+          <div className="hardware-product-body">
+            <p className="hardware-product-brand">{manufacturer}</p>
+            <h2>{title}</h2>
+            <p className="hardware-product-specs">
+              {keySpecs(part).join(" · ") || "Specifications incomplete"}
+            </p>
+            {candidate && <Fit candidate={candidate} />}
+            <div className="hardware-purchase-strip">
+              <CatalogPrice price={price} />
+              {owner && !demo && (
+                <Link
+                  className="section-link"
+                  prefetch={false}
+                  href={`/watchlist?part=${part.id}`}
+                >
+                  Watch price <ArrowUpRight size={13} />
+                </Link>
+              )}
+            </div>
+            {actions}
+          </div>
+        </li>
+      );
+    return (
+      <tr role="row" key={part.id}>
+        <th scope="row" role="rowheader">
+          <div className="picker-product">
+            {visual}
+            <div>
+              <small>{manufacturer}</small>
+              {title}
+            </div>
+          </div>
+        </th>
+        {columns.map(([heading], index) => (
+          <td role="cell" key={heading}>
+            <dl className="picker-specs">
+              {specs[index]?.entries.map(({ label, value }) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </td>
+        ))}
+        {!query.kind && (
+          <td role="cell">
+            <p className="muted">
+              {keySpecs(part).join(" · ") || "Specifications incomplete"}
+            </p>
+          </td>
+        )}
+        <td role="cell">
+          <Fit candidate={candidate} />
+          {benchmarkIds.includes(part.id) && (
+            <small className="picker-benchmark">Blender evidence</small>
+          )}
+        </td>
+        <td role="cell">
+          <CatalogPrice price={price} />
+        </td>
+        <td role="cell">{actions}</td>
+      </tr>
+    );
+  });
   return (
     <>
+      {target && (
+        <p className="hardware-selection-notice">
+          Replacing <strong>{target.part.name}</strong>
+        </p>
+      )}
+      {stale && (
+        <p role="status">
+          This component is no longer selected.{" "}
+          <Link href="/builder/manual">Return to your build</Link> to choose a
+          row.
+        </p>
+      )}
       <div className="hardware-results-toolbar">
         <label className="compatibility-catalog-filter">
           Draft compatibility for this page
           <select
             value={filter}
-            onChange={(event) => {
-              const value = event.target.value;
-              if (Object.hasOwn(compatibilityFilters, value))
-                setFilter(value as CompatibilityFilter);
+            onChange={({ target }) => {
+              if (Object.hasOwn(compatibilityFilters, target.value))
+                setFilter(target.value as CompatibilityFilter);
             }}
           >
             {Object.entries(compatibilityFilters).map(([key, label]) => (
@@ -102,19 +336,67 @@ export function CompatibilityResults({
             ))}
           </select>
         </label>
-        {canSort && (
-          <label>
-            Known delivered prices on this page
+        {table && (
+          <label className="picker-mobile-sort">
+            Sort this page
             <select
-              value={sort}
-              onChange={({ target }) => setSort(target.value)}
+              value={
+                sorting
+                  ? `${sorting.column}|${sorting.descending ? "desc" : "asc"}`
+                  : ""
+              }
+              onChange={({ target }) => {
+                const [column, direction] = target.value.split("|");
+                setSorting(
+                  column
+                    ? { column, descending: direction === "desc" }
+                    : undefined,
+                );
+              }}
             >
               <option value="">Catalog order</option>
-              <option value="asc">Lowest first</option>
-              <option value="desc">Highest first</option>
+              {[
+                "Component",
+                ...columns.map(([heading]) => heading),
+                "Price",
+              ].flatMap((name) => [
+                <option key={`${name}-asc`} value={`${name}|asc`}>
+                  {name} ascending
+                </option>,
+                <option key={`${name}-desc`} value={`${name}|desc`}>
+                  {name} descending
+                </option>,
+              ])}
             </select>
           </label>
         )}
+        {!table &&
+          matches.filter(({ price }) => price?.delivered != null).length >
+            1 && (
+            <label>
+              Known delivered prices on this page
+              <select
+                value={
+                  sorting?.column === "Price"
+                    ? sorting.descending
+                      ? "desc"
+                      : "asc"
+                    : ""
+                }
+                onChange={({ target }) =>
+                  setSorting(
+                    target.value
+                      ? { column: "Price", descending: target.value === "desc" }
+                      : undefined,
+                  )
+                }
+              >
+                <option value="">Catalog order</option>
+                <option value="asc">Lowest first</option>
+                <option value="desc">Highest first</option>
+              </select>
+            </label>
+          )}
       </div>
       {filter !== "all" && (
         <p className="muted" aria-live="polite">
@@ -128,100 +410,36 @@ export function CompatibilityResults({
         </p>
       )}
       <BuildSummary pricing={pricing} />
-      <ul
-        className={`hardware-products hardware-products-${query.layout}`}
-        aria-label="Hardware results"
-      >
-        {matches.map(({ part, candidate, price }) => {
-          const params = new URLSearchParams();
-          if (demo) params.set("source", "demo");
-          if (query.replace) params.set("replace", query.replace);
-          const href = `/catalog/${part.id}${params.size ? `?${params}` : ""}`;
-          const locked = draft.some(
-            ({ part: current, locked }) =>
-              locked &&
-              (query.replace
-                ? current.id === query.replace
-                : current.kind === part.kind &&
-                  !["memory", "storage"].includes(part.kind)),
-          );
-          return (
-            <li className="hardware-product" key={part.id}>
-              <Link
-                className="hardware-product-visual"
-                prefetch={false}
-                href={href}
-                aria-label={`Specifications for ${part.name} · ${categoryLabels[part.kind]}`}
-              >
-                <PartVisual kind={part.kind} part={part} />
-              </Link>
-              <div className="hardware-product-body">
-                <p className="hardware-product-brand">
-                  {demo
-                    ? "Demo fixture"
-                    : part.manufacturer || categoryLabels[part.kind]}
-                </p>
-                <h2>
-                  <Link prefetch={false} href={href}>
-                    {part.name}
-                  </Link>
-                </h2>
-                <p className="hardware-product-specs">
-                  {keySpecs(part).join(" · ") || "Specifications incomplete"}
-                </p>
-                {candidate && (
-                  <details className="hardware-fit">
-                    <summary>
-                      {candidate.status === "verified"
-                        ? "Verified applicable checks"
-                        : candidate.status === "incompatible"
-                          ? "Draft conflict"
-                          : "Additional evidence needed"}
-                    </summary>
-                    {candidate.reason && <p>{candidate.reason}</p>}
-                    <ul>
-                      {candidate.findings
-                        .filter(({ status }) => status !== "verified")
-                        .slice(0, 4)
-                        .map((item) => (
-                          <li key={item.rule}>{item.summary}</li>
-                        ))}
-                    </ul>
-                  </details>
-                )}
-                <div className="hardware-purchase-strip">
-                  <CatalogPrice price={price} />
-                  {owner && !demo && (
-                    <Link
-                      prefetch={false}
-                      className="section-link"
-                      href={`/watchlist?part=${part.id}`}
-                    >
-                      Watch price <ArrowUpRight size={13} />
-                    </Link>
-                  )}
-                </div>
-                <div className="part-actions">
-                  <Button
-                    type="button"
-                    size="sm"
-                    disabled={locked}
-                    onClick={() => add(part)}
-                  >
-                    <Plus size={15} />
-                    {locked
-                      ? "Build slot locked"
-                      : query.pick === "replace"
-                        ? "Replace"
-                        : "Add to build"}
-                  </Button>
-                  {!demo && <ComparePart part={part} />}
-                </div>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      {table && parts.length ? (
+        <table
+          className="picker-table"
+          role="table"
+          aria-label={`${query.kind ? categoryLabels[query.kind] : "Hardware"} selection`}
+        >
+          <thead role="rowgroup">
+            <tr role="row">
+              {sortHeading("Component")}
+              {columns.map(([heading]) => sortHeading(heading))}
+              {!query.kind && <th scope="col">Key specifications</th>}
+              <th scope="col" role="columnheader">
+                Build fit
+              </th>
+              {sortHeading("Price")}
+              <th scope="col" role="columnheader">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">{parts}</tbody>
+        </table>
+      ) : !table ? (
+        <ul
+          className="hardware-products hardware-products-grid"
+          aria-label="Hardware results"
+        >
+          {parts}
+        </ul>
+      ) : null}
       {!matches.length && (
         <p className="hardware-empty" role="status">
           No parts on this page meet the selected checks.

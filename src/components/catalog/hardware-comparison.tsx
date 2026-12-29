@@ -7,6 +7,7 @@ import { useManualDraft } from "@/components/builder/draft-store";
 import { useCompatibilitySettings } from "@/components/builder/compatibility-store";
 import { compatibilityEngine } from "@/lib/compatibility/engine";
 import { facetValue, facetsFor } from "@/lib/catalog/discovery";
+import { pickerSpecs } from "@/lib/catalog/picker-specs";
 import { benchmarkLabel, ratePerDollar } from "@/lib/performance/comparison";
 import type { Benchmark, Component } from "@/types/domain";
 import { useOwnerPricing } from "@/components/retailers/manual-pricing";
@@ -45,11 +46,26 @@ export function HardwareComparison({
     cohort?.records.find(({ componentId }) => id === componentId),
   );
   const offers = parts.map(({ id }) => catalogPrice(id, pricing, viewedAt));
+  const orderedSpecs = parts.map(
+    (part) =>
+      new Map(
+        pickerSpecs(part).flatMap(({ entries }) =>
+          entries.map(({ label, value }) => [label, value]),
+        ),
+      ),
+  );
+  const facets = facetsFor(parts[0].kind);
   const rows = [
-    ...facetsFor(parts[0].kind).map(({ key, label }) => ({
+    ...facets.map(({ key, label }) => ({
       label,
       values: parts.map((part) => show(facetValue(part, key))),
     })),
+    ...[...new Set(orderedSpecs.flatMap((entries) => [...entries.keys()]))]
+      .filter((label) => !facets.some((facet) => facet.label === label))
+      .map((label) => ({
+        label,
+        values: orderedSpecs.map((entries) => entries.get(label) ?? "Unknown"),
+      })),
     {
       label: "Published part numbers",
       values: parts.map((part) => show(part.modelNumbers)),

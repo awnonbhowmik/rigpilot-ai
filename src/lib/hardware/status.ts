@@ -30,6 +30,7 @@ const labels: Partial<Record<keyof Facts, string>> = {
   activeDisplays: "Simultaneous displays",
   gpuDimensions: "Graphics card dimensions",
   connectors: "Power connectors",
+  powerCableNotes: "Shared cable constraints",
   peakWatts: "Peak component rating",
   expansionSlots: "Physical and electrical expansion slots",
   rearExpansionSlots: "Rear expansion slots",

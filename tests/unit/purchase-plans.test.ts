@@ -1,0 +1,296 @@
+import { expect, it } from "vitest";
+import { defaultRetailerPreferences } from "@/config/retailers";
+import { curatedParts } from "@/lib/catalog/curated";
+import { editDraft } from "@/lib/catalog/draft";
+import { optimizationContextSchema } from "@/lib/optimization/context";
+import { buildCosts } from "@/lib/optimization/costing";
+import type { PurchaseLine } from "@/lib/optimization/result";
+import { orderTotals, purchasePlansFor } from "@/lib/retailers/purchase-plans";
+import { purchaseOffer } from "@/schemas/purchasing";
+import type { RetailerResult } from "@/schemas/retailer";
+
+const at = "2026-12-29T14:00:00Z";
+const now = Date.parse(at);
+const prefs = {
+  ...defaultRetailerPreferences,
+  deliveryZip: "60601",
+  requireFreeHomeDelivery: true,
+};
+const fromCatalog = (prefix: string) =>
+  curatedParts.find(({ id }) => id.startsWith(`opendb-${prefix}`))!;
+const cpu = fromCatalog("6b03b443");
+const board = fromCatalog("92c363b9");
+const disk = fromCatalog("eebdf290");
+const parts = [
+  { part: cpu, quantity: 1, locked: false },
+  { part: board, quantity: 1, locked: false },
+  { part: disk, quantity: 1, locked: true },
+];
+const records = parts
+  .slice(0, 2)
+  .map(({ part }) => ({ componentId: part.id, quantity: 1 }));
+const sale = {
+  id: "7a4e1eb7-3f39-4de2-9e87-8367f0fd0891",
+  label: "Synthetic two-part package",
+  retailerId: "newegg",
+  seller: "Newegg",
+  marketplace: false,
+  condition: "new",
+  availability: "in-stock",
+  items: records,
+  source: "owner-checked",
+  checkedAt: at,
+  expiresAt: "2026-12-30T00:00:00Z",
+  homeDelivery: true,
+  zip: "60601",
+  shippingCents: 0,
+  taxCents: 600,
+};
+const checkedBundle = purchaseOffer.parse({
+  ...sale,
+  kind: "bundle",
+  bundlePriceCents: 21000,
+});
+const quote = (componentId: string, priceCents: number): RetailerResult => ({
+  id: `fixture-${componentId}`,
+  componentId,
+  title: "Synthetic pricing input",
+  retailerId: "newegg",
+  seller: "Newegg",
+  condition: "new",
+  availability: "in-stock",
+  marketplace: false,
+  currency: "USD",
+  priceCents,
+  homeDelivery: true,
+  shippingCents: 0,
+  shippingStatus: "confirmed-free",
+  deliveryZip: "60601",
+  taxCents: 400,
+  match: { status: "exact", evidence: [] },
+  source: {
+    mode: "user",
+    provider: "synthetic-test",
+    reference: "fixture",
+    retrievedAt: at,
+  },
+});
+const individual: PurchaseLine[] = records.map(({ componentId }) => ({
+  componentId,
+  quantity: 1,
+  purchase: 1,
+  owned: 0,
+  concerns: [],
+  itemCents: 12000,
+  shippingCents: 0,
+  taxCents: 400,
+  priorCents: 0,
+  replacementCents: 0,
+  offer: quote(componentId, 12000),
+}));
+
+it("validates exact promotion quantities, expiry and secure optional references", () => {
+  expect(
+    purchaseOffer.safeParse({
+      ...checkedBundle,
+      items: [records[0], records[0]],
+    }).success,
+  ).toBe(false);
+  expect(
+    purchaseOffer.safeParse({
+      ...checkedBundle,
+      sourceUrl: "https://user:secret@example.com/",
+    }).success,
+  ).toBe(false);
+  expect(
+    purchaseOffer.safeParse({ ...checkedBundle, expiresAt: at }).success,
+  ).toBe(false);
+  const fixture = { ...checkedBundle, source: "test-fixture" as const };
+  expect(
+    purchasePlansFor(individual, [fixture], prefs, now, () => undefined)
+      .choices,
+  ).toHaveLength(1);
+  expect(
+    purchasePlansFor(individual, [fixture], prefs, now, () => undefined, true)
+      .choices,
+  ).toHaveLength(2);
+});
+
+it("selects the compatible exact bundle without charging for the owned SSD and keeps strict budgets", () => {
+  const parsed = optimizationContextSchema.parse({
+    draft: parts,
+    components: parts.map(({ part }) => part),
+    owned: [{ part: disk, quantity: 1 }],
+    requirements: {
+      budgetCents: 22000,
+      workload: "development",
+      operatingSystem: "linux",
+      notes: "Synthetic bundle fixture",
+      lockedComponentIds: [disk.id],
+      preferences: prefs,
+      planning: {
+        includesShipping: true,
+        includesTax: true,
+        budgetCeilingExclusive: true,
+      },
+    },
+    offers: individual.map(({ offer }) => ({ offer })),
+    options: { purchasePlans: [checkedBundle] },
+    evaluatedAt: at,
+  });
+  const cost = buildCosts(parsed);
+  expect(cost.partFloor(cpu.id, 1)).toBe(0);
+  const result = cost.budget(parts);
+  expect(result.orders?.map(({ id }) => id)).toEqual([checkedBundle.id]);
+  expect(result.budget.budgetAmountCents).toBe(21600);
+  expect(
+    result.purchases.find(({ componentId }) => componentId === disk.id),
+  ).toMatchObject({ purchase: 0, itemCents: 0 });
+  const strict = buildCosts({
+    ...parsed,
+    requirements: { ...parsed.requirements, budgetCents: 21600 },
+  }).budget(parts);
+  expect(strict.budget.status).toBe("violation");
+  const duplicate = purchasePlansFor(
+    [{ ...individual[0], purchase: 0, owned: 1 }, individual[1]],
+    [checkedBundle],
+    prefs,
+    now,
+    () => undefined,
+  );
+  expect(duplicate.choices).toHaveLength(1);
+  expect(duplicate.rejected[0]).toMatch(/exact quantities/);
+});
+
+it("requires exact same-seller cart lines, applies a confirmed coupon once and tests shipping after discount", () => {
+  const cart = purchaseOffer.parse({
+    ...sale,
+    kind: "cart",
+    shippingCents: null,
+    taxCents: null,
+    freeThresholdCents: 20000,
+    coupon: {
+      label: "Checked synthetic coupon",
+      discountCents: 2000,
+      confirmed: true,
+      minimumCents: 23000,
+    },
+  });
+  const joined = purchasePlansFor(
+    individual,
+    [cart],
+    prefs,
+    now,
+    (line) => line,
+  );
+  expect(joined.choices[1]).toMatchObject({ orderCount: 1 });
+  expect(orderTotals(joined.choices[1])).toEqual({
+    items: 22000,
+    shipping: 0,
+    tax: null,
+    delivered: 22000,
+    total: null,
+  });
+  const strict = { ...cart, freeThresholdCents: 23000 };
+  expect(
+    purchasePlansFor(individual, [strict], prefs, now, (line) => line).choices,
+  ).toHaveLength(1);
+  expect(
+    purchasePlansFor(
+      individual,
+      [strict],
+      { ...prefs, requireFreeHomeDelivery: false },
+      now,
+      (line) => line,
+    ).choices[1].orders[0].shippingCents,
+  ).toBeNull();
+  expect(
+    purchasePlansFor(individual, [cart], prefs, now, (line) => ({
+      ...line,
+      offer: { ...line.offer!, seller: "Other seller" },
+    })).choices,
+  ).toHaveLength(1);
+  expect(
+    purchasePlansFor(
+      individual,
+      [{ ...cart, retailerId: "micro-center" }],
+      prefs,
+      now,
+      (line) => line,
+    ).choices,
+  ).toHaveLength(1);
+  expect(
+    purchasePlansFor(
+      individual,
+      [cart],
+      prefs,
+      Date.parse(cart.expiresAt),
+      (line) => line,
+    ).choices,
+  ).toHaveLength(1);
+  const overlap = purchasePlansFor(
+    individual,
+    [cart, checkedBundle],
+    prefs,
+    now,
+    (line) => line,
+  );
+  expect(overlap.choices.every(({ orders }) => orders.length <= 1)).toBe(true);
+});
+
+it("protects a purchased row from direct edits and rejects a stale exact replacement target", () => {
+  const acquired = new Set([cpu.id]);
+  const substitute = fromCatalog("4dcfffec");
+  expect(
+    editDraft(parts, { type: "add", part: substitute }, acquired).error,
+  ).toMatch(/active purchase/);
+  expect(
+    editDraft(parts, { type: "toggle-lock", id: cpu.id }, acquired).error,
+  ).toMatch(/active purchase/);
+  expect(editDraft(parts, { type: "remove", id: cpu.id }, acquired).draft).toBe(
+    parts,
+  );
+  expect(
+    editDraft(parts, { type: "replace", id: "old-processor", part: substitute })
+      .error,
+  ).toMatch(/no longer selected/);
+});
+
+it("replaces only the targeted memory kit and drive while retaining the other quantities", () => {
+  const ramA = fromCatalog("912ddf9f");
+  const ramB = fromCatalog("df44f9e3");
+  const ramC = fromCatalog("03c5a567");
+  const drives = curatedParts
+    .filter(({ kind, id }) => kind === "storage" && id !== disk.id)
+    .slice(0, 2);
+  const draft = [
+    { part: ramA, quantity: 2, locked: false },
+    { part: ramB, quantity: 1, locked: true },
+    { part: disk, quantity: 2, locked: false },
+    { part: drives[0], quantity: 1, locked: true },
+  ];
+  const updatedRam = editDraft(draft, {
+    type: "replace",
+    id: ramA.id,
+    part: ramC,
+  });
+  const updatedDrive = editDraft(updatedRam.draft, {
+    type: "replace",
+    id: disk.id,
+    part: drives[1],
+  });
+  expect(updatedRam.error).toBeUndefined();
+  expect(updatedDrive.error).toBeUndefined();
+  expect(
+    updatedDrive.draft.map(({ part, quantity, locked }) => [
+      part.id,
+      quantity,
+      locked,
+    ]),
+  ).toEqual([
+    [ramC.id, 2, false],
+    [ramB.id, 1, true],
+    [drives[1].id, 2, false],
+    [drives[0].id, 1, true],
+  ]);
+});

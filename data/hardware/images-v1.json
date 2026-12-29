@@ -8,7 +8,34 @@
       "height": 720,
       "source": "https://commons.wikimedia.org/wiki/File:AMD@7nm@Zen3@Cezanne@Ryzen_5_5600G@100-000000252_EF_2127SUS_9JP9827S10002_DSCx1.jpg",
       "license": "CC0-1.0",
-      "credit": "FritzchensFritz via Wikimedia Commons"
+      "credit": "FritzchensFritz via Wikimedia Commons",
+      "thumbnailPath": "/catalog-data/images/ryzen-5-5600g-thumb.webp"
+    }
+  },
+  {
+    "id": "opendb-6b03b443-7b22-491c-b301-7e2a285359df",
+    "productImage": {
+      "path": "/catalog-data/images/ryzen-5-7600.webp",
+      "alt": "AMD Ryzen 5 7600 processor with its model visible on the heat spreader",
+      "width": 720,
+      "height": 720,
+      "source": "https://commons.wikimedia.org/wiki/File:AMD@5nmCCD(6nmIOD)@Zen4@Raphael@Ryzen_5_7600@100-000001015_BQ_2246SUY_9LS4795W20142_DSCx01.jpg",
+      "license": "CC0-1.0",
+      "credit": "FritzchensFritz via Wikimedia Commons",
+      "thumbnailPath": "/catalog-data/images/ryzen-5-7600-thumb.webp"
+    }
+  },
+  {
+    "id": "opendb-4dcfffec-423b-4052-8aca-db6c0f84bb43",
+    "productImage": {
+      "path": "/catalog-data/images/ryzen-7-7800x3d.webp",
+      "alt": "AMD Ryzen 7 7800X3D processor with its model visible on the heat spreader",
+      "width": 720,
+      "height": 720,
+      "source": "https://commons.wikimedia.org/wiki/File:AMD@5nmCCD(6nmIOD)@Zen4@Raphael@Ryzen_7_7800X3D@100-000000910_BS_2312PGY_9LW3390030138_DSCx01.jpg",
+      "license": "CC0-1.0",
+      "credit": "FritzchensFritz via Wikimedia Commons",
+      "thumbnailPath": "/catalog-data/images/ryzen-7-7800x3d-thumb.webp"
     }
   }
 ]

@@ -7,6 +7,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CompatibilityFindings } from "@/components/builder/manual-compatibility";
 import { categoryLabels, componentKinds } from "@/lib/catalog/categories";
+import { buildOrder } from "@/lib/catalog/draft";
+import { PartVisual } from "@/components/catalog/part-visual";
+import { keySpecs } from "@/lib/catalog/discovery";
+import type { Component } from "@/types/domain";
 import { getAccessory } from "@/lib/hardware/accessories";
 import { objectives } from "@/schemas/planning";
 import { formatCents } from "@/lib/validation/money";
@@ -58,7 +62,7 @@ export function OptimizeResults({
   showSave = false,
 }: {
   result: DetailedOptimization;
-  onApply?: (item: OptimizedBuild) => void;
+  onApply?: (item: OptimizedBuild, change?: Component) => void;
   showSave?: boolean;
 }) {
   const { selected } = useOptimizerSession();
@@ -175,6 +179,96 @@ export function OptimizeResults({
                 </div>
               ))}
             </dl>
+            <details>
+              <summary>Component table</summary>
+              <div
+                className="offer-scroll"
+                role="region"
+                tabIndex={0}
+                aria-label="Generated component list"
+              >
+                <table className="offer-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Component</th>
+                      <th scope="col">Selected product</th>
+                      <th scope="col">Quantity</th>
+                      <th scope="col">Acquisition</th>
+                      <th scope="col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {buildOrder.flatMap((kind) =>
+                      build.draft
+                        .filter(({ part }) => part.kind === kind)
+                        .map(({ part, quantity, locked }) => {
+                          const line = build.purchases.find(
+                            ({ componentId }) => componentId === part.id,
+                          );
+                          return (
+                            <tr key={part.id}>
+                              <th scope="row">{categoryLabels[kind]}</th>
+                              <td>
+                                <div className="picker-product">
+                                  <PartVisual part={part} kind={kind} compact />
+                                  <div>
+                                    <strong>{part.name}</strong>
+                                    <small>{keySpecs(part).join(" · ")}</small>
+                                  </div>
+                                </div>
+                              </td>
+                              <td>{quantity}</td>
+                              <td>
+                                {line?.owned ?? 0} owned ·{" "}
+                                {line?.purchase ?? quantity} to buy
+                                {line?.orderId
+                                  ? " · In combined order"
+                                  : line?.itemCents != null
+                                    ? ` · ${money(line.itemCents)}`
+                                    : " · Price unchecked"}
+                              </td>
+                              <td>
+                                {locked
+                                  ? "Locked"
+                                  : onApply &&
+                                    !build.illustrative && (
+                                      <div className="part-actions">
+                                        <Button
+                                          size="sm"
+                                          type="button"
+                                          variant="outline"
+                                          onClick={() => onApply(build, part)}
+                                        >
+                                          Review and change
+                                        </Button>
+                                        <Button
+                                          size="sm"
+                                          type="button"
+                                          variant="ghost"
+                                          onClick={() =>
+                                            onApply({
+                                              ...build,
+                                              draft: build.draft.map((entry) =>
+                                                entry.part.id === part.id
+                                                  ? { ...entry, locked: true }
+                                                  : entry,
+                                              ),
+                                            })
+                                          }
+                                        >
+                                          Review and lock
+                                        </Button>
+                                      </div>
+                                    )}
+                              </td>
+                            </tr>
+                          );
+                        }),
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </details>
             {!!build.accessories.length && (
               <div>
                 <h4>Accessories and connections</h4>
@@ -313,7 +407,9 @@ function PricingDetails({ build }: { build: OptimizedBuild }) {
                 {line.owned} owned · {line.purchase} to purchase
                 {line.offer &&
                   ` · ${retailerName(line.offer.retailerId)} · ${money(line.itemCents)}`}
+                {line.orderId && " · Included in a combined order"}
                 {line.purchase > 0 &&
+                  !line.orderId &&
                   ` · Shipping ${money(line.shippingCents)}`}
               </div>
               {!!line.concerns.length && (
@@ -323,6 +419,14 @@ function PricingDetails({ build }: { build: OptimizedBuild }) {
           );
         })}
       </ul>
+      {build.orders?.map((order) => (
+        <p key={order.id}>
+          <strong>{order.label}</strong> · {retailerName(order.retailerId)} ·{" "}
+          {order.seller} · {money(order.itemCents)} items ·{" "}
+          {money(order.shippingCents)} shipping · {money(order.taxCents)} tax ·{" "}
+          {order.note}
+        </p>
+      ))}
       {!!build.budget.reasons.length && (
         <ul>
           {build.budget.reasons.map((item) => (

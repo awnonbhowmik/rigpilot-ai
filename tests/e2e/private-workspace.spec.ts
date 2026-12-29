@@ -178,18 +178,14 @@ test("the owner plans, purchases and resumes a protected workstation", async ({
   await expect(
     page.getByRole("heading", { name: "Search results" }),
   ).toBeVisible({ timeout: 20_000 });
-  await page
-    .locator(".optimizer-card")
-    .first()
-    .getByText("Pricing, shipping and owned parts")
-    .click();
-  await expect(
-    page
-      .locator(".optimizer-card")
-      .first()
-      .getByText(/1 owned/)
-      .first(),
-  ).toBeVisible();
+  const purchaseDetails = page
+    .locator(".optimizer-card details")
+    .filter({
+      has: page.getByText("Pricing, shipping and owned parts", { exact: true }),
+    })
+    .first();
+  await purchaseDetails.getByText("Pricing, shipping and owned parts").click();
+  await expect(purchaseDetails.getByText(/1 owned/).first()).toBeVisible();
 
   const post = (data: unknown) =>
     context.request.post("/api/private-workspace", {
@@ -316,6 +312,38 @@ test("the owner plans, purchases and resumes a protected workstation", async ({
   await expect(phone).toHaveURL(/\/builder\/manual$/, { timeout: 15_000 });
   await expect(
     phone.getByRole("button", { name: `Unlock ${cpu.name}` }),
+  ).toBeDisabled();
+  const buying = phone.locator("#buying-plan");
+  await buying
+    .getByText("Record a checked bundle or combined order", { exact: true })
+    .click();
+  await buying.getByLabel("Offer name").fill("Synthetic workstation bundle");
+  await buying.getByLabel("Exact seller").fill("Newegg");
+  await buying
+    .getByRole("combobox", { name: "Retailer", exact: true })
+    .selectOption("newegg");
+  await buying
+    .getByRole("combobox", { name: "Availability", exact: true })
+    .selectOption("in-stock");
+  await buying.getByLabel("Checked ZIP").fill("60601");
+  await buying.getByLabel("Checked home delivery").check();
+  await buying
+    .getByLabel("Expires on")
+    .fill(new Date(Date.now() + 172_800_000).toISOString().slice(0, 10));
+  for (const { part, quantity } of build.data.draft.filter(({ part }) =>
+    ["motherboard", "memory"].includes(part.kind),
+  ))
+    await buying
+      .getByLabel(`Included quantity for ${part.name}`)
+      .fill(String(quantity));
+  await buying.getByLabel("Bundle price (USD)").fill("189.99");
+  await buying.getByLabel("Order shipping (USD)").fill("0");
+  await buying.getByRole("button", { name: "Save checked offer" }).click();
+  await expect(
+    buying.getByRole("button", { name: "Remove Synthetic workstation bundle" }),
+  ).toBeVisible();
+  await expect(
+    buying.getByRole("region", { name: "Purchase alternatives" }),
   ).toBeVisible();
   expect(
     await phone.evaluate(() =>

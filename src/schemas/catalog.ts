@@ -42,6 +42,15 @@ export const catalogSearchSchema = z
       .optional(),
   })
   .superRefine((input, context) => {
+    if (
+      input.pick &&
+      (!input.kind || (input.pick === "replace" && !input.replace))
+    )
+      context.addIssue({
+        code: "custom",
+        message: "Choose the builder category and exact replacement row.",
+        path: ["pick"],
+      });
     const fields = facetsFor(input.kind);
     const invalid = Object.entries(input.filters).some(([key, value]) => {
       const spec = fields.find((field) => field.key === key);
@@ -139,5 +148,9 @@ export function parseCatalogSearch(params: URLSearchParams) {
     else if (type === "min") selection.min = value;
     else selection.max = value;
   }
-  return catalogSearchSchema.safeParse({ ...entries, filters });
+  return catalogSearchSchema.safeParse({
+    ...entries,
+    layout: entries.layout ?? (entries.pick && entries.kind ? "list" : "grid"),
+    filters,
+  });
 }

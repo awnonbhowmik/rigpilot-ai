@@ -299,5 +299,5 @@ export function optimizationStock(
     throw new Error(
       "Recorded purchases and locks exceed a builder category limit.",
     );
-  return { owned, pinned };
+  return { owned, pinned, purchased: [...fulfilled.keys()] };
 }

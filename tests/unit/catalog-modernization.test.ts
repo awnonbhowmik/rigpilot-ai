@@ -222,3 +222,17 @@ it("accepts only local reviewed image references with dimensions and attribution
     }).success,
   ).toBe(false);
 });
+
+it("defaults explicit builder pickers to list and preserves their grid override in URLs", () => {
+  const query = parseCatalogSearch(new URLSearchParams("kind=cpu&pick=add"));
+  expect(query.data?.layout).toBe("list");
+  expect(parseCatalogSearch(new URLSearchParams("kind=cpu")).data?.layout).toBe(
+    "grid",
+  );
+  expect(catalogURL({ kind: "cpu", layout: "grid", pick: "add" })).toBe(
+    "/catalog/category/processors?layout=grid&pick=add",
+  );
+  expect(
+    parseCatalogSearch(new URLSearchParams("kind=cpu&pick=replace")).success,
+  ).toBe(false);
+});

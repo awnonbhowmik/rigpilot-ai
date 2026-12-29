@@ -51,10 +51,12 @@ export function ProductPurchase({
   part,
   owner,
   replace,
+  fromPicker,
 }: {
   part: Component;
   owner: boolean;
   replace?: string;
+  fromPicker?: boolean;
 }) {
   const draft = useManualDraft();
   const settings = useCompatibilitySettings();
@@ -65,7 +67,7 @@ export function ProductPurchase({
     ({ part: item }) =>
       item.kind === part.kind && (replace ? item.id === replace : single),
   );
-  const replacement = current?.part.id;
+  const replacement = replace ?? current?.part.id;
   const report = draft.length
     ? compatibilityEngine.evaluateCandidate(
         { draft, ...settings },
@@ -97,9 +99,13 @@ export function ProductPurchase({
       )}
       <div className="part-actions">
         {replacement && replacement !== part.id ? (
-          <AddToBuild part={part} replace={replacement} />
+          <AddToBuild
+            part={part}
+            replace={replacement}
+            fromPicker={fromPicker}
+          />
         ) : (
-          <AddToBuild part={part} />
+          <AddToBuild part={part} fromPicker={fromPicker} />
         )}
       </div>
       <CatalogPrice price={catalogPrice(part.id, pricing, at)} />

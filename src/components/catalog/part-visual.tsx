@@ -17,7 +17,7 @@ export function PartVisual({
 }) {
   const [unavailable, setUnavailable] = useState<string>();
   const asset = productImage(part);
-  const path = asset?.path;
+  const path = (compact ? asset?.thumbnailPath : undefined) ?? asset?.path;
   const checkLoadedImage = useCallback(
     (image: HTMLImageElement | null) => {
       if (path && image?.complete && !image.naturalWidth) setUnavailable(path);
@@ -29,18 +29,18 @@ export function PartVisual({
     <div
       className={`part-visual part-visual-${kind}${compact ? " part-visual-compact" : ""}`}
     >
-      {asset && unavailable !== asset.path ? (
+      {asset && path && unavailable !== path ? (
         // Reviewed local originals are served directly to avoid a paid transformation.
         // eslint-disable-next-line @next/next/no-img-element
         <img
           ref={checkLoadedImage}
-          src={asset.path}
+          src={path}
           alt={asset.alt}
           width={asset.width}
           height={asset.height}
           loading="lazy"
           decoding="async"
-          onError={() => setUnavailable(asset.path)}
+          onError={() => setUnavailable(path)}
         />
       ) : (
         <Icon aria-hidden="true" strokeWidth={1.25} />

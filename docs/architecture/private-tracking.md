@@ -62,3 +62,5 @@ In a second shell, set `RIGPILOT_OWNER_E2E_FIXTURE` to the path printed by the f
 Phase 8 can add benchmark observations with source, version, workload, unit and comparable platform details. Record electricity rates and observed workload draw separately, with dates and applicable regions, so estimated ownership cost stays separate from receipt spending.
 
 Version 2 database-backed workspace exports also include existing systems, personal benchmark aggregates, energy profiles and ownership scenarios. Older version 1 tracking archives are accepted. Rehearse restoration in a disposable workspace before production. [Backup and recovery](../production/deployment.md#recovery-and-maintenance)
+
+The active draft protects parts with active purchases before saving, and the server continues to enforce the purchase and revision guards. Stored order estimates use manually checked facts in the existing build settings.

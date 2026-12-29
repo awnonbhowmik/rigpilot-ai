@@ -71,3 +71,5 @@ The catalog remains at 24 imported records. No expanded dataset was written to P
 Before expanding, review and approve a bounded set of around 100 desktop components spanning current and older sockets and a range of budgets. Prioritize explicit marketplace-match evidence such as manufacturer part numbers, capacities, board variants, verified desktop packaging, and complete GPU details. Dry-run and inspect rejects and duplicates, measure actual relation size and query plans on a free development branch, and compare usage to Neon Free limits. Expand in reviewed batches. Add trigram indexing or keyset pagination only when the measured workload warrants it.
 
 Phase 4 adds optional normalized memory fields and a bounded, reviewed selection workflow. See the [compatibility catalog expansion guide](hardware-compatibility.md#catalog-expansion) for the later targeted 94-record pilot and administrator commands.
+
+Explicit builder pickers use category-specific tables. See [layout, image and picker rules](streamlined-builder.md#component-selection-and-editing).

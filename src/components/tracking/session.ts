@@ -19,10 +19,16 @@ type Session = {
   build?: SavedBuild;
   spentCents: number;
   stock: ReturnType<typeof optimizationStock>["owned"];
+  purchased: readonly string[];
   staged?: BuildData;
   selected: { id: string; quantity: number }[];
 };
-const empty: Session = { spentCents: 0, stock: [], selected: [] };
+const empty: Session = {
+  spentCents: 0,
+  stock: [],
+  selected: [],
+  purchased: [],
+};
 let scope = empty;
 const listeners = new Set<() => void>();
 const subscribe = (notify: () => void) => {
@@ -56,7 +62,11 @@ export function activateBuild(build: SavedBuild, ledger: Ledger) {
       ? [{ id: inventoryId, quantity }]
       : [],
   );
-  const { owned, pinned } = optimizationStock(build, ledger, selected);
+  const { owned, pinned, purchased } = optimizationStock(
+    build,
+    ledger,
+    selected,
+  );
   const draft = draftSchema.safeParse([
     ...build.data.draft.filter(
       ({ part }) =>
@@ -89,12 +99,13 @@ export function activateBuild(build: SavedBuild, ledger: Ledger) {
         },
   };
   clearOptimization();
-  setPrivateDraft(draft.data);
+  setPrivateDraft(draft.data, purchased);
   setPrivateCompatibility(settings);
   publish({
     build,
     spentCents: buildBudget(build, ledger).spentCents,
     stock: owned,
+    purchased,
     selected,
   });
 }

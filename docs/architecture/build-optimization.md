@@ -68,3 +68,5 @@ Phase 7 connects private inventory and time-stamped manual or permitted historic
 ## Phase 11 candidate and accessory handling
 
 Complementary platforms and documented specifications influence the bounded candidate shortlist. The worker still ranks ownership, compatibility, price eligibility and scoped benchmark evidence. Required catalog accessories and separately selected items are quantity-aware purchase lines. The optimizer proposes no automatic adapter or live lookup. Candidate details link to the checks that block verification. [Planning cohorts and limitations](hardware-intelligence.md)
+
+Phase 12 evaluates checked bundles and seller-scoped combined orders within the bounded optimizer. See [pricing and order rules](streamlined-builder.md#bundles-and-cart-estimates).

@@ -26,7 +26,7 @@ export function BuildSummary({
   const draft = useManualDraft();
   const settings = useCompatibilitySettings();
   const report = useCompatibilityReport(draft);
-  const { stock } = usePrivateBuild();
+  const { stock, spentCents, build } = usePrivateBuild();
   const quantity = draft.reduce((sum, item) => sum + item.quantity, 0);
   const accessories = plannedAccessories(settings.options);
   const accessoryUnits = accessories.reduce(
@@ -53,11 +53,12 @@ export function BuildSummary({
   const totalPurchases = purchaseQuantity + accessoryToBuy;
   const owned = quantity + accessoryUnits - totalPurchases;
   const budget = settings.requirements?.budgetCents ?? null;
+  const strict = settings.requirements?.planning?.budgetCeilingExclusive;
   const price = costBuild(
     [...purchase, ...accessoryPurchases],
     pricing.offers,
     pricing.prefs,
-    budget,
+    budget === null ? null : Math.max(0, budget - spentCents),
     null,
   );
   const ownedValue = draft.reduce((sum, item) => {
@@ -103,6 +104,22 @@ export function BuildSummary({
                 : "Unknown"}
             </dd>
           </div>
+          {(build || spentCents > 0) && (
+            <div>
+              <dt>Actual spending</dt>
+              <dd>{formatCents(spentCents)}</dd>
+            </div>
+          )}
+          <div>
+            <dt>New purchases with tax</dt>
+            <dd>
+              {price.total === null ? "Unconfirmed" : formatCents(price.total)}
+            </dd>
+          </div>
+          <div>
+            <dt>Categories selected</dt>
+            <dd>{new Set(draft.map(({ part }) => part.kind)).size} of 8</dd>
+          </div>
           <div>
             <dt>Known shipping</dt>
             <dd>
@@ -127,9 +144,14 @@ export function BuildSummary({
           <div>
             <dt>Remaining budget</dt>
             <dd>
-              {price.remaining === null
-                ? "Unknown"
-                : formatCents(price.remaining)}
+              {budget !== null &&
+              strict &&
+              price.total !== null &&
+              price.total + spentCents >= budget
+                ? "Strict ceiling reached"
+                : price.remaining === null
+                  ? "Unknown"
+                  : formatCents(price.remaining)}
             </dd>
           </div>
           {!!owned && (

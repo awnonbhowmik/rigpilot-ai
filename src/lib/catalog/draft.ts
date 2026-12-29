@@ -27,6 +27,16 @@ export const draftSchema = z
     );
   });
 export type Draft = z.infer<typeof draftSchema>;
+export const buildOrder = [
+  "cpu",
+  "cooling",
+  "motherboard",
+  "memory",
+  "storage",
+  "gpu",
+  "case",
+  "psu",
+] as const;
 
 export type DraftAction =
   | { type: "add"; part: Component }
@@ -37,6 +47,7 @@ export type DraftAction =
 export function editDraft(
   draft: Draft,
   action: DraftAction,
+  acquired: ReadonlySet<string> = new Set(),
 ): { draft: Draft; error?: string } {
   if (action.type === "add") {
     const part = action.part;
@@ -45,6 +56,12 @@ export function editDraft(
       quantityLimit(part.kind) === 1
         ? draft.find((entry) => entry.part.kind === part.kind)
         : undefined;
+    if (replace && acquired.has(replace.part.id))
+      return {
+        draft,
+        error:
+          "This component has an active purchase. Review it in Purchases before changing the build.",
+      };
     if (replace?.locked)
       return { draft, error: "Unlock the current part before replacing it." };
     const next = [
@@ -57,7 +74,20 @@ export function editDraft(
   }
 
   const current = draft.find(({ part }) => part.id === action.id);
-  if (!current) return { draft };
+  if (!current)
+    return action.type === "replace" || action.type === "update"
+      ? {
+          draft,
+          error:
+            "This component is no longer selected. Return to the build and choose the row again.",
+        }
+      : { draft };
+  if (acquired.has(current.part.id))
+    return {
+      draft,
+      error:
+        "This component has an active purchase. Review it in Purchases before changing the build.",
+    };
   if (action.type === "toggle-lock")
     return {
       draft: draft.map((entry) =>

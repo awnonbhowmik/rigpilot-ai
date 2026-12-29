@@ -21,6 +21,7 @@ import {
 } from "@/lib/catalog/categories";
 import { categoryNames, facetsFor } from "@/lib/catalog/discovery";
 import { catalogURL } from "@/lib/catalog/links";
+import { bundledBenchmarks } from "@/lib/performance/bundled";
 import { parseCatalogSearch, type CatalogSearch } from "@/schemas/catalog";
 import type { Component } from "@/types/domain";
 import { CatalogFilters, CatalogSearchBox } from "./catalog-filters";
@@ -102,6 +103,7 @@ function Chips({ query }: { query: CatalogSearch }) {
           source: query.source,
           pick: query.pick,
           replace: query.replace,
+          layout: query.layout,
         })}
       >
         Reset filters
@@ -141,7 +143,7 @@ export async function CatalogPageView({
   const query = result.data;
   const provider = catalogFor(query.source);
   const demo = provider.id === "demo";
-  const [response, owner, groups] = await Promise.all([
+  const [response, owner, groups, benchmarkIds] = await Promise.all([
     provider.browse(query).catch(() => null),
     demo ? false : getOwner().then(Boolean),
     demo
@@ -151,6 +153,11 @@ export async function CatalogPageView({
             .filter(({ kind }) => kind === query.kind)
             .map(({ id, label }) => ({ id, label })),
         ),
+    !demo && (query.kind === "cpu" || query.kind === "gpu")
+      ? bundledBenchmarks().then((rows) => [
+          ...new Set(rows.map(({ componentId }) => componentId)),
+        ])
+      : [],
   ]);
   const start = (query.page - 1) * query.pageSize + 1;
   return (
@@ -160,9 +167,14 @@ export async function CatalogPageView({
           {routeKind && (
             <Link
               className="section-link"
-              href={catalogURL({ source: query.source })}
+              href={
+                query.pick
+                  ? "/builder/manual"
+                  : catalogURL({ source: query.source })
+              }
             >
-              <ArrowLeft size={15} /> All hardware
+              <ArrowLeft size={15} />{" "}
+              {query.pick ? "Back to your build" : "All hardware"}
             </Link>
           )}
           <h1>{title}</h1>
@@ -185,30 +197,34 @@ export async function CatalogPageView({
               <GitCompareArrows size={17} /> Hardware Comparison
             </Link>
           </Button>
-          <Button asChild>
-            <Link href="/builder/manual">Manual Builder</Link>
-          </Button>
+          {!query.pick && (
+            <Button asChild>
+              <Link href="/builder/manual">Manual Builder</Link>
+            </Button>
+          )}
         </div>
       </header>
       <CatalogSearchBox query={query} key={catalogURL(query)} />
-      <nav className="hardware-category-nav" aria-label="Hardware categories">
-        {componentKinds.map((kind) => {
-          const Icon = partIcons[kind];
-          return (
-            <Link
-              key={kind}
-              href={catalogURL({ kind, source: query.source })}
-              aria-current={query.kind === kind ? "page" : undefined}
-            >
-              <Icon size={21} aria-hidden="true" />
-              <span>{categoryNames[kind]}</span>
-              {!demo && (provider.id === "curated" || response?.fallback) && (
-                <small>{curatedCounts[kind]}</small>
-              )}
-            </Link>
-          );
-        })}
-      </nav>
+      {!query.pick && (
+        <nav className="hardware-category-nav" aria-label="Hardware categories">
+          {componentKinds.map((kind) => {
+            const Icon = partIcons[kind];
+            return (
+              <Link
+                key={kind}
+                href={catalogURL({ kind, source: query.source })}
+                aria-current={query.kind === kind ? "page" : undefined}
+              >
+                <Icon size={21} aria-hidden="true" />
+                <span>{categoryNames[kind]}</span>
+                {!demo && (provider.id === "curated" || response?.fallback) && (
+                  <small>{curatedCounts[kind]}</small>
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
       <Chips query={query} />
       <div className="hardware-layout">
         <CatalogFilters
@@ -264,6 +280,7 @@ export async function CatalogPageView({
                 demo={demo}
                 owner={owner}
                 query={query}
+                benchmarkIds={benchmarkIds}
               />
               <nav className="hardware-pagination" aria-label="Catalog pages">
                 {query.page > 1 && (
@@ -297,6 +314,9 @@ export async function CatalogPageView({
                     href={catalogURL({
                       kind: query.kind,
                       source: query.source,
+                      pick: query.pick,
+                      replace: query.replace,
+                      layout: query.layout,
                     })}
                   >
                     Reset filters

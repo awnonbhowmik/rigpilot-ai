@@ -6,13 +6,16 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Component } from "@/types/domain";
 import { updateManualDraft } from "./draft-store";
+import { builderRow } from "@/lib/catalog/links";
 
 export function AddToBuild({
   part,
   replace,
+  fromPicker = false,
 }: {
   part: Component;
   replace?: string;
+  fromPicker?: boolean;
 }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
@@ -27,7 +30,10 @@ export function AddToBuild({
               : { type: "add", part },
           );
           if (result.error) setMessage(result.error);
-          else router.push("/builder/manual");
+          else
+            router.push(
+              fromPicker || replace ? builderRow(part.kind) : "/builder/manual",
+            );
         }}
       >
         <Plus size={17} />{" "}

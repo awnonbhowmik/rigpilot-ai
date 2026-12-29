@@ -14,6 +14,7 @@ afterEach(cleanup);
 it("uses the category illustration when a reviewed product image fails to load", () => {
   const part = componentSchema.parse({
     ...discovery[0],
+    id: "fixture-visual-test",
     productImage: {
       path: "/catalog-data/images/test-processor.webp",
       alt: "Example processor",

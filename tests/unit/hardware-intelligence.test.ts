@@ -73,14 +73,22 @@ it("validates reviewed sources, stable hardware IDs, images and complementary co
     ] as const)
       expect(kinds.has(kind)).toBe(true);
   }
-  expect(reviewedImages).toHaveLength(1);
+  expect(reviewedImages).toHaveLength(3);
+  for (const { id, productImage } of reviewedImages) {
+    expect(ids.has(id)).toBe(true);
+    expect(productImage.license).toBe("CC0-1.0");
+    expect(existsSync("public" + productImage.thumbnailPath)).toBe(true);
+  }
   expect(productImage(part("7564da71"))).toMatchObject({
     license: "CC0-1.0",
     width: 719,
     height: 720,
   });
   expect(existsSync("public" + reviewedImages[0].productImage.path)).toBe(true);
-  expect(productImage(part("6b03b443"))).toBeUndefined();
+  expect(productImage(part("6b03b443"))?.path).toBe(
+    "/catalog-data/images/ryzen-5-7600.webp",
+  );
+  expect(productImage(part("ff4b4766"))).toBeUndefined();
   expect(benchmarks).toHaveLength(30);
   expect(new Set(benchmarks.map(({ workload }) => workload))).toEqual(
     new Set(["rendering"]),

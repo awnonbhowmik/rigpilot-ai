@@ -60,3 +60,5 @@ Phase 7 watch refreshes reuse this interactive path and can consume up to two ou
 - **No Free-plan allowance.** Check the dedicated account's plan and renewal date. Wait for reset, or enter a price manually. Changing the local UTC window cannot increase the upstream allowance.
 - **Disable access immediately.** Turn off retailer requests in Settings or set `retailer_control.enabled=false` administratively. Turn off `RETAILER_LIVE_ENABLED` in Netlify for a deployment-level stop. To revoke owner access, disable the owner row and remove that owner's sessions as administrator.
 - **Slow or unavailable database.** Verify the pooled private role DSN, permissions, and Neon Free limits. Requests fail closed, while catalog sample browsing and demo offers remain available.
+
+The owner can record exact checked order terms independently of search. These records neither request prices nor imply shared shipping across marketplace sellers. See [bundle and cart conditions](streamlined-builder.md#bundles-and-cart-estimates).
