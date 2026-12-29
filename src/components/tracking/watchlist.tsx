@@ -75,6 +75,7 @@ export function WatchlistWorkspace({ initial }: { initial?: Component }) {
     setError("");
     try {
       const data = parseForm(watchData, {
+        ...seed,
         component:
           parts.find(({ id }) => id === value(form, "part")) ?? seed?.component,
         buildIds: form.getAll("build").map(String),

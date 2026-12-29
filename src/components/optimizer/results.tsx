@@ -171,6 +171,22 @@ export function OptimizeResults({
               }{" "}
               unresolved mandatory checks
             </p>
+            <p className="muted">
+              {build.purchases.reduce((total, line) => total + line.owned, 0)}{" "}
+              reused units ·{" "}
+              {build.purchases.reduce(
+                (total, line) =>
+                  total + (line.itemCents === null ? line.purchase : 0),
+                0,
+              )}{" "}
+              unpriced units ·{" "}
+              {build.purchases.reduce(
+                (total, line) =>
+                  total + (line.shippingCents === null ? line.purchase : 0),
+                0,
+              )}{" "}
+              units with shipping unconfirmed
+            </p>
             <dl className="detail-list">
               {componentKinds.map((kind) => (
                 <div key={kind}>

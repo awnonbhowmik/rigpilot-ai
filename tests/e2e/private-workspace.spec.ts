@@ -313,6 +313,65 @@ test("the owner plans, purchases and resumes a protected workstation", async ({
   await expect(
     phone.getByRole("button", { name: `Unlock ${cpu.name}` }),
   ).toBeDisabled();
+  await phone.getByRole("link", { name: "Shopping Plan", exact: true }).click();
+  await expect(
+    phone.getByRole("heading", { name: "Shopping Plan", exact: true }),
+  ).toBeVisible();
+  await expect(phone.getByText("$660.01", { exact: true })).toBeVisible();
+  const memory = build.data.draft.find(
+    ({ part }) => part.kind === "memory",
+  )!.part;
+  const buyingRow = phone.getByRole("article", {
+    name: memory.name,
+    exact: true,
+  });
+  await buyingRow
+    .getByText("Checked price and purchase target", { exact: true })
+    .click();
+  const target = buyingRow.getByRole("form", {
+    name: `Purchase target for ${memory.name}`,
+  });
+  await target
+    .getByLabel("Target item price (USD)", { exact: true })
+    .fill("100");
+  await target
+    .getByLabel("Maximum item price (USD)", { exact: true })
+    .fill("130");
+  await target.getByLabel(/Maximum delivered price/).fill("145");
+  await target.getByLabel("Waiting is acceptable").check();
+  await target.getByRole("button", { name: "Save purchase target" }).click();
+  await expect(
+    buyingRow.getByText("Watching price", { exact: true }),
+  ).toBeVisible();
+  await buyingRow.getByRole("button", { name: "Enter price manually" }).click();
+  const checked = buyingRow.getByRole("form", {
+    name: `Manual price for ${memory.name}`,
+  });
+  await checked.getByLabel("Retailer", { exact: true }).fill("Newegg");
+  await checked.getByLabel("Seller", { exact: true }).fill("Newegg");
+  await checked.getByLabel("Price per item (USD)").fill("99");
+  await checked.getByLabel("Tax per item (USD)").fill("7.92");
+  await checked.getByLabel("Shipping per item (USD)").fill("0");
+  await checked.getByLabel("Checked quantity").fill("2");
+  await checked.getByLabel("Delivery ZIP code").fill("60601");
+  await checked
+    .getByRole("combobox", { name: "Condition", exact: true })
+    .selectOption("new");
+  await checked
+    .getByRole("combobox", { name: "Availability", exact: true })
+    .selectOption("in-stock");
+  await checked
+    .getByRole("combobox", { name: "Marketplace seller", exact: true })
+    .selectOption("no");
+  await checked.getByLabel("Home delivery", { exact: true }).check();
+  await checked.getByLabel(/Checkout showed free home delivery/).check();
+  await checked.getByLabel(/I checked the exact model/).check();
+  await checked.getByRole("button", { name: "Save manual offer" }).click();
+  await expect(buyingRow.getByText("User-entered · unverified")).toBeVisible();
+  await buyingRow
+    .getByRole("button", { name: "Save owner price to history" })
+    .click();
+  await expect(buyingRow.getByText("Latest saved observation")).toBeVisible();
   const buying = phone.locator("#buying-plan");
   await buying
     .getByText("Record a checked bundle or combined order", { exact: true })
@@ -343,7 +402,7 @@ test("the owner plans, purchases and resumes a protected workstation", async ({
     buying.getByRole("button", { name: "Remove Synthetic workstation bundle" }),
   ).toBeVisible();
   await expect(
-    buying.getByRole("region", { name: "Purchase alternatives" }),
+    phone.getByRole("region", { name: "Purchase alternatives" }),
   ).toBeVisible();
   expect(
     await phone.evaluate(() =>

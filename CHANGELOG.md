@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added a build-connected Shopping Plan with ledger-derived quantities, retailer and seller groups, checked checkout comparisons, purchase targets, and exact alternative review.
+- Added four exact accessories, five manufacturer evidence records, five licensed product photos, and a separate Ubuntu 22.04 Blender aggregate.
+
 - Added category-specific component tables, exact picker return navigation, a compact build list, purchase protection, and generated build editing actions.
 - Added manual bundle and seller-scoped combined order comparisons with deterministic pricing, stricter shipping evidence, and linked purchase planning.
 - Added 15 manufacturer evidence records and local CC0 photos for the Ryzen 5 7600 and Ryzen 7 7800X3D.

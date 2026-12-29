@@ -20,4 +20,6 @@ The performance workspace requires the same database-backed owner authorization.
 
 Preview and branch builds disable private configuration even if runtime deploy metadata is missing. Signed-in document responses use private/no-store and noindex. Sign-out revokes the database token and refreshes other browser tabs. Operational failures report bounded categories and reference IDs. Keep account data and provider payloads out of incident reports. Use the [production security and recovery guide](docs/production/deployment.md) and [verification checklist](docs/production/readiness.md) before activating hosted services.
 
+Shopping Plan uses existing owner sessions and ledger transactions. Its public version uses browser-local planning data. Owner-entered observations can enter history, while provider offers follow the existing retention controls. Product assets are local and require a reviewed license per exact model.
+
 Phase 11 keeps the public accessory inventory separate from private owner inventory and selection. Exact catalog accessory IDs remain validated in the existing owner records. Manual offer checks use the same session and origin controls as component checks. Product photos are reviewed local files. The application makes no retailer requests for accessory browsing or catalog autocomplete.

@@ -1,4 +1,8 @@
 import { expect, it } from "vitest";
+import { buildAcquisition } from "@/lib/tracking/acquisition";
+import { buyingAdvice, purchaseGroups } from "@/lib/tracking/shopping";
+import { reviewAlternatives } from "@/lib/tracking/alternatives";
+import { watchData } from "@/lib/tracking/model";
 import { defaultRetailerPreferences } from "@/config/retailers";
 import { curatedParts } from "@/lib/catalog/curated";
 import { editDraft } from "@/lib/catalog/draft";
@@ -293,4 +297,107 @@ it("replaces only the targeted memory kit and drive while retaining the other qu
     [drives[1].id, 2, false],
     [drives[0].id, 1, true],
   ]);
+});
+
+it("keeps independently quoted marketplace sellers and unknown shipping separate", () => {
+  const choices = purchaseGroups({
+    lines: [
+      {
+        ...individual[0],
+        shippingCents: null,
+        offer: {
+          ...individual[0].offer!,
+          seller: "Seller A",
+          marketplace: true,
+        },
+      },
+      {
+        ...individual[1],
+        offer: {
+          ...individual[1].offer!,
+          seller: "Seller B",
+          marketplace: true,
+        },
+      },
+    ],
+    orders: [],
+    orderCount: 2,
+  });
+  expect(
+    choices.map(({ seller, shipping, total }) => ({ seller, shipping, total })),
+  ).toEqual([
+    { seller: "Seller A", shipping: null, total: null },
+    { seller: "Seller B", shipping: 0, total: 12400 },
+  ]);
+});
+
+it("uses the selected offer's checked quantity and never promises a delivered watch target with unknown shipping", () => {
+  const acquisition = buildAcquisition(
+    [{ part: cpu, quantity: 1, locked: false }],
+    {},
+    undefined,
+  );
+  const unknown = {
+    ...quote(cpu.id, 12000),
+    shippingCents: null,
+    shippingStatus: "unknown" as const,
+  };
+  const watch = watchData.parse({
+    component: cpu,
+    policy: prefs,
+    targetCents: 12500,
+    maxDeliveredCents: 13000,
+  });
+  expect(
+    buyingAdvice(
+      acquisition.rows[0],
+      unknown,
+      watch,
+      prefs,
+      now,
+      false,
+      13000,
+      true,
+    ),
+  ).toMatchObject({
+    acquisition: "Requires verification",
+    delivered: null,
+  });
+  const known = quote(cpu.id, 12000);
+  expect(
+    buyingAdvice(
+      acquisition.rows[0],
+      known,
+      watch,
+      prefs,
+      now,
+      false,
+      12000,
+      true,
+    ).advice,
+  ).toMatch(/exceed/);
+});
+
+it("does not propose priced alternatives without comparable evidence or for a protected part", () => {
+  const other = fromCatalog("ff4b4766");
+  const context = { draft: [{ part: cpu, quantity: 1, locked: false }] };
+  const input = {
+    context,
+    selected: cpu,
+    candidates: [other],
+    offers: [],
+    prefs,
+    records: [],
+    owned: new Map([[other.id, 1]]),
+    now,
+  };
+  expect(reviewAlternatives({ ...input, criterion: "cheaper" })).toEqual([]);
+  expect(
+    reviewAlternatives({
+      ...input,
+      context: { draft: [{ part: cpu, quantity: 1, locked: true }] },
+      criterion: "reuse",
+    }),
+  ).toEqual([]);
+  expect(context.draft[0].part).toBe(cpu);
 });

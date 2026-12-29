@@ -154,6 +154,8 @@ export function evaluatePoint(
   if (point.availability === "out-of-stock") return "Not currently available";
   if (point.availability !== "in-stock")
     return "Availability confirmation required";
+  if (watch.maxItemCents !== undefined && point.itemCents > watch.maxItemCents)
+    return "Above item price maximum";
   if (point.shippingCents === null || point.shipping === "pickup-only")
     return "Shipping verification required";
   const knownZip =
@@ -200,6 +202,8 @@ export function evaluateLiveOffer(
     return offer.availability === "out-of-stock"
       ? "Not currently available"
       : "Availability confirmation required";
+  if (watch.maxItemCents !== undefined && offer.priceCents > watch.maxItemCents)
+    return "Above item price maximum";
   const shipping =
     offer.minimumOrderCents === undefined &&
     (!offer.membership || preferences.memberships.includes(offer.membership))

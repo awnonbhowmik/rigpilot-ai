@@ -161,7 +161,11 @@ export function buildCosts(context: OptimizationContext) {
   );
   const rejected = new Map<string, Set<OfferClass>>();
   const viable = (componentId: string, quantity: number) =>
-    (byPart.get(componentId) ?? []).flatMap((quote) => {
+    (byPart.get(componentId) ?? []).flatMap((raw) => {
+      const quote = {
+        ...raw,
+        availableQuantity: raw.availableQuantity ?? raw.offer.checkedQuantity,
+      };
       const review = reviewOffer(quote, prefs, now, quantity);
       if (review.status === "ineligible" || review.status === "expired") {
         const list = rejected.get(componentId) ?? new Set<OfferClass>();
@@ -198,7 +202,10 @@ export function buildCosts(context: OptimizationContext) {
       ...accessories.map(({ part, quantity, owned }) => ({
         part,
         quantity,
-        accessoryOwned: owned,
+        accessoryOwned: Math.max(
+          owned,
+          context.acquiredAccessories?.[part.id] ?? 0,
+        ),
       })),
     ];
     return purchases.map(({ part, quantity, accessoryOwned }) => {
@@ -459,7 +466,8 @@ export function buildCosts(context: OptimizationContext) {
             offer.match.status === "exact" &&
             offer.availability === "in-stock" &&
             (line.purchase === 1 ||
-              (quote.availableQuantity ?? 0) >= line.purchase)
+              (quote.availableQuantity ?? offer.checkedQuantity ?? 0) >=
+                line.purchase)
           );
         });
         matches.sort(

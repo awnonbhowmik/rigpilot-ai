@@ -57,6 +57,10 @@ The viewport sweep found overflow at 768 px with the persistent sidebar. The dra
 
 The credential-free catalog now includes 632 real parts. Use the [Phase 10 verification report](../architecture/catalog-modernization.md) to review the catalog and the deployment evidence independently of the hosted owner activation gates above. Phase 10 requires no additional schema change or provider subscription.
 
+## Phase 13 shopping and activation
+
+The new Shopping Plan works in credential-free mode. Hosted owner use still depends on verifying the existing GitHub identity, private database grants, and persistent quotas as separate milestones. Test public deployment and disposable owner checks independently. [Shopping validation and activation](../architecture/smart-shopping.md#hosted-validation)
+
 ## Phase 11 checkpoint
 
 Review the [Phase 11 verification report](../architecture/hardware-intelligence.md) with the [ordered activation checklist](deployment.md#phase-11-activation-checkpoint). The evidence and accessory packs run without database changes or additional subscriptions. Public visibility, hosted owner authentication and live retailer results each need their own verification.

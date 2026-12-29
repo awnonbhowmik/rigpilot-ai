@@ -56,5 +56,41 @@
     "kind": "usb-card",
     "description": "Four USB-A data ports. Requires an available PCIe x4 or larger slot. Check auxiliary power and the installed operating system.",
     "url": "https://www.startech.com/en-us/products/pexusb3s44v"
+  },
+  {
+    "id": "startech-dp14mm2m",
+    "name": "StarTech 2 m DisplayPort 1.4 Cable",
+    "manufacturer": "StarTech",
+    "model": "DP14MM2M",
+    "kind": "cable",
+    "description": "Two-meter DisplayPort-to-DisplayPort cable. Requires a native DisplayPort source and display.",
+    "url": "https://www.startech.com/en-us/products/dp14mm2m"
+  },
+  {
+    "id": "startech-hdmm2m",
+    "name": "StarTech 2 m High Speed HDMI Cable",
+    "manufacturer": "StarTech",
+    "model": "HDMM2M",
+    "kind": "cable",
+    "description": "Two-meter HDMI-to-HDMI cable. Rated for 1080p and up to 3840 × 2160 at 30 Hz.",
+    "url": "https://www.startech.com/en-us/products/hdmm2m"
+  },
+  {
+    "id": "startech-st4300usb3",
+    "name": "StarTech 4-Port Powered USB Hub",
+    "manufacturer": "StarTech",
+    "model": "ST4300USB3",
+    "kind": "usb-hub",
+    "description": "Four USB-A data ports served by one USB 3.x host connection. Includes an external power supply.",
+    "url": "https://www.startech.com/en-us/products/st4300usb3"
+  },
+  {
+    "id": "startech-cdp2dp146b",
+    "name": "StarTech USB-C to DisplayPort 1.4 Cable",
+    "manufacturer": "StarTech",
+    "model": "CDP2DP146B",
+    "kind": "cable",
+    "description": "Directional USB-C source to DisplayPort monitor cable. The source USB-C port must support DisplayPort Alt Mode.",
+    "url": "https://www.startech.com/en-us/products/cdp2dp146b"
   }
 ]

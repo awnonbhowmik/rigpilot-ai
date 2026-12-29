@@ -31,9 +31,11 @@ export function AppShell({
   const pathname = usePathname();
   const catalogPage =
     pathname === "/catalog" || pathname.startsWith("/catalog/");
+  const shoppingPage = pathname === "/builder/shopping";
   const ownerArea =
     owner &&
     (catalogPage ||
+      shoppingPage ||
       [
         "/dashboard",
         "/builds",
@@ -54,6 +56,7 @@ export function AppShell({
   const active =
     allLinks.find(({ href }) => href === pathname) ??
     allLinks.find(({ href }) => catalogPage && href === "/catalog") ??
+    allLinks.find(({ href }) => shoppingPage && href === "/builder/manual") ??
     allLinks[0];
   const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -205,7 +208,8 @@ export function AppShell({
             <small>
               {ownerArea
                 ? "Private records"
-                : pathname.startsWith("/catalog") ||
+                : shoppingPage ||
+                    pathname.startsWith("/catalog") ||
                     pathname === "/builder/manual"
                   ? "Live prices disabled"
                   : "Sample data only"}
@@ -232,7 +236,9 @@ export function AppShell({
             <span className="breadcrumb-prefix">
               Workspace <ChevronRight size={14} />
             </span>
-            <span className="breadcrumb-current">{active.label}</span>
+            <span className="breadcrumb-current">
+              {shoppingPage ? "Shopping Plan" : active.label}
+            </span>
           </div>
           <div className="topbar-actions">
             <button

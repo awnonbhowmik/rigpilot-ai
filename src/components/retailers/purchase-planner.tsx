@@ -1,23 +1,18 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import {
   useCompatibilitySettings,
   saveCompatibilitySettings,
 } from "@/components/builder/compatibility-store";
-import { usePrivateBuild } from "@/components/tracking/session";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { plannedAccessories } from "@/lib/hardware/accessories";
-import type { CompatibilityReport } from "@/lib/compatibility/result";
-import { buildCosts, overBudget } from "@/lib/optimization/costing";
-import type { Draft } from "@/lib/catalog/draft";
-import { optimizationContextSchema } from "@/lib/optimization/context";
+import { overBudget } from "@/lib/optimization/costing";
 import { orderTotals, type PurchasePlan } from "@/lib/retailers/purchase-plans";
 import { formatCents, parseDollarInput } from "@/lib/validation/money";
 import { purchaseOffer } from "@/schemas/purchasing";
-import type { useOwnerPricing } from "./manual-pricing";
+import type { UserPreferences } from "@/types/domain";
+import type { AcquisitionRow } from "@/lib/tracking/acquisition";
 import { retailerName } from "./offer-table";
 
 const money = (value: number | null) =>
@@ -34,56 +29,22 @@ function amount(form: FormData, field: string) {
 }
 
 export function PurchasePlanner({
-  draft,
-  pricing,
-  checks,
+  rows,
+  prefs,
+  onChecked,
 }: {
-  draft: Draft;
-  pricing: ReturnType<typeof useOwnerPricing>;
-  checks: CompatibilityReport["checks"];
+  rows: AcquisitionRow[];
+  prefs: UserPreferences;
+  onChecked: () => void;
 }) {
   const settings = useCompatibilitySettings();
-  const { stock, purchased, spentCents } = usePrivateBuild();
   const [kind, setKind] = useState<"bundle" | "cart">("bundle");
   const [error, setError] = useState("");
   const [formVersion, setFormVersion] = useState(0);
   const evidence = settings.options.purchasePlans ?? [];
-  const parts = [
-    ...draft.map(({ part, quantity }) => ({
-      part,
-      quantity: Math.max(
-        0,
-        quantity -
-          (stock.find((unit) => unit.part.id === part.id)?.quantity ?? 0),
-      ),
-    })),
-    ...plannedAccessories(settings.options).map(
-      ({ part, quantity, owned }) => ({ part, quantity: quantity - owned }),
-    ),
-  ];
-  const remaining = parts.filter(({ quantity }) => quantity > 0);
-  const requirements = settings.requirements ?? {
-    budgetCents: 1,
-    operatingSystem: "either",
-    workload: "general",
-    notes: "Manual purchase comparison",
-    lockedComponentIds: [],
-    preferences: pricing.prefs,
-  };
-  const input = evidence.length
-    ? optimizationContextSchema.safeParse({
-        ...settings,
-        requirements,
-        draft,
-        owned: stock,
-        components: [],
-        offers: pricing.offers.map((offer) => ({ offer })),
-        evaluatedAt: new Date().toISOString(),
-      })
-    : undefined;
-  const reviewed = input?.success
-    ? buildCosts(input.data).purchasePlans(draft)
-    : undefined;
+  const remaining = rows
+    .filter(({ remaining }) => remaining > 0)
+    .map(({ part, remaining }) => ({ part, quantity: remaining }));
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
@@ -145,6 +106,7 @@ export function PurchasePlanner({
         },
       });
       if (saved.error) throw new Error(saved.error);
+      onChecked();
       setFormVersion(formVersion + 1);
     } catch (failure) {
       setError(
@@ -156,55 +118,7 @@ export function PurchasePlanner({
   }
   return (
     <Card id="buying-plan" className="feature-card purchase-plans">
-      <div className="draft-card-title">
-        <h2>Purchase plan</h2>
-        <div className="draft-controls">
-          <Button asChild size="sm" variant="outline">
-            <Link href="/deals">Open Deal Finder</Link>
-          </Button>
-          <Button asChild size="sm" variant="outline">
-            <Link href="/watchlist">Review price watches</Link>
-          </Button>
-        </div>
-      </div>
-      {parts.length > 0 && (
-        <ul className="record-list">
-          {parts.map(({ part, quantity }) => {
-            const offer = pricing.offers.find(
-              ({ componentId }) => componentId === part.id,
-            );
-            const needsFitReview = checks.some(
-              ({ affected, blocksCompletion }) =>
-                blocksCompletion && affected.includes(part.id),
-            );
-            const finding =
-              quantity === 0
-                ? purchased.includes(part.id)
-                  ? "Purchase recorded"
-                  : "Already owned"
-                : needsFitReview
-                  ? "Compatibility needs review"
-                  : offer
-                    ? "Review the selected offer before checkout"
-                    : "Awaiting a checked price";
-            return (
-              <li key={part.id}>
-                <strong>{part.name}</strong> · {finding}
-                {quantity > 0 && <span> · {quantity} to acquire</span>}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {reviewed && (
-        <PurchaseComparison
-          plans={reviewed.choices}
-          rejected={reviewed.rejected}
-          budget={settings.requirements?.budgetCents}
-          spent={spentCents}
-          strict={settings.requirements?.planning?.budgetCeilingExclusive}
-        />
-      )}
+      <h2>Checked bundles and carts</h2>
       {evidence.length > 0 && (
         <ul className="record-list">
           {evidence.map((offer) => (
@@ -258,10 +172,8 @@ export function PurchasePlanner({
               <label>
                 Retailer{" "}
                 <select name="retailer">
-                  {pricing.prefs.allowedRetailers
-                    .filter(
-                      (id) => !pricing.prefs.excludedRetailers.includes(id),
-                    )
+                  {prefs.allowedRetailers
+                    .filter((id) => !prefs.excludedRetailers.includes(id))
                     .map((id) => (
                       <option key={id} value={id}>
                         {retailerName(id)}
@@ -294,7 +206,7 @@ export function PurchasePlanner({
                   name="zip"
                   inputMode="numeric"
                   pattern="[0-9]{5}"
-                  defaultValue={requirements.preferences.deliveryZip}
+                  defaultValue={prefs.deliveryZip}
                 />
               </label>
               <label>
@@ -398,7 +310,7 @@ export function PurchasePlanner({
   );
 }
 
-function PurchaseComparison({
+export function PurchaseComparison({
   plans,
   rejected,
   budget,
@@ -412,9 +324,9 @@ function PurchaseComparison({
   strict?: boolean;
 }) {
   const totals = plans.map((plan) => ({ plan, ...orderTotals(plan) }));
-  const itemFirst = [...totals].sort(
-    (a, b) => (a.items ?? Infinity) - (b.items ?? Infinity),
-  )[0];
+  const itemFirst = totals
+    .filter(({ items }) => items !== null)
+    .sort((a, b) => (a.items ?? Infinity) - (b.items ?? Infinity))[0];
   const deliveredFirst = totals
     .filter(({ delivered }) => delivered !== null)
     .sort((a, b) => (a.delivered ?? Infinity) - (b.delivered ?? Infinity))[0];
@@ -428,6 +340,11 @@ function PurchaseComparison({
     ["Lowest known items", itemFirst],
     ["Lowest known delivered before tax", deliveredFirst],
     ["Fewest orders", fewest],
+    ...totals
+      .filter(({ plan }) => plan.orders.some(({ kind }) => kind === "bundle"))
+      .sort((a, b) => (a.delivered ?? Infinity) - (b.delivered ?? Infinity))
+      .slice(0, 1)
+      .map((item) => ["Checked bundle", item] as const),
   ] as const;
   return (
     <>
@@ -479,7 +396,7 @@ function PurchaseComparison({
                     </td>
                   </>
                 ) : (
-                  <td colSpan={6}>No complete delivered subtotal</td>
+                  <td colSpan={6}>Complete prices unavailable</td>
                 )}
               </tr>
             ))}

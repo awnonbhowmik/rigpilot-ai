@@ -1,4 +1,9 @@
 import { expect, it } from "vitest";
+import {
+  acquiredAccessories,
+  buildAcquisition,
+} from "@/lib/tracking/acquisition";
+import { getAccessory } from "@/lib/hardware/accessories";
 import { defaultRetailerPreferences } from "@/config/retailers";
 import { compatibilityEngine } from "@/lib/compatibility/engine";
 import { optimizerParts } from "@/lib/catalog/optimizer-pool";
@@ -190,4 +195,75 @@ it("compares only a consistent series, honors ZIP and stock, and keeps expired p
       providerQuotes: [live],
     }).success,
   ).toBe(false);
+});
+
+it("counts delivered intake once and releases returned accessory units into the shopping budget", () => {
+  const accessory = getAccessory("wacom-ack45719z")!;
+  const purchase = purchaseData.parse({
+    hardware: {
+      type: "accessory",
+      name: accessory.name,
+      manufacturer: accessory.manufacturer,
+      model: accessory.model,
+      catalogId: accessory.id,
+    },
+    quantity: 2,
+    retailerId: "newegg",
+    status: "delivered",
+    buildId: id,
+    unitPriceCents: 3800,
+    shippingCents: 0,
+    taxCents: 400,
+    condition: "new",
+    purchasedOn: "2026-12-28",
+    discountCents: 0,
+  });
+  const acquisition = buildAcquisition(
+    [],
+    { accessories: [{ id: accessory.id, quantity: 2, owned: 0 }] },
+    id,
+    {
+      purchases: [
+        { id, data: purchase, paymentStatus: "delivered", updatedAt: at },
+      ],
+      adjustments: [
+        {
+          id: "return",
+          updatedAt: at,
+          data: {
+            purchaseId: id,
+            quantity: 1,
+            refundCents: 4000,
+            reason: "return",
+            notes: "",
+          },
+        },
+      ],
+      allocations: [{ buildId: id, inventoryId: "intake", quantity: 1 }],
+      inventory: [
+        {
+          id: "intake",
+          purchaseId: id,
+          updatedAt: at,
+          data: {
+            hardware: purchase.hardware,
+            quantity: 1,
+            status: "available",
+            condition: "new",
+            reusable: true,
+            notes: "",
+          },
+        },
+      ],
+    },
+  );
+  expect(acquisition.spentCents).toBe(4000);
+  expect(acquisition.rows[0]).toMatchObject({
+    owned: 0,
+    purchased: 1,
+    received: 1,
+    remaining: 1,
+    returned: 1,
+  });
+  expect(acquiredAccessories(acquisition)).toEqual({ [accessory.id]: 1 });
 });

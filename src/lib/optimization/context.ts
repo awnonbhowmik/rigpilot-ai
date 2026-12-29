@@ -43,6 +43,9 @@ export const optimizationContextSchema = contextSchema.extend({
       (items) =>
         new Set(items.map(({ part }) => part.id)).size === items.length,
     ),
+  acquiredAccessories: z
+    .record(z.string().max(120), z.int().min(1).max(16))
+    .optional(),
   components: z.array(componentSchema).max(400),
   offers: z.array(optimizerOfferSchema).max(600).default([]),
   benchmarks: z.array(benchmarkSchema).max(600).default([]),

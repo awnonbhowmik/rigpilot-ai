@@ -20,7 +20,6 @@ import {
 import { AppliedOptimizationCosts } from "@/components/optimizer/applied-costs";
 import { AccessoryDraft } from "@/components/catalog/accessory-draft";
 import { plannedAccessories } from "@/lib/hardware/accessories";
-import { PurchasePlanner } from "@/components/retailers/purchase-planner";
 import { DraftSaveButton } from "@/components/tracking/builds";
 import { CustomPartForm } from "./custom-part-form";
 import { useManualDraft, updateManualDraft } from "./draft-store";
@@ -137,11 +136,6 @@ export function ManualBuilder({
           >
             Export parts list
           </Button>
-          {owner && (
-            <Button asChild size="sm" variant="outline">
-              <Link href="#buying-plan">Check prices</Link>
-            </Button>
-          )}
           {owner && (
             <Button asChild size="sm" variant="outline">
               <Link href="/inventory">Add owned hardware</Link>
@@ -465,13 +459,6 @@ export function ManualBuilder({
         onDone={() => setEditing(undefined)}
       />
       <AppliedOptimizationCosts draft={draft} />
-      {owner && (
-        <PurchasePlanner
-          draft={draft}
-          pricing={pricing}
-          checks={report.checks}
-        />
-      )}
       {owner && <BuildPricing draft={draft} pricing={pricing} />}
       <CompatibilityOptions />
       <div id="build-findings">

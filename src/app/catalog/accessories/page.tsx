@@ -14,6 +14,8 @@ const icons = {
   "pen-display": PenTool,
   adapter: Cable,
   "usb-card": Usb,
+  cable: Cable,
+  "usb-hub": Usb,
 };
 
 export default function AccessoriesPage() {

@@ -31,6 +31,16 @@ export default async function Dashboard() {
         <PageHeading
           title="Dashboard"
           description="Your builds, hardware, and purchase records."
+          actions={
+            <div className="draft-controls">
+              <Button asChild>
+                <Link href="/builder/shopping">Shopping Plan</Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link href="/builds">Resume saved build</Link>
+              </Button>
+            </div>
+          }
         />
         <OwnerDashboard />
       </>
@@ -49,7 +59,7 @@ export default async function Dashboard() {
         <div className="part-actions">
           <Button asChild>
             <Link href="/builder">
-              Build a PC <ArrowRight size={17} />
+              Build with AI <ArrowRight size={17} />
             </Link>
           </Button>
           <Button asChild variant="outline">
@@ -59,7 +69,7 @@ export default async function Dashboard() {
             <Link href="/deals">Find Deals</Link>
           </Button>
           <Button asChild variant="ghost">
-            <Link href="/builder/manual">Resume My Build</Link>
+            <Link href="/builder/manual">Build manually</Link>
           </Button>
         </div>
       </section>

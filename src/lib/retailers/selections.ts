@@ -8,6 +8,7 @@ import {
 import type { PrivateStore } from "./quota";
 import { RetailerError } from "./errors";
 import { retailerDestination, safeWebUrl } from "./urls";
+import { retailers } from "@/config/retailers";
 
 export function manualOffer(
   input: LocalOffer,
@@ -15,12 +16,20 @@ export function manualOffer(
 ): RetailerResult {
   const url = safeWebUrl(input.url);
   if (input.url && !url) throw new RetailerError("invalid");
-  const checkedAt = new Date(`${input.checkedAt}T00:00:00.000Z`);
+  const checkedAt = new Date(
+    input.checkedAt.length === 10
+      ? `${input.checkedAt}T00:00:00.000Z`
+      : input.checkedAt,
+  );
   if (!Number.isFinite(checkedAt.valueOf()) || checkedAt > now)
     throw new RetailerError("invalid");
   const id = `manual-${randomUUID()}`;
   const retailerId =
-    retailerDestination(input.url)?.id ?? `manual:${input.retailer}`;
+    retailerDestination(input.url)?.id ??
+    retailers.find(({ name, id }) =>
+      [name.toLowerCase(), id].includes(input.retailer.toLowerCase()),
+    )?.id ??
+    `manual:${input.retailer}`;
   return retailerResultSchema.parse({
     id,
     componentId: input.componentId,
@@ -30,6 +39,8 @@ export function manualOffer(
     url: url?.href,
     priceCents: input.priceCents,
     currency: "USD",
+    taxCents: input.taxCents,
+    checkedQuantity: input.checkedQuantity,
     condition: input.condition,
     availability: input.availability,
     marketplace: input.marketplace,
@@ -38,14 +49,20 @@ export function manualOffer(
     deliveryZip: input.deliveryZip,
     shippingStatus:
       input.shippingCents === 0 && input.homeDelivery
-        ? "conditional-free"
+        ? input.deliveryZip && input.checkedFreeDelivery
+          ? "confirmed-free"
+          : "conditional-free"
         : input.shippingCents
           ? "paid"
           : "unknown",
     shippingNote: "Owner-entered shipping estimate per item.",
     match: {
-      status: "probable",
-      evidence: ["Owner-entered price and specifications are unverified."],
+      status: input.exactProduct ? "exact" : "probable",
+      evidence: [
+        input.exactProduct
+          ? "Exact product reported by the owner."
+          : "Owner-entered price and specifications are unverified.",
+      ],
     },
     source: {
       provider: "owner-entry",
