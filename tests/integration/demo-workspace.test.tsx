@@ -3,10 +3,36 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import { RequirementsForm } from "@/components/builder/requirements-form";
+import { PartVisual } from "@/components/catalog/part-visual";
+import { componentSchema } from "@/schemas/domain";
 import { GET } from "@/app/api/health/route";
 import { version } from "../../package.json";
+import discovery from "../../public/catalog-data/discovery.json";
 
 afterEach(cleanup);
+
+it("uses the category illustration when a reviewed product image fails to load", () => {
+  const part = componentSchema.parse({
+    ...discovery[0],
+    productImage: {
+      path: "/catalog-data/images/test-processor.webp",
+      alt: "Example processor",
+      width: 320,
+      height: 240,
+      source: "https://example.org/image-permission",
+      license: "Fixture permission",
+      credit: "Fixture credit",
+    },
+  });
+  const { container } = render(<PartVisual kind={part.kind} part={part} />);
+  const photo = screen.getByRole("img", { name: "Example processor" });
+  expect(photo).toHaveAttribute("loading", "lazy");
+  fireEvent.error(photo);
+  expect(
+    screen.queryByRole("img", { name: "Example processor" }),
+  ).not.toBeInTheDocument();
+  expect(container.querySelector("svg[aria-hidden=true]")).toBeInTheDocument();
+});
 
 it("creates a rule-based brief from validated entries", () => {
   render(<RequirementsForm />);

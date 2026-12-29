@@ -36,8 +36,8 @@ test("anonymous users see the public catalog and cannot access private records",
       })
     ).status(),
   ).toBe(401);
-  await page.goto("/catalog");
-  await page.getByRole("link", { name: "Optimizer pool" }).click();
+  await page.goto("/catalog?source=optimizer");
+  await expect(page.getByText("632 products", { exact: true })).toBeVisible();
   const part = page.getByRole("link", { name: /^Specifications for / }).first();
   await expect(part).toBeVisible();
   await part.click();
@@ -113,6 +113,53 @@ test("the owner plans, purchases and resumes a protected workstation", async ({
     ({ part }) => part.kind === "storage",
   )!.part;
   const cpu = build.data.draft.find(({ part }) => part.kind === "cpu")!.part;
+  await page.goto(`/catalog/${cpu.id}`);
+  const enterPrice = async (amount: string, shipping: string) => {
+    await page.getByRole("button", { name: "Enter price manually" }).click();
+    await page.getByLabel("Retailer", { exact: true }).fill("Newegg");
+    await page.getByLabel("Price per item (USD)").fill(amount);
+    await page.getByLabel("Shipping per item (USD)").fill(shipping);
+    await page
+      .getByRole("combobox", { name: "Condition", exact: true })
+      .selectOption("new");
+    await page
+      .getByRole("combobox", { name: "Availability", exact: true })
+      .selectOption("in-stock");
+    await page
+      .getByRole("combobox", { name: "Marketplace seller", exact: true })
+      .selectOption("no");
+    await page.getByLabel("Home delivery", { exact: true }).check();
+    await page.getByRole("button", { name: "Save manual offer" }).click();
+    await expect(
+      page.getByText("User-entered · unverified", { exact: true }),
+    ).toBeVisible();
+  };
+  await enterPrice("129.99", "5");
+  await page.getByRole("link", { name: "Watch price", exact: true }).click();
+  await page.getByLabel("Target item price USD").fill("150");
+  await page
+    .getByRole("checkbox", { name: "Owner Ubuntu workstation" })
+    .check();
+  await page.getByRole("button", { name: "Save watch" }).click();
+  await expect(page.getByText("Watchlist saved.")).toBeVisible();
+  await page.goto("/catalog/category/processors");
+  const other = page.getByRole("link", { name: /^Specifications for / });
+  const links = await other.evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute("href")),
+  );
+  const second = links.find((path) => path && path !== `/catalog/${cpu.id}`);
+  if (!second) throw new Error("Expected a second catalog processor.");
+  await page.goto(second);
+  await enterPrice("149.99", "0");
+  await page.goto(
+    `/catalog/compare?parts=${cpu.id},${second.split("/").at(-1)}`,
+  );
+  const delivered = page.getByRole("row").filter({
+    has: page.getByRole("rowheader", {
+      name: "Known delivered price before tax",
+    }),
+  });
+  await expect(delivered.getByRole("cell")).toHaveText(["$134.99", "$149.99"]);
   await page.goto(`/inventory?part=${disk.id}`);
   await page.getByLabel("Original unit price in USD").fill("65");
   await page.getByRole("button", { name: "Save inventory item" }).click();
@@ -149,7 +196,7 @@ test("the owner plans, purchases and resumes a protected workstation", async ({
       headers: { Origin: ownerOrigin },
     });
   const parts = build.data.draft.filter(({ part }) =>
-    ["cpu", "gpu", "memory", "motherboard"].includes(part.kind),
+    ["gpu", "memory", "motherboard"].includes(part.kind),
   );
   for (const { part } of parts) {
     const response = await post({
@@ -204,7 +251,16 @@ test("the owner plans, purchases and resumes a protected workstation", async ({
   await cpuWatch.getByText("Price history", { exact: true }).click();
   await expect(cpuWatch.getByText(/3 observations/)).toBeVisible();
   await expect(cpuWatch.locator(".recharts-scatter-symbol")).toHaveCount(3);
-  await page.goto(`/purchases?part=${cpu.id}`);
+  await page.goto(`/catalog/${cpu.id}`);
+  await page.getByText("Owner price observations", { exact: true }).click();
+  await expect(
+    page
+      .getByRole("listitem")
+      .filter({ hasText: /\$129\.99.*Shipping \$5\.00/ }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: "Record purchase", exact: true })
+    .click();
   await page.getByLabel("Associated build").selectOption(build.id);
   await page.getByLabel("Retailer", { exact: true }).fill("newegg");
   await page.getByLabel("Unit product price USD").fill("129.99");
@@ -256,6 +312,7 @@ test("the owner plans, purchases and resumes a protected workstation", async ({
   await phone.getByRole("button", { name: "Toggle color theme" }).click();
   await expect(phone.locator("html")).toHaveAttribute("data-theme", "light");
   await phone.getByRole("button", { name: "Resume in Manual Builder" }).click();
+  await expect(phone).toHaveURL(/\/builder\/manual$/, { timeout: 15_000 });
   await expect(
     phone.getByRole("button", { name: `Unlock ${cpu.name}` }),
   ).toBeVisible();

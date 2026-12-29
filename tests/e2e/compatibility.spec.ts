@@ -14,8 +14,18 @@ test("quantity changes update findings and catalog filters use the same local dr
       name: "Specifications for Sample Socket A Motherboard",
     })
     .click();
-  await page.getByRole("button", { name: "Add to Build" }).click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Sample Socket A Motherboard",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Add to Build", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Lock Sample Socket A Motherboard" }),
+  ).toBeVisible();
   await page.goto("/catalog?source=demo&kind=memory");
+  await expect(page.getByText("Draft conflict", { exact: true })).toBeVisible();
   await page
     .getByLabel("Draft compatibility for this page")
     .selectOption("incompatible");
@@ -33,7 +43,10 @@ test("quantity changes update findings and catalog filters use the same local dr
   await page
     .getByRole("link", { name: "Specifications for Sample 32 GiB DDR5 Kit" })
     .click();
-  await page.getByRole("button", { name: "Add to Build" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Sample 32 GiB DDR5 Kit", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Add to Build", exact: true }).click();
   await page
     .getByLabel("Quantity for Sample 32 GiB DDR5 Kit")
     .selectOption("3");

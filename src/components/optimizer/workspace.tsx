@@ -150,22 +150,49 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
   const worker = useRef<Worker | undefined>(undefined);
   const request = useRef<AbortController | undefined>(undefined);
 
+  function catalogHints() {
+    const locked = draft.filter(({ locked }) => locked).map(({ part }) => part);
+    const cpu = locked.find((part) => part.kind === "cpu");
+    const board = locked.find((part) => part.kind === "motherboard");
+    const build = settings.requirements;
+    const plan = build?.planning;
+    const hints = {
+      socket:
+        board?.socket ??
+        cpu?.socket ??
+        (plan?.priorities?.platform === "required"
+          ? plan.cpuPlatform
+          : undefined),
+      memory:
+        board?.memoryGeneration ??
+        (plan?.priorities?.ddr === "required" ? plan.ddr : undefined),
+      cpuVendor: plan?.cpuVendor,
+      gpuVendor: plan?.gpuVendor,
+      form: settings.options.caseFormFactor?.value ?? plan?.caseFormFactor,
+      workload: benchmarkWorkload ?? build?.workload,
+      vram:
+        settings.options.vramGiB?.importance === "required"
+          ? settings.options.vramGiB.value
+          : undefined,
+      displays: build?.minimums?.monitors,
+      ram: settings.options.ramGiB?.value ?? build?.minimums?.ramGiB,
+      storage: settings.options.storageGB?.value ?? build?.minimums?.storageGB,
+      gpuLength: locked.find((part) => part.kind === "case")?.maxGpuLengthMm,
+      cuda:
+        settings.options.cuda?.importance === "required" ||
+        build?.minimums?.cuda
+          ? "true"
+          : undefined,
+    };
+    return new URLSearchParams(
+      Object.entries(hints).flatMap(([key, value]) =>
+        value === undefined ? [] : [[key, String(value)]],
+      ),
+    );
+  }
+
   async function loadImported() {
-    const pinned = draft.find(
-      ({ locked, part }) =>
-        locked && (part.kind === "cpu" || part.kind === "motherboard"),
-    )?.part;
-    const hints = new URLSearchParams();
-    if (
-      (pinned?.kind === "cpu" || pinned?.kind === "motherboard") &&
-      pinned.socket
-    )
-      hints.set("socket", pinned.socket);
-    if (
-      settings.options.cuda?.importance === "required" ||
-      settings.requirements?.minimums?.cuda
-    )
-      hints.set("cuda", "true");
+    const hints = catalogHints();
     setLoadingImported(true);
     setImported([]);
     try {
@@ -453,13 +480,33 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
         return;
       }
     }
+    setProgress("Selecting relevant catalog candidates…");
+    const candidateSet = await fetch(
+      `/api/catalog/candidates?${catalogHints()}`,
+      {
+        cache: "no-store",
+        signal: AbortSignal.any([abort.signal, AbortSignal.timeout(2500)]),
+      },
+    )
+      .then(async (response) =>
+        response.ok
+          ? z
+              .object({ items: componentSchema.array().max(128) })
+              .parse(await response.json()).items
+          : [],
+      )
+      .catch(() => []);
+    if (abort.signal.aborted) return;
     launch({
       ...current,
       ...purchasing,
       requirements: { ...purchasing.requirements, preferences: prefs },
       components: [
         ...new Map(
-          [...catalog, ...imported].map((part) => [part.id, part]),
+          [...catalog, ...candidateSet, ...imported].map((part) => [
+            part.id,
+            part,
+          ]),
         ).values(),
       ],
       profiles,

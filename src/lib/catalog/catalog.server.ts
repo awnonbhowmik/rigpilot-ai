@@ -2,15 +2,13 @@ import "server-only";
 
 import { createDatabase } from "@/lib/database/client";
 import { serverEnvironment } from "@/lib/security/environment";
-import snapshot from "../../../public/catalog-data/sample.json";
-import { optimizerCatalog } from "./optimizer-pool";
 import { demoCatalog } from "./demo-provider";
-import { createMemoryCatalog } from "./memory-provider";
 import { createPostgresCatalog } from "./sql-reader";
-import { guardCatalog, selectCatalog } from "./service";
+import { guardCatalog } from "./service";
 import type { CatalogView } from "@/schemas/catalog";
+import type { CatalogProvider } from "./provider";
+import { curatedCatalog } from "./curated";
 
-const sample = createMemoryCatalog("sample", snapshot);
 const postgres = guardCatalog(
   createPostgresCatalog({
     async query<Row extends Record<string, unknown>>(
@@ -23,9 +21,31 @@ const postgres = guardCatalog(
     },
   }),
 );
+const unified: CatalogProvider = {
+  id: "postgres",
+  browse: (query, signal) =>
+    postgres.browse(query, signal).catch(async () => ({
+      ...(await curatedCatalog.browse(query, signal)),
+      fallback: true,
+    })),
+  search: (query, signal) =>
+    postgres
+      .search(query, signal)
+      .catch(() => curatedCatalog.search(query, signal)),
+  async get(id, signal) {
+    return (
+      (await postgres.get(id, signal).catch(() => null)) ??
+      curatedCatalog.get(id, signal)
+    );
+  },
+  getBenchmarks: (id, signal) =>
+    postgres
+      .getBenchmarks(id, signal)
+      .catch(() => curatedCatalog.getBenchmarks(id, signal)),
+};
 
 export function catalogFor(view: CatalogView) {
-  if (view === "optimizer") return optimizerCatalog;
+  if (view === "demo") return demoCatalog;
   let backend: ReturnType<typeof serverEnvironment>["CATALOG_BACKEND"] =
     "sample";
   try {
@@ -33,9 +53,5 @@ export function catalogFor(view: CatalogView) {
   } catch {
     // A bad private setting must leave the bundled catalog usable.
   }
-  return selectCatalog(view, backend, {
-    sample,
-    demo: demoCatalog,
-    postgres: () => postgres,
-  });
+  return backend === "postgres" ? unified : curatedCatalog;
 }

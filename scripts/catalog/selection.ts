@@ -14,7 +14,7 @@ const selection = z
           ),
       )
       .min(1)
-      .max(500),
+      .max(1000),
   })
   .refine(({ paths }) => new Set(paths).size === paths.length);
 

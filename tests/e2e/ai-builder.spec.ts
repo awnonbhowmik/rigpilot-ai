@@ -113,7 +113,13 @@ test("resolves a budget disagreement, edits RAM and keeps the draft locked", asy
   await page
     .getByRole("link", { name: "Specifications for Sample Socket A Processor" })
     .click();
-  await page.getByRole("button", { name: "Add to Build" }).click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Sample Socket A Processor",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Add to Build", exact: true }).click();
   await page
     .getByRole("button", { name: "Lock Sample Socket A Processor" })
     .click();

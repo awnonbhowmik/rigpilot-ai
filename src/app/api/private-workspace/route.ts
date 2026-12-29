@@ -14,8 +14,8 @@ import {
   workspace,
 } from "@/lib/tracking/store";
 import { optimizerParts } from "@/lib/catalog/optimizer-pool";
+import { curatedParts } from "@/lib/catalog/curated";
 import manifest from "../../../../data/buildcores/manifest.json";
-import sample from "../../../../public/catalog-data/sample.json";
 import { readDatabaseReadiness } from "@/lib/database/readiness";
 import { roleCapabilities } from "@/lib/database/role-policy";
 import { operationalFailure } from "@/lib/security/operational-log";
@@ -69,7 +69,7 @@ async function handle(request: Request) {
             authentication: true,
             database: true,
             catalogBackend: env.CATALOG_BACKEND,
-            curatedParts: optimizerParts.length,
+            curatedParts: curatedParts.length,
             evidenceVersion: compatibilityEngine.evidenceVersion,
             retailerConfigured:
               env.RETAILER_LIVE_ENABLED === "true" &&
@@ -118,7 +118,7 @@ async function handle(request: Request) {
             catalog: env.CATALOG_BACKEND,
             catalogCount:
               env.CATALOG_BACKEND === "sample"
-                ? sample.length
+                ? curatedParts.length
                 : env.CATALOG_BACKEND === "postgres"
                   ? (readiness[0]?.imported ?? 0)
                   : null,

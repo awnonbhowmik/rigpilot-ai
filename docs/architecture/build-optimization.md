@@ -43,7 +43,7 @@ CPU cores and GPU memory remain specifications. No benchmark records or electric
 
 ## Catalog, verification and deployment
 
-Public Hardware Catalog retains the 24-part sample. The optimizer loads its separate 131-part licensed pool on demand and falls back to the 24-part file if needed. The administrative broad import provides searchable records without sending the full dataset to the browser. See the [measured import and expansion procedure](phase-6-catalog-readiness.md).
+The Hardware Catalog uses the 632-part discovery snapshot by default. The optimizer starts from its 131-part seed (with the 24-part emergency fallback), then requests a bounded workload-aware shortlist when generation starts. An authenticated owner can also explicitly include candidates from the pinned PostgreSQL import. Both paths keep the search in the existing browser worker. The [Phase 10 catalog guide](catalog-modernization.md) specifies the shortlist rules and limits. See the [measured import and expansion procedure](phase-6-catalog-readiness.md).
 
 The compatibility bundle includes 23 source-backed records covering nine exact catalog parts and four other subjects, including the Wacom One 14 and its converter. Coverage varies by model, revision and rule. The curated snapshot supplies part identity and provenance. The engine reports each check whose evidence remains unresolved.
 

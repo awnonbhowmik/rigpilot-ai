@@ -7,7 +7,13 @@ import { Button } from "@/components/ui/button";
 import type { Component } from "@/types/domain";
 import { updateManualDraft } from "./draft-store";
 
-export function AddToBuild({ part }: { part: Component }) {
+export function AddToBuild({
+  part,
+  replace,
+}: {
+  part: Component;
+  replace?: string;
+}) {
   const router = useRouter();
   const [message, setMessage] = useState("");
   return (
@@ -15,12 +21,17 @@ export function AddToBuild({ part }: { part: Component }) {
       <Button
         type="button"
         onClick={() => {
-          const result = updateManualDraft({ type: "add", part });
+          const result = updateManualDraft(
+            replace
+              ? { type: "replace", id: replace, part }
+              : { type: "add", part },
+          );
           if (result.error) setMessage(result.error);
           else router.push("/builder/manual");
         }}
       >
-        <Plus size={17} /> Add to Build
+        <Plus size={17} />{" "}
+        {replace ? "Replace Selected Component" : "Add to Build"}
       </Button>
       {message && (
         <p className="form-error" role="alert">

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Expanded the credential-free real catalog to 632 parts across eight categories, with ranked hardware search, shareable facets, related variants, and a four-product comparison.
+- Introduced category pickers, context-aware replacements, a persistent draft budget summary, and owner purchasing links on product pages.
+- Ranked optimizer candidates by relevance and evidence with diverse platform cohorts. Added public browser checks for catalog discovery and reflow.
+
 ## 1.0.0-rc.1
 
 - Added public deployment version information, owner readiness, tested runtime grants, and production setup and recovery guides.
