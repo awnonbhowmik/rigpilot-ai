@@ -10,6 +10,8 @@ import { EmptyState } from "@/components/layout/empty-state";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { SpecList } from "@/components/catalog/spec-list";
+import { HardwareEvidence } from "@/components/catalog/hardware-evidence";
+import { productImage } from "@/lib/hardware/images";
 import {
   CatalogAttribution,
   SourceBadge,
@@ -65,6 +67,7 @@ export default async function PartDetails({
   const family = productFamily(part);
   const platform = hardwarePlatform(part);
   const real = part.source.mode === "external";
+  const photo = productImage(part);
   const [evidence, owner, related] = await Promise.all([
     real && ["cpu", "gpu"].includes(part.kind)
       ? provider.getBenchmarks(part.id).catch(() => [])
@@ -110,12 +113,13 @@ export default async function PartDetails({
             {!real && <SourceBadge part={part} />}{" "}
             {real && <ComparePart part={part} />}
           </div>
-          {part.productImage && (
+          {photo ? (
             <p className="muted">
-              Image credit {part.productImage.credit} ·{" "}
-              {part.productImage.license} ·{" "}
-              <a href={part.productImage.source}>Source</a>
+              Photograph by {photo.credit} · {photo.license} ·{" "}
+              <a href={photo.source}>Image source</a>
             </p>
+          ) : (
+            <p className="muted">Generic category illustration</p>
           )}
         </header>
       </div>
@@ -125,6 +129,7 @@ export default async function PartDetails({
             <h2>Technical specifications</h2>
             <SpecList part={part} />
           </Card>
+          <HardwareEvidence part={part} />
           {variants.length > 0 && (
             <Card className="feature-card">
               <h2>Related models</h2>

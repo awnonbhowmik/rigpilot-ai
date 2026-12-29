@@ -100,7 +100,7 @@ export const memoryRules = [
     "Confirm total kit capacity against both documented limits.",
     ({ part, entries, field }) => {
       const kits = entries("memory");
-      const board = part("motherboard")?.maxMemoryGiB;
+      const board = field(part("motherboard"), "memoryMaxGiB");
       const cpu = field(part("cpu"), "memoryMaxGiB");
       const total = memoryTotals(kits);
       const specs = {

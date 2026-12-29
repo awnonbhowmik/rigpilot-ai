@@ -156,6 +156,11 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
     const board = locked.find((part) => part.kind === "motherboard");
     const build = settings.requirements;
     const plan = build?.planning;
+    const requiredDisplays = (settings.options.displays ?? []).reduce(
+      (sum, { importance, quantity }) =>
+        importance === "required" ? sum + quantity : sum,
+      0,
+    );
     const hints = {
       socket:
         board?.socket ??
@@ -174,7 +179,8 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
         settings.options.vramGiB?.importance === "required"
           ? settings.options.vramGiB.value
           : undefined,
-      displays: build?.minimums?.monitors,
+      displays:
+        Math.max(requiredDisplays, build?.minimums?.monitors ?? 0) || undefined,
       ram: settings.options.ramGiB?.value ?? build?.minimums?.ramGiB,
       storage: settings.options.storageGB?.value ?? build?.minimums?.storageGB,
       gpuLength: locked.find((part) => part.kind === "case")?.maxGpuLengthMm,

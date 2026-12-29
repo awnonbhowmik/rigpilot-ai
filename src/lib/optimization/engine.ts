@@ -16,6 +16,7 @@ import {
   sequence,
 } from "./candidates";
 import { budgetBounds, buildCosts, compareText, overBudget } from "./costing";
+import { getAccessory, plannedAccessories } from "@/lib/hardware/accessories";
 import {
   optimizationContextSchema,
   resolvedOptions,
@@ -118,7 +119,11 @@ export function fullOptimizerReport(
   const requested =
     input.requirements.minimums?.monitors ||
     options.displays?.length ||
-    options.peripherals?.length;
+    options.peripherals?.length ||
+    options.accessories?.some(({ id }) => {
+      const kind = getAccessory(id)?.kind;
+      return kind === "monitor" || kind === "pen-display";
+    });
   return engine.evaluate({
     ...context,
     // A desktop still needs an evidenced video route when the user gives no display count.
@@ -207,9 +212,16 @@ function accessoryNotes(
     ["cooler-mount", "display-topology", "peripheral-data"].includes(rule),
   );
   return [
-    ...(context.options.adapters ?? []).map(
-      ({ id, quantity }) => `Declared available adapter: ${quantity} × ${id}.`,
+    ...plannedAccessories(context.options).map(
+      ({ part, quantity, owned }) =>
+        `${part.name} · ${quantity} required or selected · ${quantity - owned} to purchase.`,
     ),
+    ...(context.options.adapters ?? [])
+      .filter(({ id }) => !getAccessory(id))
+      .map(
+        ({ id, quantity }) =>
+          `Declared available adapter: ${quantity} × ${id}.`,
+      ),
     ...reports
       .filter(({ blocksCompletion }) => blocksCompletion)
       .flatMap(({ missing, title }) =>

@@ -5,6 +5,7 @@ import { retailerDestination, safeWebUrl } from "@/lib/retailers/urls";
 import { componentSchema, userPreferencesSchema } from "@/schemas/domain";
 import { recordId } from "@/schemas/record-id";
 import { privatePerformance } from "@/lib/performance/private-model";
+import { getAccessory } from "@/lib/hardware/accessories";
 
 export { recordId };
 const partId = z.string().min(1).max(120);
@@ -68,15 +69,27 @@ export const alertKind = z.enum([
   "outstanding",
 ]);
 export const eventStatus = z.enum(["unread", "acknowledged", "dismissed"]);
-export const hardware = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("component"), component: part }),
-  z.object({
-    type: z.literal("accessory"),
-    name,
-    manufacturer: name.optional(),
-    model: name.optional(),
-  }),
-]);
+export const hardware = z
+  .discriminatedUnion("type", [
+    z.object({ type: z.literal("component"), component: part }),
+    z.object({
+      type: z.literal("accessory"),
+      name,
+      manufacturer: name.optional(),
+      model: name.optional(),
+      catalogId: partId.optional(),
+    }),
+  ])
+  .refine((item) => {
+    if (item.type !== "accessory" || !item.catalogId) return true;
+    const part = getAccessory(item.catalogId);
+    return (
+      !!part &&
+      part.name === item.name &&
+      part.manufacturer === item.manufacturer &&
+      part.model === item.model
+    );
+  }, "A catalog accessory must match the recorded model and manufacturer.");
 export const budgetEstimate = z.object({
   componentId: partId,
   itemCents: cents,
@@ -369,6 +382,8 @@ export type Archive = z.output<typeof privateArchive>;
 export type Mutation = z.output<typeof mutation>;
 export const componentOf = (item: z.output<typeof hardware>) =>
   item.type === "component" ? item.component : undefined;
+export const catalogHardwareId = (item: z.output<typeof hardware>) =>
+  item.type === "component" ? item.component.id : item.catalogId;
 export const hardwareName = (item: z.output<typeof hardware>) =>
   item.type === "component" ? item.component.name : item.name;
 export const reusable = (item: InventoryData) =>

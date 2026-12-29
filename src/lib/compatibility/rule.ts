@@ -6,7 +6,9 @@ import type { Category, Finding } from "./result";
 type Part<K> = Extract<Component, { kind: K }>;
 type Specs = Finding["specs"];
 export type Verdict = Pick<Finding, "status" | "summary"> &
-  Partial<Pick<Finding, "specs" | "missing" | "nature" | "resolution">>;
+  Partial<Pick<Finding, "specs" | "missing" | "nature" | "resolution">> & {
+    exactEvidence?: boolean;
+  };
 export const pass = (summary: string, specs?: Specs): Verdict => ({
   status: "verified",
   summary,
@@ -176,13 +178,22 @@ export function evaluateRule(
               ? subject.ecc
               : key === "memoryMaxGiB" && subject.kind === "cpu"
                 ? subject.memoryMaxGiB
-                : key === "activeDisplays" && subject.kind === "gpu"
-                  ? subject.maxDisplays
-                  : key === "registered" && subject.kind === "memory"
-                    ? subject.registered
-                    : key === "dimmHeightMm" && subject.kind === "memory"
-                      ? subject.dimmHeightMm
-                      : undefined;
+                : key === "memoryMaxGiB" && subject.kind === "motherboard"
+                  ? subject.maxMemoryGiB
+                  : key === "activeDisplays" && subject.kind === "gpu"
+                    ? subject.maxDisplays
+                    : key === "gpuClearanceMm" && subject.kind === "case"
+                      ? subject.maxGpuLengthMm
+                      : key === "coolerClearanceMm" && subject.kind === "case"
+                        ? subject.maxCoolerHeightMm
+                        : key === "psuClearanceMm" && subject.kind === "case"
+                          ? subject.maxPsuLengthMm
+                          : key === "registered" && subject.kind === "memory"
+                            ? subject.registered
+                            : key === "dimmHeightMm" &&
+                                subject.kind === "memory"
+                              ? subject.dimmHeightMm
+                              : undefined;
       const values = [
         ...matches.map((item) => item.facts[key]),
         ...(snapshot === undefined ? [] : [snapshot]),
@@ -213,7 +224,17 @@ export function evaluateRule(
   ];
   const provisional =
     evidence.some(({ status }) => status !== "reviewed") ||
-    sources.some(({ mode, verifiedAt }) => mode !== "external" || !verifiedAt);
+    [...used.values()].some(
+      ({ id, source }) =>
+        source.mode !== "external" ||
+        (!source.verifiedAt &&
+          !(
+            result.exactEvidence &&
+            evidence.some(
+              (record) => record.subjectId === id || record.relatedId === id,
+            )
+          )),
+    );
   const uncertainty = [...conflicts].map(
     (name) => `reconcile conflicting evidence for ${name}`,
   );

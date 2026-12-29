@@ -17,12 +17,12 @@ import optimizer from "../../public/catalog-data/optimizer.json";
 
 it("preserves pinned identities and both prior subsets in the expanded catalog", () => {
   const ids = new Set(curatedParts.map(({ id }) => id));
-  expect(ids.size).toBe(632);
+  expect(ids.size).toBe(634);
   expect(ids.size).toBe(curatedParts.length);
   expect(curatedCounts).toEqual({
     cpu: 78,
     gpu: 108,
-    motherboard: 88,
+    motherboard: 90,
     memory: 82,
     storage: 72,
     psu: 72,

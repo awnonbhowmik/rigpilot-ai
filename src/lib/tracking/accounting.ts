@@ -1,5 +1,7 @@
 import { draftSchema, type Draft } from "@/lib/catalog/draft";
+import { plannedAccessories } from "@/lib/hardware/accessories";
 import {
+  catalogHardwareId,
   componentOf,
   reusable,
   type Allocation,
@@ -85,10 +87,10 @@ export function buildBudget(build: SavedBuild, ledger: Ledger) {
       const item = ledger.inventory.find(
         ({ id }) => id === allocation.inventoryId,
       );
-      const part =
-        item && reusable(item.data) && componentOf(item.data.hardware);
-      return part && item
-        ? [{ item, part, quantity: allocation.quantity }]
+      const partId =
+        item && reusable(item.data) && catalogHardwareId(item.data.hardware);
+      return partId && item
+        ? [{ item, partId, quantity: allocation.quantity }]
         : [];
     });
   const requirements = build.data.settings.requirements;
@@ -104,10 +106,20 @@ export function buildBudget(build: SavedBuild, ledger: Ledger) {
   let complete = 0;
   let outstandingPlannedCents = 0;
   let units = 0;
-  for (const { part, quantity } of build.data.draft) {
+  const planned = [
+    ...build.data.draft.map(({ part, quantity }) => ({
+      part,
+      quantity,
+      baselineOwned: 0,
+    })),
+    ...plannedAccessories(build.data.settings.options).map(
+      ({ part, quantity, owned }) => ({ part, quantity, baselineOwned: owned }),
+    ),
+  ];
+  for (const { part, quantity, baselineOwned } of planned) {
     units += quantity;
     const matching = spending.filter(
-      ({ row }) => componentOf(row.data.hardware)?.id === part.id,
+      ({ row }) => catalogHardwareId(row.data.hardware) === part.id,
     );
     const acquired = matching
       .filter(({ row }) => row.data.status !== "planned")
@@ -115,15 +127,16 @@ export function buildBudget(build: SavedBuild, ledger: Ledger) {
     const received = matching
       .filter(({ row }) => ["delivered", "installed"].includes(row.data.status))
       .reduce((sum, row) => sum + row.remainingUnits, 0);
-    const reused = owned
+    const allocated = owned
       .filter(
         (row) =>
-          row.part.id === part.id &&
+          row.partId === part.id &&
           !matching.some(
             ({ row: purchase }) => purchase.id === row.item.purchaseId,
           ),
       )
       .reduce((sum, row) => sum + row.quantity, 0);
+    const reused = Math.max(baselineOwned, allocated);
     purchased += Math.min(quantity, acquired);
     complete += Math.min(quantity, received + reused);
     let remaining = Math.max(0, quantity - acquired - reused);

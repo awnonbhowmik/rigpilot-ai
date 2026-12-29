@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { partIcons } from "./part-visual-icons";
 import type { Component } from "@/types/domain";
 import { categoryLabels } from "@/lib/catalog/categories";
+import { productImage } from "@/lib/hardware/images";
 
 export function PartVisual({
   kind,
@@ -15,8 +16,14 @@ export function PartVisual({
   compact?: boolean;
 }) {
   const [unavailable, setUnavailable] = useState<string>();
-  const asset =
-    part?.source.mode === "external" ? part.productImage : undefined;
+  const asset = productImage(part);
+  const path = asset?.path;
+  const checkLoadedImage = useCallback(
+    (image: HTMLImageElement | null) => {
+      if (path && image?.complete && !image.naturalWidth) setUnavailable(path);
+    },
+    [path],
+  );
   const Icon = partIcons[kind];
   return (
     <div
@@ -26,6 +33,7 @@ export function PartVisual({
         // Reviewed local originals are served directly to avoid a paid transformation.
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          ref={checkLoadedImage}
           src={asset.path}
           alt={asset.alt}
           width={asset.width}

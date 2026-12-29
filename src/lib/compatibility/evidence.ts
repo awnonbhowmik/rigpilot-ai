@@ -1,5 +1,6 @@
 import { z } from "zod";
 import raw from "../../../data/compatibility/v1.json";
+import supplemental from "../../../data/compatibility/manufacturer-v1.json";
 
 const text = z.string().trim().min(1).max(120);
 const list = z.array(text).max(32);
@@ -100,8 +101,12 @@ export const factsSchema = z.strictObject({
       generation: text.optional(),
       minBios: text.optional(),
       biosOrder: list.optional(),
+      allFirmware: z.literal(true).optional(),
     })
+    .refine(({ minBios, allFirmware }) => !minBios || !allFirmware)
     .optional(),
+  firmwareOrder: list.optional(),
+  flashback: z.boolean().optional(),
   cpuGeneration: text.optional(),
   cpuArchitecture: z.enum(["x86-64", "arm64"]).optional(),
   platformFirmware: z
@@ -129,6 +134,10 @@ export const factsSchema = z.strictObject({
   channels: size.optional(),
   dimmHeightMm: n.optional(),
   gpuPcie: z.object({ lanes: size, generation: size.optional() }).optional(),
+  gpuDimensions: z.object({ lengthMm: n, heightMm: n, widthMm: n }).optional(),
+  gpuClearanceMm: n.optional(),
+  coolerClearanceMm: n.optional(),
+  psuClearanceMm: n.optional(),
   gpuMaxHeightMm: n.optional(),
   gpuMaxWidthMm: n.optional(),
   storagePorts: z.array(storagePort).max(32).refine(unique).optional(),
@@ -154,6 +163,11 @@ export const factsSchema = z.strictObject({
   fanMounts: z
     .array(z.object({ sizeMm: n, quantity: size }))
     .max(12)
+    .optional(),
+  fanPositions: z
+    .array(z.object({ id: text, sizesMm: numberList }))
+    .max(12)
+    .refine(unique)
     .optional(),
   maxRamHeightMm: n.optional(),
   coolerRamClearanceMm: n.optional(),
@@ -240,6 +254,8 @@ export const evidenceRecordSchema = z.strictObject({
   relatedId: text.optional(),
   productRevision: text.optional(),
   manufacturer: text,
+  model: text.optional(),
+  partNumber: text.optional(),
   url: z
     .url({ protocol: /^https$/, hostname: z.regexes.domain })
     .refine((value) => {
@@ -265,4 +281,24 @@ export const evidenceBundleSchema = z.object({
   records: z.array(evidenceSchema).max(512).refine(unique),
 });
 export type EvidenceBundle = z.infer<typeof evidenceBundleSchema>;
-export const bundledEvidence = evidenceBundleSchema.parse(raw);
+export const manufacturerEvidence = evidenceBundleSchema
+  .extend({
+    records: z
+      .array(
+        evidenceSchema.refine(
+          (record) =>
+            record.status === "reviewed" &&
+            !!record.model &&
+            !!record.reviewedAt &&
+            Date.parse(record.reviewedAt) >= Date.parse(record.retrievedAt),
+          "Manufacturer evidence requires a model and a review at or after retrieval.",
+        ),
+      )
+      .max(256)
+      .refine(unique),
+  })
+  .parse(supplemental);
+export const bundledEvidence = evidenceBundleSchema.parse({
+  version: manufacturerEvidence.version,
+  records: [...raw.records, ...manufacturerEvidence.records],
+});

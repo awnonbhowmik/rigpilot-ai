@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CompatibilityFindings } from "@/components/builder/manual-compatibility";
 import { categoryLabels, componentKinds } from "@/lib/catalog/categories";
+import { getAccessory } from "@/lib/hardware/accessories";
 import { objectives } from "@/schemas/planning";
 import { formatCents } from "@/lib/validation/money";
 import { retailerName } from "@/components/retailers/offer-table";
@@ -184,6 +185,27 @@ export function OptimizeResults({
                 </ul>
               </div>
             )}
+            {build.eligibility === "provisional" && (
+              <details>
+                <summary>What to verify before buying</summary>
+                <ul>
+                  {build.compatibility.checks
+                    .filter(({ blocksCompletion }) => blocksCompletion)
+                    .slice(0, 6)
+                    .map((check) => (
+                      <li key={check.rule}>
+                        <strong>{check.title}</strong>
+                        <p>
+                          {check.summary} {check.resolution}
+                        </p>
+                      </li>
+                    ))}
+                  {build.budget.reasons.map((reason) => (
+                    <li key={reason}>{reason}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
             <details>
               <summary>Pricing, shipping and owned parts</summary>
               <PricingDetails build={build} />
@@ -281,7 +303,9 @@ function PricingDetails({ build }: { build: OptimizedBuild }) {
         {build.purchases.map((line) => {
           const name =
             build.draft.find(({ part }) => part.id === line.componentId)?.part
-              .name ?? line.componentId;
+              .name ??
+            getAccessory(line.componentId)?.name ??
+            line.componentId;
           return (
             <li key={line.componentId}>
               <strong>{name}</strong>

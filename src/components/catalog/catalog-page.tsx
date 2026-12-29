@@ -175,6 +175,11 @@ export async function CatalogPageView({
           </p>
         </div>
         <div className="part-actions">
+          {!demo && (
+            <Button asChild variant="outline">
+              <Link href="/catalog/accessories">Accessories</Link>
+            </Button>
+          )}
           <Button asChild variant="outline">
             <Link href="/catalog/compare">
               <GitCompareArrows size={17} /> Hardware Comparison
@@ -303,6 +308,11 @@ export async function CatalogPageView({
         </section>
       </div>
       <div className="hardware-footer">
+        {!demo && (
+          <Link className="section-link" href="/catalog/cohorts">
+            Hardware Planning Cohorts
+          </Link>
+        )}
         {!demo && <CatalogAttribution />}
         <Link
           className="section-link"

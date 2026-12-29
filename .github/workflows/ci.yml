@@ -33,4 +33,4 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test tests/e2e/production-readiness.spec.ts tests/e2e/optimizer.spec.ts tests/e2e/catalog-modernization.spec.ts --workers=2
+      - run: npx playwright test tests/e2e/production-readiness.spec.ts tests/e2e/optimizer.spec.ts tests/e2e/catalog-modernization.spec.ts tests/e2e/hardware-intelligence.spec.ts --workers=2

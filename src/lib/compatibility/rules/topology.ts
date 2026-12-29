@@ -1,4 +1,27 @@
 import { allocate } from "../allocation";
+import { plannedAccessories } from "@/lib/hardware/accessories";
+import type { ValidatedContext } from "../context";
+
+function expansionDemand(
+  input: ValidatedContext,
+): NonNullable<ValidatedContext["options"]["expansion"]> {
+  return [
+    ...(input.options.expansion ?? []),
+    ...plannedAccessories(input.options).flatMap(({ part, quantity }) =>
+      part.kind === "usb-card"
+        ? [
+            {
+              name: part.name,
+              quantity,
+              lanes: 4,
+              minElectricalLanes: 4,
+              importance: "required" as const,
+            },
+          ]
+        : [],
+    ),
+  ];
+}
 import {
   compare,
   fail,
@@ -60,7 +83,9 @@ export const topologyRules = [
           "There are more cabled SATA drives than documented SATA ports.",
           { required: sata, available: board.sataPorts },
         );
-      const ports = field(board, "storagePorts");
+      const ports =
+        (cpu && field(board, "storagePorts", cpu)) ??
+        field(board, "storagePorts");
       if (!ports)
         return unknown(
           "per-port storage topology, protocols, keying, CPU dependencies and sharing",
@@ -171,7 +196,7 @@ export const topologyRules = [
       );
       const gpuLanes =
         pcie?.lanes ?? (catalogPcie ? Number(catalogPcie[2]) : undefined);
-      const required = (input.options.expansion ?? []).filter(
+      const required = expansionDemand(input).filter(
         (device) => device.importance === "required",
       );
       const devices = [
@@ -277,10 +302,9 @@ export const topologyRules = [
     ({ entries, field, part, input }) => {
       const board = part("motherboard");
       const drives = entries("storage");
-      const cards =
-        input.options.expansion?.filter(
-          ({ importance }) => importance === "required",
-        ) ?? [];
+      const cards = expansionDemand(input).filter(
+        ({ importance }) => importance === "required",
+      );
       if (
         !drives.some(({ part }) =>
           /\bM[.\s]?2\b/i.test(part.formFactor ?? ""),
@@ -317,7 +341,7 @@ export const topologyRules = [
     "Check the actual negotiated link and workload before treating a narrower connection as unsuitable.",
     ({ part, field, input }) => {
       const gpu = part("gpu");
-      const requested = input.options.expansion ?? [];
+      const requested = expansionDemand(input);
       const board = part("motherboard");
       if (!gpu && !requested.length)
         return na("No PCIe link performance has been requested.");

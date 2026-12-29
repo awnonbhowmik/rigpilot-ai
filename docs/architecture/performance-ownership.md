@@ -96,3 +96,7 @@ Confirm grants and role isolation in a disposable environment before using any p
 ## Production activation
 
 Use the [unified deployment and recovery guide](../production/deployment.md) for Phase 9 grants, schema, owner verification, backup and live provider approval. The [release checklist](../production/readiness.md) records what has been independently verified.
+
+## Phase 11 archive expansion
+
+Reprocessing the same pinned archive retained the original aggregates and expanded coverage to 30 aggregates with 19 catalog identities. The importer searches the old optimizer seed and desktop candidates from the curated catalog. It retains ambiguous GPU variant exclusions and the exact thread requirement. Coverage remains rendering-specific. [Evidence audit and reproducible baseline](hardware-intelligence.md)

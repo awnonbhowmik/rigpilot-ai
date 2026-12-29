@@ -25,19 +25,27 @@ export const gpuClearance = graphics(
   "gpu-clearance",
   "GPU length",
   "Check the card and usable case length for the selected radiator position.",
-  ({ part }) => {
+  ({ part, field }) => {
     const card = part("gpu");
     const chassis = part("case");
-    return compare(
-      card?.lengthMm !== undefined && chassis?.maxGpuLengthMm !== undefined
-        ? card.lengthMm <= chassis.maxGpuLengthMm
-        : undefined,
+    const measured = field(card, "gpuDimensions")?.lengthMm;
+    const max = field(chassis, "gpuClearanceMm");
+    if (
+      measured !== undefined &&
+      card?.lengthMm !== undefined &&
+      card.lengthMm !== measured
+    )
+      return unknown("reconcile conflicting card length specifications");
+    const length = measured ?? card?.lengthMm;
+    const verdict = compare(
+      length !== undefined && max !== undefined ? length <= max : undefined,
       "GPU length",
       {
-        cardMm: card?.lengthMm ?? "Unknown",
-        caseMm: chassis?.maxGpuLengthMm ?? "Unknown",
+        cardMm: length ?? "Unknown",
+        caseMm: max ?? "Unknown",
       },
     );
+    return { ...verdict, exactEvidence: measured !== undefined };
   },
 );
 
@@ -58,6 +66,7 @@ export const physicalRules = [
       const gpu = part("gpu");
       if (!gpu) return na("No discrete GPU is selected.");
       const chassis = part("case");
+      const actual = field(gpu, "gpuDimensions") ?? gpu.dimensions;
       const height = field(chassis, "gpuMaxHeightMm");
       const width = field(chassis, "gpuMaxWidthMm");
       const slots =
@@ -65,14 +74,14 @@ export const physicalRules = [
       return summarize(
         [
           compare(
-            height !== undefined && gpu.dimensions?.heightMm !== undefined
-              ? gpu.dimensions.heightMm <= height
+            height !== undefined && actual?.heightMm !== undefined
+              ? actual.heightMm <= height
               : undefined,
             "GPU height",
           ),
           compare(
-            width !== undefined && gpu.dimensions?.widthMm !== undefined
-              ? gpu.dimensions.widthMm <= width
+            width !== undefined && actual?.widthMm !== undefined
+              ? actual.widthMm <= width
               : undefined,
             "GPU width",
           ),
@@ -114,7 +123,7 @@ export const physicalRules = [
       const cage = entries("storage").some(({ part }) =>
         /3\.5/.test(part.formFactor ?? ""),
       );
-      const maximum = chassis?.maxPsuLengthMm;
+      const maximum = field(chassis, "psuClearanceMm");
       const applicable = cage ? field(chassis, "casePsuWithCageMm") : maximum;
       if (
         psu?.lengthMm !== undefined &&
@@ -213,7 +222,7 @@ export const physicalRules = [
         return na("Radiator fit is evaluated separately.");
       const stock = cooler ? undefined : field(cpu, "stockCooler");
       const height = cooler?.heightMm ?? stock?.heightMm;
-      const max = chassis?.maxCoolerHeightMm;
+      const max = field(chassis, "coolerClearanceMm");
       if (height !== undefined && max !== undefined && height > max)
         return fail("The air cooler is taller than the case allows.", {
           height,

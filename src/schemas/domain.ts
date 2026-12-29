@@ -28,6 +28,17 @@ export const sourceSchema = z.object({
   url: httpsUrl.optional(),
   mode: z.enum(["demonstration", "external", "user"]),
 });
+export const productImageSchema = z.object({
+  path: z
+    .string()
+    .regex(/^\/catalog-data\/images\/[a-z0-9-]+\.(webp|avif|png|jpg)$/),
+  alt: label,
+  width: z.int().positive().max(3000),
+  height: z.int().positive().max(3000),
+  source: httpsUrl,
+  license: label,
+  credit: label,
+});
 const componentBase = z.object({
   id,
   name: label,
@@ -40,19 +51,7 @@ const componentBase = z.object({
     .optional(),
   releaseYear: z.int().min(1970).max(2100).optional(),
   productUrl: httpsUrl.optional(),
-  productImage: z
-    .object({
-      path: z
-        .string()
-        .regex(/^\/catalog-data\/images\/[a-z0-9-]+\.(webp|avif|png|jpg)$/),
-      alt: label,
-      width: z.int().positive().max(3000),
-      height: z.int().positive().max(3000),
-      source: httpsUrl,
-      license: label,
-      credit: label,
-    })
-    .optional(),
+  productImage: productImageSchema.optional(),
   source: sourceSchema,
 });
 export const processorSchema = componentBase.extend({

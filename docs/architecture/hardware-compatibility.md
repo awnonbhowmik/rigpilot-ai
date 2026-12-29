@@ -75,6 +75,10 @@ Storage and display rules use finite resource assignment. The smallest candidate
 
 Documented sustained and peak loads are totaled separately. Missing contributions remain visible. CPU TDP is excluded as a proxy for maximum demand. An optional auxiliary budget and peak allowance provide planning scenarios, with headroom calculated as rated watts minus the estimated sustained load. Headroom never proves transient or connector safety. Connector types and counts are a separate check.
 
+## Manufacturer enrichment
+
+The [Phase 11 evidence layer](hardware-intelligence.md) adds reviewed exact pair, firmware, GPU, mechanical, and accessory facts. Phase 11 keeps the Phase 4 snapshots and their documented data gaps available for reproducibility.
+
 ## Catalog expansion
 
 The public sample remains 24 components. OpenDB remains pinned to the Phase 2 revision and license. Phase 4 normalizes explicit CPU memory limits/channels and ECC, motherboard ECC, and kit buffering, ECC and height into optional JSONB fields. Existing snapshots and database rows continue to validate. Reload or reimport parts to pick up newly normalized catalog facts. Existing migrations cover the storage.

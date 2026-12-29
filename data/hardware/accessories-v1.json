@@ -1,0 +1,60 @@
+[
+  {
+    "id": "noctua-nf-p12-redux-1700-pwm",
+    "name": "Noctua NF-P12 redux-1700 PWM",
+    "manufacturer": "Noctua",
+    "model": "NF-P12 redux-1700 PWM",
+    "kind": "fan",
+    "sizeMm": 120,
+    "depthMm": 25,
+    "description": "120 mm case fan, 12 V, four-pin PWM.",
+    "url": "https://www.noctua.at/en/products/nf-p12-redux-1700-pwm/specifications"
+  },
+  {
+    "id": "noctua-nf-a14-pwm",
+    "name": "Noctua NF-A14 PWM",
+    "manufacturer": "Noctua",
+    "model": "NF-A14 PWM",
+    "kind": "fan",
+    "sizeMm": 140,
+    "depthMm": 25,
+    "description": "140 mm case fan, 12 V, four-pin PWM. Fitted pads increase thickness to 27 mm.",
+    "url": "https://www.noctua.at/en/products/nf-a14-pwm/specifications"
+  },
+  {
+    "id": "dell-p2422h",
+    "name": "Dell P2422H",
+    "manufacturer": "Dell",
+    "model": "P2422H",
+    "kind": "monitor",
+    "description": "23.8-inch 1920 × 1080 at 60 Hz over HDMI or DisplayPort.",
+    "url": "https://www.dell.com/support/kbdoc/en-us/000187780/dell-p2422h-monitor-usage-and-troubleshooting-guide"
+  },
+  {
+    "id": "wacom-one-14-dtc141",
+    "name": "Wacom One 14",
+    "manufacturer": "Wacom",
+    "model": "DTC141",
+    "kind": "pen-display",
+    "description": "14-inch pen display with USB-C video and pen data. Check power and the converter route separately.",
+    "url": "https://support.wacom.com/hc/en-us/articles/34981331476759-How-do-I-connect-the-Wacom-One-14-DTC141-to-a-computer"
+  },
+  {
+    "id": "wacom-ack45719z",
+    "name": "Wacom Converter Kit",
+    "manufacturer": "Wacom",
+    "model": "ACK45719Z",
+    "kind": "adapter",
+    "description": "Converts HDMI video and separate USB-A data to the supported Wacom USB-C display path. Requires external power.",
+    "url": "https://estore.wacom.com/en-us/wacom-converter-kit-ack45719z.html"
+  },
+  {
+    "id": "startech-pexusb3s44v",
+    "name": "StarTech Four-Port PCIe USB Card",
+    "manufacturer": "StarTech",
+    "model": "PEXUSB3S44V",
+    "kind": "usb-card",
+    "description": "Four USB-A data ports. Requires an available PCIe x4 or larger slot. Check auxiliary power and the installed operating system.",
+    "url": "https://www.startech.com/en-us/products/pexusb3s44v"
+  }
+]

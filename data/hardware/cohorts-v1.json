@@ -1,0 +1,184 @@
+[
+  {
+    "id": "am4",
+    "name": "Budget AM4",
+    "workload": "general",
+    "socket": "AM4",
+    "notes": "Verify the CPU-specific installed BIOS and cooler clearances before ordering.",
+    "parts": [
+      "opendb-7564da71-725e-4a56-9d79-d80377b7a92f",
+      "opendb-04984638-674b-4384-8866-a7b20d55f8b4",
+      "opendb-bf36a706-491a-45e8-ba4a-8529d3ef91e9",
+      "opendb-eb69638a-40e5-4e10-b550-e6780e11ec32",
+      "opendb-3f362ffe-3436-40fa-bcd8-b07c8cf983bc",
+      "opendb-eebdf290-b1af-4432-ab43-e66b6afbe752",
+      "opendb-901dd0ed-7684-41ca-85ba-e887401aaf33",
+      "opendb-92016302-a0a0-4da0-b48f-bf8d157785f8",
+      "opendb-093c566d-f4f2-4452-879a-01359c40f7f0",
+      "opendb-a6731520-c138-49b8-b264-0f309b350eba"
+    ]
+  },
+  {
+    "id": "am5",
+    "name": "Budget AM5",
+    "workload": "general",
+    "socket": "AM5",
+    "notes": "Check processor firmware, DDR5 population, and applicable graphics paths.",
+    "parts": [
+      "opendb-6b03b443-7b22-491c-b301-7e2a285359df",
+      "opendb-5b3f1331-be66-43b0-b094-ac032d946b0c",
+      "opendb-ac833b07-53eb-4d59-8be5-bcd20ad26e79",
+      "opendb-92c363b9-65ac-4955-b88b-888704569ee6",
+      "opendb-912ddf9f-66c0-4e8a-88ac-4a978479bddf",
+      "opendb-df44f9e3-55b3-4986-9d5e-cf3483dbeb1b",
+      "opendb-eebdf290-b1af-4432-ab43-e66b6afbe752",
+      "opendb-901dd0ed-7684-41ca-85ba-e887401aaf33",
+      "opendb-6224e208-9084-4369-9f23-dc1d2b5c6a52",
+      "opendb-093c566d-f4f2-4452-879a-01359c40f7f0",
+      "opendb-01110bc3-78da-4304-8bb6-ec8f0e56fb0e"
+    ]
+  },
+  {
+    "id": "intel-ddr4",
+    "name": "Intel LGA1700 DDR4",
+    "workload": "general",
+    "socket": "LGA1700",
+    "notes": "Use the Pro RS/D4 SKU and DDR4 modules. The DDR5 Pro RS is a separate board.",
+    "parts": [
+      "opendb-ff4b4766-4f58-4c17-915e-9881c50ed032",
+      "opendb-19fbd8f2-a226-4b83-9e5d-683db638d337",
+      "opendb-33a8da01-cff3-46ec-8ca7-9435c85cc200",
+      "opendb-3f362ffe-3436-40fa-bcd8-b07c8cf983bc",
+      "opendb-eebdf290-b1af-4432-ab43-e66b6afbe752",
+      "opendb-901dd0ed-7684-41ca-85ba-e887401aaf33",
+      "opendb-92016302-a0a0-4da0-b48f-bf8d157785f8",
+      "opendb-093c566d-f4f2-4452-879a-01359c40f7f0",
+      "opendb-a6731520-c138-49b8-b264-0f309b350eba"
+    ]
+  },
+  {
+    "id": "intel-ddr5",
+    "name": "Intel LGA1700 DDR5",
+    "workload": "general",
+    "socket": "LGA1700",
+    "notes": "Use the Pro RS DDR5 SKU. Check the processor stepping and exact memory kit.",
+    "parts": [
+      "opendb-ff4b4766-4f58-4c17-915e-9881c50ed032",
+      "opendb-34711b7b-a952-4b0d-a251-3774b3406e3d",
+      "opendb-b20e3cca-2a76-407d-9a2b-a8d191215899",
+      "opendb-f5b7becd-f2da-4c14-a74a-d34e3bf51d26",
+      "opendb-912ddf9f-66c0-4e8a-88ac-4a978479bddf",
+      "opendb-df44f9e3-55b3-4986-9d5e-cf3483dbeb1b",
+      "opendb-eebdf290-b1af-4432-ab43-e66b6afbe752",
+      "opendb-901dd0ed-7684-41ca-85ba-e887401aaf33",
+      "opendb-6224e208-9084-4369-9f23-dc1d2b5c6a52",
+      "opendb-093c566d-f4f2-4452-879a-01359c40f7f0"
+    ]
+  },
+  {
+    "id": "intel-1851",
+    "name": "Intel LGA1851 investigation",
+    "workload": "general",
+    "socket": "LGA1851",
+    "notes": "Revision 1.0 board specifications are reviewed. Obtain the exact CPU support entry and installed BIOS before relying on this pairing.",
+    "parts": [
+      "opendb-cbbbe76c-fdcf-49bf-8aa9-f04962e659f3",
+      "opendb-007f47a7-f6d7-4be4-897b-a5c59055c20b",
+      "opendb-912ddf9f-66c0-4e8a-88ac-4a978479bddf",
+      "opendb-eebdf290-b1af-4432-ab43-e66b6afbe752",
+      "opendb-901dd0ed-7684-41ca-85ba-e887401aaf33",
+      "opendb-6224e208-9084-4369-9f23-dc1d2b5c6a52",
+      "opendb-093c566d-f4f2-4452-879a-01359c40f7f0"
+    ]
+  },
+  {
+    "id": "office",
+    "name": "Integrated-graphics office",
+    "workload": "office",
+    "socket": "AM4",
+    "notes": "Evaluate motherboard video outputs and processor graphics without adding a dedicated GPU.",
+    "parts": [
+      "opendb-7564da71-725e-4a56-9d79-d80377b7a92f",
+      "opendb-eb69638a-40e5-4e10-b550-e6780e11ec32",
+      "opendb-3f362ffe-3436-40fa-bcd8-b07c8cf983bc",
+      "opendb-eebdf290-b1af-4432-ab43-e66b6afbe752",
+      "opendb-901dd0ed-7684-41ca-85ba-e887401aaf33",
+      "opendb-92016302-a0a0-4da0-b48f-bf8d157785f8",
+      "opendb-093c566d-f4f2-4452-879a-01359c40f7f0"
+    ]
+  },
+  {
+    "id": "gaming",
+    "name": "Economical gaming",
+    "workload": "gaming",
+    "socket": "AM4",
+    "notes": "Check case clearance, cooler fit, and cabling. Prices depend on a current checked quote.",
+    "parts": [
+      "opendb-04984638-674b-4384-8866-a7b20d55f8b4",
+      "opendb-eb69638a-40e5-4e10-b550-e6780e11ec32",
+      "opendb-3f362ffe-3436-40fa-bcd8-b07c8cf983bc",
+      "opendb-eebdf290-b1af-4432-ab43-e66b6afbe752",
+      "opendb-901dd0ed-7684-41ca-85ba-e887401aaf33",
+      "opendb-92016302-a0a0-4da0-b48f-bf8d157785f8",
+      "opendb-093c566d-f4f2-4452-879a-01359c40f7f0",
+      "opendb-a6731520-c138-49b8-b264-0f309b350eba",
+      "opendb-e92b889c-6c80-41a8-9006-bdc6dce764b3"
+    ]
+  },
+  {
+    "id": "cuda",
+    "name": "NVIDIA CUDA",
+    "workload": "machine-learning",
+    "socket": "AM5",
+    "notes": "Use documented compute capability and the required toolkit. Current driver and simultaneous outputs need separate checks.",
+    "parts": [
+      "opendb-6b03b443-7b22-491c-b301-7e2a285359df",
+      "opendb-92c363b9-65ac-4955-b88b-888704569ee6",
+      "opendb-df44f9e3-55b3-4986-9d5e-cf3483dbeb1b",
+      "opendb-eebdf290-b1af-4432-ab43-e66b6afbe752",
+      "opendb-901dd0ed-7684-41ca-85ba-e887401aaf33",
+      "opendb-6224e208-9084-4369-9f23-dc1d2b5c6a52",
+      "opendb-093c566d-f4f2-4452-879a-01359c40f7f0",
+      "opendb-e92b889c-6c80-41a8-9006-bdc6dce764b3",
+      "opendb-c52fca1d-a5a6-4fe3-82f7-1ee25bab24f9",
+      "opendb-001f4618-d3f8-44d7-8c6f-697bfbdc1858",
+      "opendb-ad2dd5e9-8853-49cb-857e-f1d80e3a5d13"
+    ]
+  },
+  {
+    "id": "linux",
+    "name": "Ubuntu development",
+    "workload": "development",
+    "socket": "AM5",
+    "notes": "Four monitors plus the DTC141 require five simultaneous routes. Confirm the fifth independent path, installed drivers and delivered costs.",
+    "parts": [
+      "opendb-6b03b443-7b22-491c-b301-7e2a285359df",
+      "opendb-ac833b07-53eb-4d59-8be5-bcd20ad26e79",
+      "opendb-92c363b9-65ac-4955-b88b-888704569ee6",
+      "opendb-df44f9e3-55b3-4986-9d5e-cf3483dbeb1b",
+      "opendb-eebdf290-b1af-4432-ab43-e66b6afbe752",
+      "opendb-901dd0ed-7684-41ca-85ba-e887401aaf33",
+      "opendb-6224e208-9084-4369-9f23-dc1d2b5c6a52",
+      "opendb-093c566d-f4f2-4452-879a-01359c40f7f0",
+      "opendb-e92b889c-6c80-41a8-9006-bdc6dce764b3",
+      "opendb-ad2dd5e9-8853-49cb-857e-f1d80e3a5d13"
+    ]
+  },
+  {
+    "id": "compact",
+    "name": "Compact Micro-ATX",
+    "workload": "general",
+    "socket": "AM5",
+    "notes": "Verify simultaneous GPU, PSU, cable and cooling clearances within the chosen configuration.",
+    "parts": [
+      "opendb-6b03b443-7b22-491c-b301-7e2a285359df",
+      "opendb-92c363b9-65ac-4955-b88b-888704569ee6",
+      "opendb-912ddf9f-66c0-4e8a-88ac-4a978479bddf",
+      "opendb-eebdf290-b1af-4432-ab43-e66b6afbe752",
+      "opendb-901dd0ed-7684-41ca-85ba-e887401aaf33",
+      "opendb-6224e208-9084-4369-9f23-dc1d2b5c6a52",
+      "opendb-093c566d-f4f2-4452-879a-01359c40f7f0",
+      "opendb-c52fca1d-a5a6-4fe3-82f7-1ee25bab24f9"
+    ]
+  }
+]

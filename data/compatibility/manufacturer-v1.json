@@ -1,0 +1,1256 @@
+{
+  "version": "2026.12.29.1",
+  "records": [
+    {
+      "id": "p11-eb69638-cpu-7564da71",
+      "subjectId": "opendb-eb69638a-40e5-4e10-b550-e6780e11ec32",
+      "manufacturer": "ASRock",
+      "model": "ASRock B550M Pro4 AM4 DDR4 Micro ATX",
+      "partNumber": "90-MXBDK0-A0UAYZ",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B550M%20Pro4",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "relatedId": "opendb-7564da71-725e-4a56-9d79-d80377b7a92f",
+      "firmwareOrDriver": "P1.80",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "minBios": "P1.80"
+        }
+      }
+    },
+    {
+      "id": "p11-eb69638-cpu-04984638",
+      "subjectId": "opendb-eb69638a-40e5-4e10-b550-e6780e11ec32",
+      "manufacturer": "ASRock",
+      "model": "ASRock B550M Pro4 AM4 DDR4 Micro ATX",
+      "partNumber": "90-MXBDK0-A0UAYZ",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B550M%20Pro4",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "relatedId": "opendb-04984638-674b-4384-8866-a7b20d55f8b4",
+      "firmwareOrDriver": "P2.30",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "minBios": "P2.30"
+        }
+      }
+    },
+    {
+      "id": "p11-eb69638-cpu-bf36a706",
+      "subjectId": "opendb-eb69638a-40e5-4e10-b550-e6780e11ec32",
+      "manufacturer": "ASRock",
+      "model": "ASRock B550M Pro4 AM4 DDR4 Micro ATX",
+      "partNumber": "90-MXBDK0-A0UAYZ",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B550M%20Pro4",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "relatedId": "opendb-bf36a706-491a-45e8-ba4a-8529d3ef91e9",
+      "firmwareOrDriver": "P2.30",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "minBios": "P2.30"
+        }
+      }
+    },
+    {
+      "id": "p11-92c363b9-cpu-5b3f1331",
+      "subjectId": "opendb-92c363b9-65ac-4955-b88b-888704569ee6",
+      "manufacturer": "ASRock",
+      "model": "ASROCK B650M PRO RS AM5 DDR5 MICRO-ATX",
+      "partNumber": "90-MXBLP0-A0UAYZ",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B650M%20Pro%20RS",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "relatedId": "opendb-5b3f1331-be66-43b0-b094-ac032d946b0c",
+      "firmwareOrDriver": "2.02",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "minBios": "2.02"
+        }
+      }
+    },
+    {
+      "id": "p11-92c363b9-cpu-ac833b07",
+      "subjectId": "opendb-92c363b9-65ac-4955-b88b-888704569ee6",
+      "manufacturer": "ASRock",
+      "model": "ASROCK B650M PRO RS AM5 DDR5 MICRO-ATX",
+      "partNumber": "90-MXBLP0-A0UAYZ",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B650M%20Pro%20RS",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "relatedId": "opendb-ac833b07-53eb-4d59-8be5-bcd20ad26e79",
+      "firmwareOrDriver": "2.02",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "minBios": "2.02"
+        }
+      }
+    },
+    {
+      "id": "p11-f5b7becd-cpu-ff4b4766",
+      "subjectId": "opendb-f5b7becd-f2da-4c14-a74a-d34e3bf51d26",
+      "manufacturer": "ASRock",
+      "model": "ASRock B760M Pro RS DDR5 Micro ATX",
+      "partNumber": "90-MXBLH0-A0UAYZ",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B760M%20Pro%20RS",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "relatedId": "opendb-ff4b4766-4f58-4c17-915e-9881c50ed032",
+      "firmwareOrDriver": "All firmware listed for this CPU",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "allFirmware": true
+        }
+      }
+    },
+    {
+      "id": "p11-f5b7becd-cpu-19fbd8f2",
+      "subjectId": "opendb-f5b7becd-f2da-4c14-a74a-d34e3bf51d26",
+      "manufacturer": "ASRock",
+      "model": "ASRock B760M Pro RS DDR5 Micro ATX",
+      "partNumber": "90-MXBLH0-A0UAYZ",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B760M%20Pro%20RS",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "relatedId": "opendb-19fbd8f2-a226-4b83-9e5d-683db638d337",
+      "firmwareOrDriver": "All firmware listed for this CPU",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "allFirmware": true
+        }
+      }
+    },
+    {
+      "id": "p11-f5b7becd-cpu-b20e3cca",
+      "subjectId": "opendb-f5b7becd-f2da-4c14-a74a-d34e3bf51d26",
+      "manufacturer": "ASRock",
+      "model": "ASRock B760M Pro RS DDR5 Micro ATX",
+      "partNumber": "90-MXBLH0-A0UAYZ",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B760M%20Pro%20RS",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "relatedId": "opendb-b20e3cca-2a76-407d-9a2b-a8d191215899",
+      "firmwareOrDriver": "All firmware listed for this CPU",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "allFirmware": true
+        }
+      }
+    },
+    {
+      "id": "p11-f5b7becd-cpu-63e78ef0",
+      "subjectId": "opendb-f5b7becd-f2da-4c14-a74a-d34e3bf51d26",
+      "manufacturer": "ASRock",
+      "model": "ASRock B760M Pro RS DDR5 Micro ATX",
+      "partNumber": "90-MXBLH0-A0UAYZ",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B760M%20Pro%20RS",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "relatedId": "opendb-63e78ef0-3723-44e2-b64d-ae7ef297cc46",
+      "firmwareOrDriver": "All firmware listed for this CPU",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "allFirmware": true
+        }
+      }
+    },
+    {
+      "id": "p11-f5b7becd-cpu-77d5724f",
+      "subjectId": "opendb-f5b7becd-f2da-4c14-a74a-d34e3bf51d26",
+      "manufacturer": "ASRock",
+      "model": "ASRock B760M Pro RS DDR5 Micro ATX",
+      "partNumber": "90-MXBLH0-A0UAYZ",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B760M%20Pro%20RS",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "relatedId": "opendb-77d5724f-dbd3-463f-aa65-055860a2810d",
+      "firmwareOrDriver": "All firmware listed for this CPU",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "allFirmware": true
+        }
+      }
+    },
+    {
+      "id": "p11-33a8da01-cpu-ff4b4766",
+      "subjectId": "opendb-33a8da01-cff3-46ec-8ca7-9435c85cc200",
+      "manufacturer": "ASRock",
+      "model": "ASRock B760M Pro RS/D4 LGA1700 DDR4 Micro-ATX",
+      "partNumber": "B760M Pro RS",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B760M%20Pro%20RS%2FD4",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "relatedId": "opendb-ff4b4766-4f58-4c17-915e-9881c50ed032",
+      "firmwareOrDriver": "All firmware listed for this CPU",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "allFirmware": true
+        }
+      }
+    },
+    {
+      "id": "p11-33a8da01-cpu-19fbd8f2",
+      "subjectId": "opendb-33a8da01-cff3-46ec-8ca7-9435c85cc200",
+      "manufacturer": "ASRock",
+      "model": "ASRock B760M Pro RS/D4 LGA1700 DDR4 Micro-ATX",
+      "partNumber": "B760M Pro RS",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B760M%20Pro%20RS%2FD4",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "relatedId": "opendb-19fbd8f2-a226-4b83-9e5d-683db638d337",
+      "firmwareOrDriver": "All firmware listed for this CPU",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "allFirmware": true
+        }
+      }
+    },
+    {
+      "id": "p11-7564da71-processor",
+      "subjectId": "opendb-7564da71-725e-4a56-9d79-d80377b7a92f",
+      "manufacturer": "AMD",
+      "model": "AMD Ryzen 5 5600G",
+      "partNumber": "100-100000252BOX",
+      "url": "https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600g.html",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cpuGeneration": "Ryzen 5000G",
+        "cpuArchitecture": "x86-64",
+        "stockCooler": {
+          "id": "amd-wraith-stealth",
+          "socket": "AM4"
+        },
+        "channels": 2,
+        "memoryFormFactors": ["UDIMM"],
+        "osSupport": [
+          {
+            "family": "linux",
+            "distribution": "Ubuntu",
+            "state": "native",
+            "limits": "Processor support only. Verify the selected motherboard, GPU and peripherals separately."
+          }
+        ]
+      }
+    },
+    {
+      "id": "p11-5b3f1331-processor",
+      "subjectId": "opendb-5b3f1331-be66-43b0-b094-ac032d946b0c",
+      "manufacturer": "AMD",
+      "model": "AMD Ryzen 5 8500G",
+      "partNumber": "100-100000931BOX",
+      "url": "https://www.amd.com/en/products/processors/desktops/ryzen/8000-series/amd-ryzen-5-8500g.html",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cpuGeneration": "Ryzen 8000G",
+        "cpuArchitecture": "x86-64",
+        "channels": 2,
+        "memoryMaxGiB": 96,
+        "memoryFormFactors": ["UDIMM"],
+        "memoryLimits": [
+          {
+            "maxModules": 2,
+            "mtps": 5200
+          },
+          {
+            "maxModules": 4,
+            "mtps": 3600
+          }
+        ],
+        "activeDisplays": 4,
+        "osSupport": [
+          {
+            "family": "linux",
+            "distribution": "Ubuntu",
+            "state": "native",
+            "limits": "Processor support only. Verify the selected motherboard, GPU and peripherals separately."
+          }
+        ]
+      }
+    },
+    {
+      "id": "p11-ac833b07-processor",
+      "subjectId": "opendb-ac833b07-53eb-4d59-8be5-bcd20ad26e79",
+      "manufacturer": "AMD",
+      "model": "AMD Ryzen 5 8600G",
+      "partNumber": "100-100001237BOX",
+      "url": "https://www.amd.com/en/products/processors/desktops/ryzen/8000-series/amd-ryzen-5-8600g.html",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cpuGeneration": "Ryzen 8000G",
+        "cpuArchitecture": "x86-64",
+        "channels": 2,
+        "memoryMaxGiB": 256,
+        "memoryFormFactors": ["UDIMM"],
+        "memoryLimits": [
+          {
+            "maxModules": 2,
+            "mtps": 5200
+          },
+          {
+            "maxModules": 4,
+            "mtps": 3600
+          }
+        ],
+        "activeDisplays": 4,
+        "osSupport": [
+          {
+            "family": "linux",
+            "distribution": "Ubuntu",
+            "state": "native",
+            "limits": "Processor support only. Verify the selected motherboard, GPU and peripherals separately."
+          }
+        ]
+      }
+    },
+    {
+      "id": "p11-ff4b4766-processor",
+      "subjectId": "opendb-ff4b4766-4f58-4c17-915e-9881c50ed032",
+      "manufacturer": "Intel",
+      "model": "Intel Core i5 12400",
+      "partNumber": "BX8071512400",
+      "url": "https://www.intel.com/content/www/us/en/products/sku/134586/intel-core-i512400-processor-18m-cache-up-to-4-40-ghz/specifications.html",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cpuGeneration": "Alder Lake",
+        "cpuArchitecture": "x86-64",
+        "channels": 2,
+        "memoryMaxGiB": 128,
+        "peakWatts": 117,
+        "activeDisplays": 4
+      }
+    },
+    {
+      "id": "p11-92c363b9-firmware",
+      "subjectId": "opendb-92c363b9-65ac-4955-b88b-888704569ee6",
+      "manufacturer": "ASRock",
+      "model": "ASROCK B650M PRO RS AM5 DDR5 MICRO-ATX",
+      "partNumber": "90-MXBLP0-A0UAYZ",
+      "url": "https://www.asrock.com/mb/AMD/B650M%20Pro%20RS/bios.html",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "flashback": true,
+        "firmwareOrder": ["1.18", "2.02", "3.10", "3.20", "4.03"]
+      }
+    },
+    {
+      "id": "p11-92c363b9-board",
+      "subjectId": "opendb-92c363b9-65ac-4955-b88b-888704569ee6",
+      "manufacturer": "ASRock",
+      "model": "ASROCK B650M PRO RS AM5 DDR5 MICRO-ATX",
+      "partNumber": "90-MXBLP0-A0UAYZ",
+      "url": "https://www.asrock.com/mb/AMD/B650M%20Pro%20RS/index.asp#Specification",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "memoryMaxGiB": 256,
+        "memoryFormFactors": ["288-pin DIMM"],
+        "usbDataPorts": 8,
+        "connectors": {
+          "ATX24": 1,
+          "EPS8": 1
+        },
+        "storagePorts": [
+          {
+            "id": "M2_1",
+            "protocols": ["NVMe"],
+            "mount": "M.2",
+            "lengthsMm": [2260, 2280],
+            "keys": ["M"],
+            "boot": true
+          },
+          {
+            "id": "M2_2",
+            "protocols": ["NVMe"],
+            "mount": "M.2",
+            "lengthsMm": [2260, 2280],
+            "keys": ["M"],
+            "boot": true
+          },
+          {
+            "id": "M2_3",
+            "protocols": ["NVMe"],
+            "mount": "M.2",
+            "lengthsMm": [2260, 2280],
+            "keys": ["M"],
+            "boot": true
+          },
+          {
+            "id": "SATA1",
+            "protocols": ["SATA"],
+            "mount": "cabled"
+          },
+          {
+            "id": "SATA2",
+            "protocols": ["SATA"],
+            "mount": "cabled"
+          },
+          {
+            "id": "SATA3",
+            "protocols": ["SATA"],
+            "mount": "cabled"
+          },
+          {
+            "id": "SATA4",
+            "protocols": ["SATA"],
+            "mount": "cabled"
+          }
+        ]
+      }
+    },
+    {
+      "id": "p11-eb69638-board",
+      "subjectId": "opendb-eb69638a-40e5-4e10-b550-e6780e11ec32",
+      "manufacturer": "ASRock",
+      "model": "ASRock B550M Pro4 AM4 DDR4 Micro ATX",
+      "partNumber": "90-MXBDK0-A0UAYZ",
+      "url": "https://www.asrock.com/mb/AMD/B550M%20Pro4/index.asp#Specification",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "memoryMaxGiB": 128,
+        "channels": 2,
+        "registered": false,
+        "memoryFormFactors": ["288-pin DIMM"],
+        "outputs": [
+          {
+            "id": "DP1",
+            "connection": "DP"
+          },
+          {
+            "id": "HDMI1",
+            "connection": "HDMI"
+          }
+        ],
+        "connectors": {
+          "ATX24": 1,
+          "EPS8": 1
+        },
+        "usbDataPorts": 8
+      }
+    },
+    {
+      "id": "p11-eb69638-5600g-outputs",
+      "subjectId": "opendb-eb69638a-40e5-4e10-b550-e6780e11ec32",
+      "manufacturer": "ASRock",
+      "model": "ASRock B550M Pro4 AM4 DDR4 Micro ATX",
+      "partNumber": "90-MXBDK0-A0UAYZ",
+      "url": "https://www.asrock.com/mb/AMD/B550M%20Pro4/index.asp#Specification",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "relatedId": "opendb-7564da71-725e-4a56-9d79-d80377b7a92f",
+      "facts": {
+        "outputs": [
+          {
+            "id": "DP1",
+            "connection": "DP"
+          },
+          {
+            "id": "HDMI1",
+            "connection": "HDMI"
+          }
+        ],
+        "activeDisplays": 3
+      }
+    },
+    {
+      "id": "p11-eb69638-5600g-storage",
+      "subjectId": "opendb-eb69638a-40e5-4e10-b550-e6780e11ec32",
+      "manufacturer": "ASRock",
+      "model": "ASRock B550M Pro4 AM4 DDR4 Micro ATX",
+      "partNumber": "90-MXBDK0-A0UAYZ",
+      "url": "https://www.asrock.com/mb/AMD/B550M%20Pro4/index.asp#Specification",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "relatedId": "opendb-7564da71-725e-4a56-9d79-d80377b7a92f",
+      "facts": {
+        "storagePorts": [
+          {
+            "id": "M2_1",
+            "protocols": ["NVMe"],
+            "mount": "M.2",
+            "lengthsMm": [2280],
+            "keys": ["M"],
+            "boot": true
+          },
+          {
+            "id": "M2_2",
+            "protocols": ["SATA", "NVMe"],
+            "mount": "M.2",
+            "lengthsMm": [2230, 2242, 2260, 2280],
+            "keys": ["M"],
+            "boot": true,
+            "disables": ["SATA5", "SATA6"]
+          },
+          {
+            "id": "SATA1",
+            "protocols": ["SATA"],
+            "mount": "cabled"
+          },
+          {
+            "id": "SATA2",
+            "protocols": ["SATA"],
+            "mount": "cabled"
+          },
+          {
+            "id": "SATA3",
+            "protocols": ["SATA"],
+            "mount": "cabled"
+          },
+          {
+            "id": "SATA4",
+            "protocols": ["SATA"],
+            "mount": "cabled"
+          },
+          {
+            "id": "SATA5",
+            "protocols": ["SATA"],
+            "mount": "cabled"
+          },
+          {
+            "id": "SATA6",
+            "protocols": ["SATA"],
+            "mount": "cabled"
+          }
+        ]
+      }
+    },
+    {
+      "id": "p11-33a8da01-board",
+      "subjectId": "opendb-33a8da01-cff3-46ec-8ca7-9435c85cc200",
+      "manufacturer": "ASRock",
+      "model": "ASRock B760M Pro RS/D4 LGA1700 DDR4 Micro-ATX",
+      "partNumber": "B760M Pro RS",
+      "url": "https://www.asrock.com/mb/Intel/B760M%20Pro%20RSD4/index.asp#Specification",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "memoryMaxGiB": 128,
+        "channels": 2,
+        "registered": false,
+        "memoryFormFactors": ["288-pin DIMM"],
+        "connectors": {
+          "ATX24": 1,
+          "EPS8": 1
+        },
+        "outputs": [
+          {
+            "id": "DP1",
+            "connection": "DP"
+          },
+          {
+            "id": "HDMI1",
+            "connection": "HDMI"
+          }
+        ],
+        "usbDataPorts": 6,
+        "expansionSlots": [
+          {
+            "id": "PCIE1",
+            "physicalLanes": 16,
+            "electricalLanes": 16,
+            "connectedTo": "cpu"
+          },
+          {
+            "id": "PCIE2",
+            "physicalLanes": 1,
+            "electricalLanes": 1,
+            "connectedTo": "chipset"
+          },
+          {
+            "id": "PCIE3",
+            "physicalLanes": 16,
+            "electricalLanes": 4,
+            "connectedTo": "chipset"
+          }
+        ]
+      }
+    },
+    {
+      "id": "p11-f5b7becd-board",
+      "subjectId": "opendb-f5b7becd-f2da-4c14-a74a-d34e3bf51d26",
+      "manufacturer": "ASRock",
+      "model": "ASRock B760M Pro RS DDR5 Micro ATX",
+      "partNumber": "90-MXBLH0-A0UAYZ",
+      "url": "https://www.asrock.com/mb/Intel/B760M%20Pro%20RS/index.asp#Specification",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "memoryMaxGiB": 256,
+        "registered": false,
+        "memoryFormFactors": ["288-pin DIMM"],
+        "connectors": {
+          "ATX24": 1,
+          "EPS8": 1
+        }
+      }
+    },
+    {
+      "id": "p11-007f47a7-revision-1-0",
+      "subjectId": "opendb-007f47a7-f6d7-4be4-897b-a5c59055c20b",
+      "manufacturer": "Gigabyte",
+      "model": "Gigabyte B860M AORUS ELITE WIFI6E DDR5 Micro ATX",
+      "partNumber": "B860M A ELITE WIFI6E",
+      "url": "https://www.gigabyte.com/Motherboard/B860M-AORUS-ELITE-WIFI6E/sp",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "productRevision": "1.0",
+      "facts": {
+        "memoryMaxGiB": 256,
+        "channels": 2,
+        "memoryFormFactors": ["288-pin DIMM"],
+        "flashback": true,
+        "connectors": {
+          "ATX24": 1,
+          "EPS8": 2
+        },
+        "outputs": [
+          {
+            "id": "DP1",
+            "connection": "DP"
+          },
+          {
+            "id": "HDMI1",
+            "connection": "HDMI"
+          },
+          {
+            "id": "rear-usb4",
+            "connection": "USB4 video",
+            "modes": [
+              {
+                "width": 3840,
+                "height": 2160,
+                "hz": 144
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "p11-e92b889c-board",
+      "subjectId": "opendb-e92b889c-6c80-41a8-9006-bdc6dce764b3",
+      "manufacturer": "MSI",
+      "model": "MSI GeForce RTX 3060 Ventus 2X 12GB GDDR6",
+      "partNumber": "GeForce RTX 3060 VENTUS 2X 12G",
+      "url": "https://www.msi.com/Graphics-Card/GeForce-RTX-3060-VENTUS-2X-12G/Specification",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "activeDisplays": 4,
+        "gpuDimensions": {
+          "lengthMm": 235,
+          "heightMm": 124,
+          "widthMm": 42
+        },
+        "psuRecommendationWatts": 550,
+        "connectors": {
+          "PCIe8": 1
+        },
+        "outputs": [
+          {
+            "id": "DP1",
+            "connection": "DP"
+          },
+          {
+            "id": "DP2",
+            "connection": "DP"
+          },
+          {
+            "id": "DP3",
+            "connection": "DP"
+          },
+          {
+            "id": "HDMI1",
+            "connection": "HDMI",
+            "modes": [
+              {
+                "width": 3840,
+                "height": 2160,
+                "hz": 120
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "p11-e92b889c-compute",
+      "subjectId": "opendb-e92b889c-6c80-41a8-9006-bdc6dce764b3",
+      "manufacturer": "MSI",
+      "model": "MSI GeForce RTX 3060 Ventus 2X 12GB GDDR6",
+      "partNumber": "GeForce RTX 3060 VENTUS 2X 12G",
+      "url": "https://developer.nvidia.com/cuda/gpus",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "firmwareOrDriver": "Processor compute capability only",
+      "facts": {
+        "cuda": {
+          "compute": 8.6
+        }
+      }
+    },
+    {
+      "id": "p11-001f4618-board",
+      "subjectId": "opendb-001f4618-d3f8-44d7-8c6f-697bfbdc1858",
+      "manufacturer": "MSI",
+      "model": "MSI GeForce RTX 4070 VENTUS 2X WHITE 12G OC GDDR6X",
+      "partNumber": "RTX 4070 Ventus 2X White 12G OC",
+      "url": "https://www.msi.com/Graphics-Card/GeForce-RTX-4070-VENTUS-2X-WHITE-12G-OC/Specification",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "activeDisplays": 4,
+        "gpuDimensions": {
+          "lengthMm": 242,
+          "heightMm": 125,
+          "widthMm": 43
+        },
+        "psuRecommendationWatts": 650,
+        "connectors": {
+          "PCIe8": 1
+        },
+        "outputs": [
+          {
+            "id": "DP1",
+            "connection": "DP"
+          },
+          {
+            "id": "DP2",
+            "connection": "DP"
+          },
+          {
+            "id": "DP3",
+            "connection": "DP"
+          },
+          {
+            "id": "HDMI1",
+            "connection": "HDMI",
+            "modes": [
+              {
+                "width": 3840,
+                "height": 2160,
+                "hz": 120
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "p11-001f4618-compute",
+      "subjectId": "opendb-001f4618-d3f8-44d7-8c6f-697bfbdc1858",
+      "manufacturer": "MSI",
+      "model": "MSI GeForce RTX 4070 VENTUS 2X WHITE 12G OC GDDR6X",
+      "partNumber": "RTX 4070 Ventus 2X White 12G OC",
+      "url": "https://developer.nvidia.com/cuda/gpus",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "firmwareOrDriver": "Processor compute capability only",
+      "facts": {
+        "cuda": {
+          "compute": 8.9
+        }
+      }
+    },
+    {
+      "id": "p11-69992ea1-board",
+      "subjectId": "opendb-69992ea1-8a83-4cdd-87bd-5fe710e4cbcd",
+      "manufacturer": "MSI",
+      "model": "MSI VENTUS 3X OC GeForce RTX 4060 Ti 8 GB",
+      "partNumber": "912-V515-016",
+      "url": "https://www.msi.com/Graphics-Card/GeForce-RTX-4060-Ti-VENTUS-3X-8G-OC/Specification",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "activeDisplays": 4,
+        "gpuDimensions": {
+          "lengthMm": 308,
+          "heightMm": 120,
+          "widthMm": 43
+        },
+        "psuRecommendationWatts": 550,
+        "connectors": {
+          "PCIe8": 1
+        },
+        "outputs": [
+          {
+            "id": "DP1",
+            "connection": "DP"
+          },
+          {
+            "id": "DP2",
+            "connection": "DP"
+          },
+          {
+            "id": "DP3",
+            "connection": "DP"
+          },
+          {
+            "id": "HDMI1",
+            "connection": "HDMI",
+            "modes": [
+              {
+                "width": 3840,
+                "height": 2160,
+                "hz": 120
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "p11-69992ea1-compute",
+      "subjectId": "opendb-69992ea1-8a83-4cdd-87bd-5fe710e4cbcd",
+      "manufacturer": "MSI",
+      "model": "MSI VENTUS 3X OC GeForce RTX 4060 Ti 8 GB",
+      "partNumber": "912-V515-016",
+      "url": "https://developer.nvidia.com/cuda/gpus",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "firmwareOrDriver": "Processor compute capability only",
+      "facts": {
+        "cuda": {
+          "compute": 8.9
+        }
+      }
+    },
+    {
+      "id": "p11-017e0e6d-board",
+      "subjectId": "opendb-017e0e6d-797c-45cb-950d-61e5e07a5d92",
+      "manufacturer": "MSI",
+      "model": "MSI GeForce RTX 5060 Ti 8G GAMING OC GDDR7",
+      "partNumber": "G506T-8GC",
+      "url": "https://www.msi.com/Graphics-Card/GeForce-RTX-5060-Ti-8G-GAMING-OC/Specification",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "activeDisplays": 4,
+        "gpuDimensions": {
+          "lengthMm": 247,
+          "heightMm": 135,
+          "widthMm": 51
+        },
+        "psuRecommendationWatts": 600,
+        "outputs": [
+          {
+            "id": "DP1",
+            "connection": "DP"
+          },
+          {
+            "id": "DP2",
+            "connection": "DP"
+          },
+          {
+            "id": "DP3",
+            "connection": "DP"
+          },
+          {
+            "id": "HDMI1",
+            "connection": "HDMI",
+            "modes": [
+              {
+                "width": 3840,
+                "height": 2160,
+                "hz": 480
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "p11-017e0e6d-compute",
+      "subjectId": "opendb-017e0e6d-797c-45cb-950d-61e5e07a5d92",
+      "manufacturer": "MSI",
+      "model": "MSI GeForce RTX 5060 Ti 8G GAMING OC GDDR7",
+      "partNumber": "G506T-8GC",
+      "url": "https://developer.nvidia.com/cuda/gpus",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "firmwareOrDriver": "Processor compute capability only",
+      "facts": {
+        "cuda": {
+          "compute": 12
+        }
+      }
+    },
+    {
+      "id": "p11-a6731520-board",
+      "subjectId": "opendb-a6731520-c138-49b8-b264-0f309b350eba",
+      "manufacturer": "ASRock",
+      "model": "ASRock Challenger D Radeon RX 6600 8 GB",
+      "partNumber": "90-GA2RZZ-00UANF",
+      "url": "https://www.asrock.com/Graphics-Card/AMD/Radeon%20RX%206600%20Challenger%20D%208GB/",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "activeDisplays": 4,
+        "gpuDimensions": {
+          "lengthMm": 269,
+          "heightMm": 132,
+          "widthMm": 41
+        },
+        "psuRecommendationWatts": 500,
+        "connectors": {
+          "PCIe8": 1
+        },
+        "outputs": [
+          {
+            "id": "DP1",
+            "connection": "DP"
+          },
+          {
+            "id": "DP2",
+            "connection": "DP"
+          },
+          {
+            "id": "DP3",
+            "connection": "DP"
+          },
+          {
+            "id": "HDMI1",
+            "connection": "HDMI",
+            "modes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "p11-01110bc3-board",
+      "subjectId": "opendb-01110bc3-78da-4304-8bb6-ec8f0e56fb0e",
+      "manufacturer": "Sapphire",
+      "model": "Sapphire Radeon RX 7600 PULSE 8GB GDDR6 Black / Red",
+      "partNumber": "11324-01-20G",
+      "url": "https://www.sapphiretech.com/en/consumer/pulse-radeon-rx-7600-8g-gddr6",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "activeDisplays": 4,
+        "gpuDimensions": {
+          "lengthMm": 240,
+          "heightMm": 107.1,
+          "widthMm": 44.07
+        },
+        "psuRecommendationWatts": 550,
+        "connectors": {
+          "PCIe8": 1
+        },
+        "outputs": [
+          {
+            "id": "DP1",
+            "connection": "DP"
+          },
+          {
+            "id": "DP2",
+            "connection": "DP"
+          },
+          {
+            "id": "DP3",
+            "connection": "DP"
+          },
+          {
+            "id": "HDMI1",
+            "connection": "HDMI",
+            "modes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "p11-ad2dd5e9-dimensions",
+      "subjectId": "opendb-ad2dd5e9-8853-49cb-857e-f1d80e3a5d13",
+      "manufacturer": "MSI",
+      "model": "MSI VENTUS 2X OC GeForce RTX 5070 12GB GDDR7",
+      "partNumber": "4711377308229",
+      "url": "https://www.msi.com/Graphics-Card/GeForce-RTX-5070-12G-VENTUS-2X-OC/Specification",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "gpuDimensions": {
+          "lengthMm": 236,
+          "heightMm": 126,
+          "widthMm": 50
+        }
+      }
+    },
+    {
+      "id": "p11-6224e208-mechanical",
+      "subjectId": "opendb-6224e208-9084-4369-9f23-dc1d2b5c6a52",
+      "manufacturer": "ASUS",
+      "model": "Asus Prime AP201 Micro ATX Mini Tower Black Tempered Glass",
+      "partNumber": "90DC00G0-B39010",
+      "url": "https://www.asus.com/motherboards-components/cases/prime/asus-prime-ap201-tempered-glass-microatx-case/techspec/",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "gpuClearanceMm": 338,
+        "coolerClearanceMm": 170,
+        "frontUsbHeaders": ["USB 3.2 Gen 2 Type-C", "USB 3.2 Gen 1"],
+        "fanPositions": [
+          {
+            "id": "top-1",
+            "sizesMm": [120, 140]
+          },
+          {
+            "id": "top-2",
+            "sizesMm": [120, 140]
+          },
+          {
+            "id": "top-3",
+            "sizesMm": [120]
+          }
+        ]
+      }
+    },
+    {
+      "id": "p11-92016302-mechanical",
+      "subjectId": "opendb-92016302-a0a0-4da0-b48f-bf8d157785f8",
+      "manufacturer": "Fractal Design",
+      "model": "Fractal Design Pop Mini Air Micro ATX Mid Tower Black Tempered Glass Side Panel",
+      "partNumber": "FD-C-POR1M-06",
+      "url": "https://www.fractal-design.com/products/cases/pop-series/pop-mini-air/pop-mini-air-rgb-black-tg-clear-tint/",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "gpuClearanceMm": 365,
+        "coolerClearanceMm": 170,
+        "psuClearanceMm": 150,
+        "rearExpansionSlots": 4,
+        "fanPositions": [
+          {
+            "id": "top-1",
+            "sizesMm": [120, 140]
+          },
+          {
+            "id": "top-2",
+            "sizesMm": [120]
+          }
+        ]
+      }
+    },
+    {
+      "id": "p11-901dd0ed-cables",
+      "subjectId": "opendb-901dd0ed-7684-41ca-85ba-e887401aaf33",
+      "manufacturer": "be quiet!",
+      "model": "be quiet! Pure Power 12 Black 650W Non-Modular 80+ Gold Certified",
+      "partNumber": "BP002",
+      "url": "https://www.bequiet.com/de-de/products/pure-power-12-650w",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "connectors": {
+          "ATX24": 1,
+          "EPS8": 1,
+          "EPS4": 1,
+          "PCIe8": 2,
+          "12V-2x6": 1,
+          "SATA": 5
+        }
+      }
+    },
+    {
+      "id": "p11-eebdf290-storage",
+      "subjectId": "opendb-eebdf290-b1af-4432-ab43-e66b6afbe752",
+      "manufacturer": "Western Digital",
+      "model": "Western Digital Black SN770 1TB SSD M.2-2280 PCIe 4.0 X4 NVMe",
+      "partNumber": "WDS100T3X0E",
+      "url": "https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-ssd/product-brief-wd-black-sn770-nvme-ssd.pdf",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "storageLengthMm": 80,
+        "storageKey": "M"
+      }
+    },
+    {
+      "id": "p11-912ddf9f-native-profile",
+      "subjectId": "opendb-912ddf9f-66c0-4e8a-88ac-4a978479bddf",
+      "manufacturer": "Kingston",
+      "model": "Kingston FURY Beast 32GB (2x16GB) DDR5 6000 CL30 Black",
+      "partNumber": "KF560C30BBEAK2-32",
+      "url": "https://www.kingston.com/datasheets/KF560C30BBEAK2-32.pdf",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "memoryProfiles": ["EXPO", "XMP"]
+      }
+    },
+    {
+      "id": "p11-dtc141-linux-pen",
+      "subjectId": "wacom-one-14-dtc141",
+      "manufacturer": "Wacom",
+      "model": "Wacom One 14 DTC141",
+      "partNumber": "DTC141",
+      "url": "https://github.com/linuxwacom/input-wacom/wiki/Device-IDs",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware support facts only.",
+      "status": "reviewed",
+      "firmwareOrDriver": "USB 056a:040f pen sensor. Check libwacom 2.17.0 or later separately.",
+      "facts": {
+        "osSupport": [
+          {
+            "family": "linux",
+            "state": "native",
+            "minKernel": "4.11",
+            "minDriver": "2.17.0",
+            "limits": "Pen sensor only. Desktop mapping and application support require confirmation."
+          }
+        ]
+      }
+    },
+    {
+      "id": "p11-dell-p2422h-inputs",
+      "subjectId": "dell-p2422h",
+      "manufacturer": "Dell",
+      "model": "P2422H",
+      "partNumber": "P2422H",
+      "url": "https://www.dell.com/support/kbdoc/en-us/000187780/dell-p2422h-monitor-usage-and-troubleshooting-guide",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts only.",
+      "status": "reviewed",
+      "facts": {
+        "peripheral": {
+          "name": "Dell P2422H",
+          "display": true,
+          "screen": {
+            "width": 1920,
+            "height": 1080,
+            "hz": 60
+          },
+          "modes": [
+            {
+              "connection": "HDMI",
+              "usbData": "none",
+              "externalPower": true
+            },
+            {
+              "connection": "DP",
+              "usbData": "none",
+              "externalPower": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "p11-startech-pexusb3s44v-controller",
+      "subjectId": "startech-pexusb3s44v",
+      "manufacturer": "StarTech",
+      "model": "PEXUSB3S44V",
+      "partNumber": "PEXUSB3S44V",
+      "url": "https://www.startech.com/en-us/products/pexusb3s44v",
+      "retrievedAt": "2026-12-29T13:40:00Z",
+      "reviewedAt": "2026-12-29T13:40:00Z",
+      "license": "Individual hardware facts only.",
+      "status": "reviewed",
+      "facts": {
+        "controllers": [
+          {
+            "kind": "usb",
+            "model": "PEXUSB3S44V"
+          }
+        ]
+      }
+    }
+  ]
+}
