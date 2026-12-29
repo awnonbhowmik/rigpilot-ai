@@ -5,7 +5,7 @@ import type { PrivateStore } from "@/lib/retailers/quota";
 import { TrackingError } from "@/lib/tracking/errors";
 import { benchmarkSchema, componentSchema } from "@/schemas/domain";
 import type { Benchmark } from "@/types/domain";
-import { optimizerParts } from "@/lib/catalog/optimizer-pool";
+import { curatedParts } from "@/lib/catalog/curated";
 import { aggregate } from "./statistics";
 import {
   privatePerformance,
@@ -166,7 +166,7 @@ function ownerMeasurement(
 async function checkIdentities(db: CatalogSqlReader, system: SystemProfile) {
   for (const identity of [system.cpu, system.gpu]) {
     if (!identity?.catalogId) continue;
-    const pinned = optimizerParts.find(({ id }) => id === identity.catalogId);
+    const pinned = curatedParts.find(({ id }) => id === identity.catalogId);
     const [row] = pinned
       ? []
       : await db.query<{ specification: unknown }>(

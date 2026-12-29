@@ -29,26 +29,32 @@ export function AppShell({
 }) {
   useOwnerSessionGuard(owner);
   const pathname = usePathname();
+  const catalogPage =
+    pathname === "/catalog" || pathname.startsWith("/catalog/");
   const ownerArea =
     owner &&
-    [
-      "/dashboard",
-      "/builds",
-      "/inventory",
-      "/purchases",
-      "/watchlist",
-      "/notifications",
-      "/workspace-data",
-      "/optimizer",
-      "/systems",
-      "/upgrade",
-      "/ownership",
-      "/benchmarks",
-      "/deals",
-      "/builder/manual",
-      "/settings",
-    ].includes(pathname);
-  const active = allLinks.find(({ href }) => href === pathname) ?? allLinks[0];
+    (catalogPage ||
+      [
+        "/dashboard",
+        "/builds",
+        "/inventory",
+        "/purchases",
+        "/watchlist",
+        "/notifications",
+        "/workspace-data",
+        "/optimizer",
+        "/systems",
+        "/upgrade",
+        "/ownership",
+        "/benchmarks",
+        "/deals",
+        "/builder/manual",
+        "/settings",
+      ].includes(pathname));
+  const active =
+    allLinks.find(({ href }) => href === pathname) ??
+    allLinks.find(({ href }) => catalogPage && href === "/catalog") ??
+    allLinks[0];
   const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState("");
   const searchDialog = useRef<HTMLDialogElement>(null);
@@ -180,7 +186,7 @@ export function AppShell({
                   key={href}
                   href={href}
                   className="nav-link"
-                  aria-current={pathname === href ? "page" : undefined}
+                  aria-current={active.href === href ? "page" : undefined}
                   onClick={mobileOpen ? closeDrawer : undefined}
                 >
                   <Icon size={17} strokeWidth={1.8} />

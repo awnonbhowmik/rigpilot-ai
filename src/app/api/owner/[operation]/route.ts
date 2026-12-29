@@ -1,3 +1,4 @@
+import { hintsFromParams } from "@/lib/catalog/candidate-selection";
 import type { z } from "zod";
 import { authSettings, getOwner, sameOrigin } from "@/lib/auth/auth.server";
 import { createPostgresCatalog } from "@/lib/catalog/sql-reader";
@@ -70,10 +71,8 @@ async function handle(request: Request, route: Route) {
     if (request.method === "GET") {
       if (operation === "optimizer-catalog") {
         const query = new URL(request.url).searchParams;
-        const hints = parse(candidateHints, {
-          socket: query.get("socket") ?? undefined,
-          cuda: query.get("cuda") === "true",
-        });
+        if (query.size > 12) throw new RetailerError("invalid");
+        const hints = parse(candidateHints, hintsFromParams(query));
         return answer({ items: await importedCandidates(db, hints) });
       }
       if (operation === "settings")

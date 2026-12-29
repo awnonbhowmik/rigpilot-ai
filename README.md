@@ -2,15 +2,15 @@
 
 RigPilot AI is a personal PC planning workspace designed to run at zero recurring subscription cost. It helps organize budgets, planned components, retailer preferences, and compatibility evidence for gaming, development, Linux, AI/ML, office, NAS, and general-purpose systems.
 
-RigPilot includes a [Hardware Catalog](docs/architecture/hardware-catalog.md) with 24 attributed real parts, separate fictional fixtures, and an optional Neon-backed catalog. Search and filter parts, inspect their technical specifications and source, and assemble a browser-local Manual Builder draft. The [Compatibility Checker](docs/architecture/hardware-compatibility.md) evaluates quantities, BIOS, memory, storage, expansion, power, fit, cooling, OS/CUDA and displays against versioned evidence. Manual Builder shows findings and replacement choices, and the catalog can filter the current page against the draft. An optional owner-only workspace searches approved retailers and lets the owner apply an offer or enter a price manually. Shipping, seller and price evidence retain their original uncertainty.
+RigPilot includes a [Hardware Catalog](docs/architecture/hardware-catalog.md) with 632 attributed real parts across eight categories, separate fictional fixtures, and an optional Neon-backed catalog. Search by model or part number, filter specifications, compare variants, and assemble a browser-local Manual Builder draft. The [Compatibility Checker](docs/architecture/hardware-compatibility.md) evaluates quantities, BIOS, memory, storage, expansion, power, fit, cooling, OS/CUDA and displays against versioned evidence. Manual Builder shows findings and replacement choices, and the catalog can filter the current page against the draft. An optional owner-only workspace searches approved retailers and lets the owner apply an offer or enter a price manually. Shipping, seller and price evidence retain their original uncertainty.
 
 Public visitors see the demonstration dashboard. The signed-in owner sees saved builds, buying progress, inventory, watches, and quota status. The [AI Builder](docs/architecture/ai-requirements.md) interprets build requests in the browser, then lets users edit and confirm compatibility requirements. The default deployment and public Deal Finder remain credential-free. See [owner and retailer setup](docs/architecture/retailer-search.md) for the optional live workspace.
 
 Optional Ollama inference uses a signed-in, loopback development session. Gemini is disabled for this personal application under the current provider terms. See the [configuration and privacy guide](docs/architecture/ai-requirements.md) for local setup and the cloud policy.
 
-The [Build Optimizer](docs/architecture/build-optimization.md) generates bounded configurations from a confirmed brief. Its separate 131-part pool loads on demand. Compare up to three results and apply a reviewed configuration to Manual Builder. Existing owner controls govern optional live quote discovery.
+The [Build Optimizer](docs/architecture/build-optimization.md) generates bounded configurations from a confirmed brief. It starts with a 131-part baseline and expands it with a bounded, workload-aware shortlist on demand. Compare up to three results and apply a reviewed configuration to Manual Builder. Existing owner controls govern optional live quote discovery.
 
-The [private tracking workspace](docs/architecture/private-tracking.md) connects saved build revisions, inventory allocations, purchase accounting, price history and opt-in alerts. Manual Builder, Build Optimizer, and the 131-part optimizer catalog can feed the workspace. Production needs the owner database migration and runtime grants.
+The [private tracking workspace](docs/architecture/private-tracking.md) connects saved build revisions, inventory allocations, purchase accounting, price history and opt-in alerts. Manual Builder, Build Optimizer, and exact catalog products can feed the workspace. Production needs the owner database migration and runtime grants.
 
 The [Benchmark Explorer, Upgrade Advisor and ownership calculator](docs/architecture/performance-ownership.md) use versioned rendering evidence and disclosed energy inputs. The signed-in owner can save existing systems, record local measurements, and compare proposed changes without publishing personal data.
 
@@ -35,7 +35,7 @@ Open [http://localhost:3000](http://localhost:3000). Environment setup is option
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | Setting                                                                                   | Purpose                                                                                          |
 | ---                                                                                       | ---                                                                                              |
-| `CATALOG_BACKEND`, `DATABASE_URL`                                                         | Public catalog source. The default uses the credential-free sample.                              |
+| `CATALOG_BACKEND`, `DATABASE_URL`                                                         | Public catalog source. The default uses the credential-free 632-part catalog.                    |
 | `DATABASE_ADMIN_URL`                                                                      | Administrative migrations and catalog imports. Keep out of Netlify.                              |
 | `AUTH_BASE_URL`, `AUTH_SECRET`, `OWNER_GITHUB_ID`                                         | Owner OAuth origin, private auth secret, and immutable GitHub account ID.                        |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`                                                | Dedicated GitHub OAuth App credentials.                                                          |
@@ -60,9 +60,11 @@ For browser tests, first run `npx playwright install chromium` and `npm run buil
 
 With the reviewed source checkout, use `npm run catalog:dry-run` to validate it. Run `npm run db:local` to migrate embedded PostgreSQL, then `npm run catalog:import -- --local` and `npm run catalog:stats -- --local`. For Neon, select a Free project and use a separate owner connection for `npm run db:migrate` and `npm run catalog:import`. For a measured full administrative import and its storage cost, see the [Phase 6 catalog guide](docs/architecture/phase-6-catalog-readiness.md). Full source, migration, recovery and reader-role instructions are in the [catalog operations guide](docs/architecture/hardware-catalog.md).
 
+See the [Phase 10 verification report](docs/architecture/catalog-modernization.md) for navigation, benchmark and pricing rules, screenshots, and measured performance.
+
 ## Git and CI
 
-The GitHub repository is `awnonbhowmik/rigpilot-ai`, with default branch `main` and remote `origin`. Use branches and pull requests for ongoing development. The CI workflow runs formatting, lint, types, unit and integration tests, and a production build on pushes and pull requests targeting `main`. CI uses npm caching and read-only repository permissions. Browser tests run on demand to conserve CI minutes.
+The GitHub repository is `awnonbhowmik/rigpilot-ai`, with default branch `main` and remote `origin`. Use branches and pull requests for ongoing development. The CI workflow runs formatting, lint, types, unit and integration tests, and a production build on pushes and pull requests targeting `main`. CI uses npm caching and read-only repository permissions. CI runs selected public browser tests. The full public suite and the disposable authenticated suite can also run on demand.
 
 ## Production setup and release readiness
 

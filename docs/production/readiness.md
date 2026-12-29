@@ -52,3 +52,7 @@ Staging and production still need hosted connection and access verification, acc
 One local Chromium run against the optimized Webpack server used fresh pages for each route. Document loads were 138–274 ms, TTFB was 9–68 ms, and encoded JavaScript was 197–342 KiB across Dashboard, Catalog, Benchmark Explorer and Optimizer. The small optimizer fixture reached visible results in 259 ms and used 15.5 MiB of page JavaScript heap. The authenticated local readiness request took 105 ms, including routing and local PostgreSQL. These measurements describe a local run. They do not estimate hosted function duration or production traffic.
 
 The viewport sweep found overflow at 768 px with the persistent sidebar. The drawer now covers tablet widths, with a regression check on Catalog, Optimizer, Build Comparison and Ownership. The settings axe check exercises both themes at phone width. Review remaining pages with assistive technology during owner rollout.
+
+## Phase 10 hardware discovery
+
+The credential-free catalog now includes 632 real parts. Use the [Phase 10 verification report](../architecture/catalog-modernization.md) to review the catalog and the deployment evidence independently of the hosted owner activation gates above. Phase 10 requires no additional schema change or provider subscription.

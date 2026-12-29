@@ -82,12 +82,15 @@ test("add a real CPU from a category search and show user-entered evidence", asy
   await page.goto("/builder/manual");
   await page
     .getByRole("region", { name: "Processor" })
-    .getByRole("link", { name: "Search catalog" })
+    .getByRole("link", { name: "Choose Component" })
     .click();
   await page
     .getByRole("link", { name: "Specifications for AMD Ryzen 5 7600" })
     .click();
-  await page.getByRole("button", { name: "Add to Build" }).click();
+  await expect(
+    page.getByRole("heading", { name: "AMD Ryzen 5 7600", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Add to Build", exact: true }).click();
   await expect(
     page
       .getByRole("region", { name: "Processor" })

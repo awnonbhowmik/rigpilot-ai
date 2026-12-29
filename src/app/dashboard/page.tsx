@@ -3,15 +3,11 @@ import { getOwner } from "@/lib/auth/auth.server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  Activity,
   ArrowRight,
-  Boxes,
   ChevronRight,
   CircuitBoard,
   DollarSign,
-  Plus,
   ShieldCheck,
-  Sparkles,
   Tag,
   Wallet,
   Zap,
@@ -23,51 +19,10 @@ import { PageHeading } from "@/components/layout/page-heading";
 import { BudgetChart } from "@/components/dashboard/budget-chart";
 import { BuildList } from "@/components/dashboard/build-list";
 import { DealList } from "@/components/dashboard/deal-list";
-import {
-  budgetItems,
-  budgetRemaining,
-  demoBudget,
-  demoBuilds,
-  demoDeals,
-} from "@/config/demo";
+import { budgetItems, budgetRemaining, demoBudget } from "@/config/demo";
 import { formatCents } from "@/lib/validation/money";
 
 export const metadata: Metadata = { title: "Dashboard" };
-
-const stats = [
-  {
-    name: "Active build budget",
-    value: formatCents(demoBudget.budgetCents, true),
-    detail: `${formatCents(budgetRemaining)} remaining`,
-    icon: Wallet,
-    tone: "accent",
-    href: "#budget",
-  },
-  {
-    name: "Saved builds",
-    value: demoBuilds.length,
-    detail: "1 sample compatible",
-    icon: Boxes,
-    tone: "blue",
-    href: "#builds",
-  },
-  {
-    name: "Recent deals",
-    value: demoDeals.length,
-    detail: "Sample retailer offers",
-    icon: Tag,
-    tone: "green",
-    href: "#deals",
-  },
-  {
-    name: "Provider requests",
-    value: "0",
-    detail: "Live providers disabled",
-    icon: Activity,
-    tone: "amber",
-    href: "#usage",
-  },
-];
 
 export default async function Dashboard() {
   if (await getOwner())
@@ -84,49 +39,30 @@ export default async function Dashboard() {
     <>
       <PageHeading
         title="Dashboard"
-        description="An overview of your builds, budget, and tracked hardware."
-        actions={
+        description="Your PC building workspace."
+      />
+      <section className="dashboard-start" aria-labelledby="hero-title">
+        <div>
+          <h2 id="hero-title">Plan your next PC</h2>
+          <p>Pick your parts, check compatibility, and track what you spend.</p>
+        </div>
+        <div className="part-actions">
           <Button asChild>
             <Link href="/builder">
-              <Plus size={17} /> New build
+              Build a PC <ArrowRight size={17} />
             </Link>
           </Button>
-        }
-      />
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-content">
-          <div className="hero-kicker">
-            <Sparkles size={15} /> AI Build Planner
-          </div>
-          <h2 id="hero-title">Build your next PC.</h2>
-          <p>
-            Describe what you need and set your budget. See how RigPilot turns
-            your requirements into a build brief.
-          </p>
-          <div className="hero-actions">
-            <Button asChild>
-              <Link href="/builder">
-                Open AI Builder <ArrowRight size={17} />
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/builder/manual">Manual Builder</Link>
-            </Button>
-          </div>
+          <Button asChild variant="outline">
+            <Link href="/catalog">Browse Hardware</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/deals">Find Deals</Link>
+          </Button>
+          <Button asChild variant="ghost">
+            <Link href="/builder/manual">Resume My Build</Link>
+          </Button>
         </div>
       </section>
-      <div className="stat-grid">
-        {stats.map(({ name, value, detail, icon: Icon, tone, href }) => (
-          <Link className="stat-card" key={name} href={href}>
-            <span className={`tile tile-${tone}`}>
-              <Icon size={18} strokeWidth={1.85} />
-            </span>
-            <span className="stat-name">{name}</span>
-            <strong className="stat-value">{value}</strong>
-            <span className="stat-detail">{detail}</span>
-          </Link>
-        ))}
-      </div>
       <div className="dashboard-grid">
         <Card
           className="dashboard-panel"

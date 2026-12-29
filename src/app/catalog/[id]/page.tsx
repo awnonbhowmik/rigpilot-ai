@@ -6,7 +6,6 @@ import { getOwner } from "@/lib/auth/auth.server";
 import { catalogFor } from "@/lib/catalog/catalog.server";
 import { categoryLabels } from "@/lib/catalog/categories";
 import { catalogIdSchema } from "@/schemas/catalog";
-import { PageHeading } from "@/components/layout/page-heading";
 import { EmptyState } from "@/components/layout/empty-state";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,10 +15,22 @@ import {
   SourceBadge,
   SourceDate,
 } from "@/components/catalog/source-info";
-import { AddToBuild } from "@/components/builder/add-to-build";
+import { PartVisual } from "@/components/catalog/part-visual";
+import {
+  ComparePart,
+  CompareTray,
+} from "@/components/catalog/compare-selection";
+import { ProductPurchase } from "@/components/catalog/product-purchase";
+import { catalogURL } from "@/lib/catalog/links";
+import {
+  fold,
+  hardwarePlatform,
+  keySpecs,
+  productFamily,
+} from "@/lib/catalog/discovery";
+import { benchmarkLabel } from "@/lib/performance/comparison";
 
 export const metadata: Metadata = { title: "Hardware Specifications" };
-
 export default async function PartDetails({
   params,
   searchParams,
@@ -29,150 +40,190 @@ export default async function PartDetails({
 }) {
   const id = catalogIdSchema.safeParse((await params).id);
   if (!id.success) notFound();
+  const search = await searchParams;
+  const replace = catalogIdSchema.safeParse(search.replace).data;
   const view =
-    (await searchParams).source === "demo" || id.data.startsWith("demo-")
+    search.source === "demo" || id.data.startsWith("demo-")
       ? "demo"
       : "hardware";
   const provider = catalogFor(view);
-  let part;
-  try {
-    part = await provider.get(id.data);
-    if (!part && view === "hardware")
-      part = await catalogFor("optimizer").get(id.data);
-  } catch {
+  const part = await provider.get(id.data).catch(() => undefined);
+  if (part === undefined)
     return (
       <EmptyState
         icon={CircleAlert}
         title="Part details temporarily unavailable"
-        description="Please try again or browse the demo catalog."
+        description="Try again or return to the catalog."
         action={
           <Button asChild>
-            <Link href="/catalog?source=demo">Browse demo fixtures</Link>
+            <Link href="/catalog">Browse hardware</Link>
           </Button>
         }
       />
     );
-  }
   if (!part) notFound();
-  const evidence =
-    part.source.mode === "external" && ["cpu", "gpu"].includes(part.kind)
-      ? await provider.getBenchmarks(part.id).catch(() => [])
-      : [];
-  const owner = part.source.mode === "external" && Boolean(await getOwner());
-
+  const family = productFamily(part);
+  const platform = hardwarePlatform(part);
+  const real = part.source.mode === "external";
+  const [evidence, owner, related] = await Promise.all([
+    real && ["cpu", "gpu"].includes(part.kind)
+      ? provider.getBenchmarks(part.id).catch(() => [])
+      : [],
+    real ? getOwner().then(Boolean) : false,
+    real && family
+      ? provider.search({ name: family, kind: part.kind }).catch(() => [])
+      : [],
+  ]);
+  const variants = related
+    .filter(
+      (item) =>
+        item.id !== part.id &&
+        fold(productFamily(item) ?? "") === fold(family ?? "") &&
+        hardwarePlatform(item) === platform,
+    )
+    .slice(0, 4);
   return (
-    <>
+    <div className="hardware-catalog product-detail">
       <Link
-        href={`/catalog?kind=${part.kind}${view === "demo" ? "&source=demo" : ""}`}
+        href={catalogURL({
+          kind: part.kind,
+          source: view,
+          replace,
+          pick: replace ? "replace" : undefined,
+        })}
         className="section-link catalog-back"
       >
-        <ArrowLeft size={15} /> Back to catalog
+        <ArrowLeft size={16} /> Back to catalog
       </Link>
-      <PageHeading
-        title={part.name}
-        description={categoryLabels[part.kind]}
-        actions={
-          <div className="draft-controls">
-            {owner && (
-              <Button asChild size="sm" variant="outline">
-                <Link prefetch={false} href={`/deals?component=${part.id}`}>
-                  Find retailer offers
-                </Link>
-              </Button>
-            )}
-            <AddToBuild part={part} />
-            {owner &&
-              (["inventory", "watchlist", "purchases"] as const).map(
-                (page, index) => (
-                  <Button key={page} asChild size="sm" variant="outline">
-                    <Link prefetch={false} href={`/${page}?part=${part.id}`}>
-                      {
-                        ["Add to inventory", "Watch price", "Record purchase"][
-                          index
-                        ]
-                      }
-                    </Link>
-                  </Button>
-                ),
-              )}
+      <div className="product-detail-hero">
+        <PartVisual kind={part.kind} part={part} />
+        <header>
+          <p className="hardware-product-brand">
+            {part.manufacturer ?? categoryLabels[part.kind]}{" "}
+            {platform && `· ${platform}`}
+          </p>
+          <h1>{part.name}</h1>
+          <p className="hardware-product-specs">
+            {keySpecs(part).join(" · ") || "Specifications incomplete"}
+          </p>
+          <div className="part-actions">
+            {!real && <SourceBadge part={part} />}{" "}
+            {real && <ComparePart part={part} />}
           </div>
-        }
-      />
-      <div className="feature-grid">
-        <Card className="feature-card">
-          <h2>Technical specifications</h2>
-          <SpecList part={part} />
-        </Card>
-        <Card className="feature-card feature-output">
-          <h2>Product and source</h2>
-          <SourceBadge part={part} />
-          <dl className="detail-list">
-            <div>
-              <dt>Manufacturer</dt>
-              <dd>{part.manufacturer ?? "Unknown"}</dd>
-            </div>
-            <div>
-              <dt>Model</dt>
-              <dd>{part.model ?? "Unknown"}</dd>
-            </div>
-            <div>
-              <dt>Source model numbers</dt>
-              <dd>{part.modelNumbers?.join(", ") ?? "Unknown"}</dd>
-            </div>
-            <div>
-              <dt>Release year</dt>
-              <dd>{part.releaseYear ?? "Unknown"}</dd>
-            </div>
-            <div>
-              <dt>Dataset revision</dt>
-              <dd>{part.source.revision?.slice(0, 12) ?? "Demo fixture"}</dd>
-            </div>
-            <div>
-              <dt>Retrieved</dt>
-              <dd>
-                <SourceDate date={part.source.retrievedAt} />
-              </dd>
-            </div>
-            <div>
-              <dt>Source review</dt>
-              <dd>
-                {part.source.verifiedAt ? (
-                  <SourceDate date={part.source.verifiedAt} />
-                ) : (
-                  "Unverified"
-                )}
-              </dd>
-            </div>
-          </dl>
-          <div className="catalog-external">
-            {part.productUrl && (
-              <a className="section-link" href={part.productUrl}>
-                Manufacturer information <ExternalLink size={14} />
-              </a>
-            )}
-            {part.source.url && (
-              <a className="section-link" href={part.source.url}>
-                Pinned source record <ExternalLink size={14} />
-              </a>
-            )}
-          </div>
-        </Card>
-      </div>
-      {part.source.mode === "external" &&
-        ["cpu", "gpu"].includes(part.kind) && (
-          <Card className="feature-card">
-            <h2>Benchmark evidence</h2>
-            <p>
-              {evidence && evidence.length
-                ? `${evidence.length} published rendering cohorts for this processor identity.`
-                : "No eligible benchmark aggregates are available for this model."}
+          {part.productImage && (
+            <p className="muted">
+              Image credit {part.productImage.credit} ·{" "}
+              {part.productImage.license} ·{" "}
+              <a href={part.productImage.source}>Source</a>
             </p>
-            <Button asChild variant="outline">
-              <Link href="/benchmarks">Explore benchmarks</Link>
-            </Button>
+          )}
+        </header>
+      </div>
+      <div className="feature-grid product-detail-grid">
+        <div className="product-detail-panels">
+          <Card className="feature-card">
+            <h2>Technical specifications</h2>
+            <SpecList part={part} />
           </Card>
-        )}
-      {part.source.mode === "external" && <CatalogAttribution />}
-    </>
+          {variants.length > 0 && (
+            <Card className="feature-card">
+              <h2>Related models</h2>
+              <p className="muted">
+                The same family can have different dimensions, power
+                requirements, or capacities.
+              </p>
+              <ul className="product-related">
+                {variants.map((item) => (
+                  <li key={item.id}>
+                    <Link href={`/catalog/${item.id}`}>{item.name}</Link>
+                    <small>{keySpecs(item).join(" · ")}</small>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+          {real && ["cpu", "gpu"].includes(part.kind) && (
+            <Card className="feature-card">
+              <h2>Benchmark evidence</h2>
+              {evidence.length ? (
+                <ul className="product-related">
+                  {evidence.map((item) => (
+                    <li key={item.source.reference}>
+                      {benchmarkLabel(item)}
+                      <small>
+                        {item.score.toLocaleString(undefined, {
+                          maximumFractionDigits: 2,
+                        })}{" "}
+                        {item.unit} ·{" "}
+                        {item.evidence?.distribution.count ?? "Unknown"}{" "}
+                        observations
+                      </small>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>
+                  No eligible benchmark aggregates are available for this model.
+                </p>
+              )}
+              <Button asChild variant="outline">
+                <Link href="/benchmarks">Explore benchmarks</Link>
+              </Button>
+            </Card>
+          )}
+          <Card className="feature-card">
+            <h2>Product and source</h2>
+            <details>
+              <summary>Product identifiers and provenance</summary>
+              <dl className="detail-list">
+                <div>
+                  <dt>Manufacturer</dt>
+                  <dd>{part.manufacturer ?? "Unknown"}</dd>
+                </div>
+                <div>
+                  <dt>Model</dt>
+                  <dd>{part.model ?? "Unknown"}</dd>
+                </div>
+                <div>
+                  <dt>Source model numbers</dt>
+                  <dd>{part.modelNumbers?.join(", ") ?? "Unknown"}</dd>
+                </div>
+                <div>
+                  <dt>Release year</dt>
+                  <dd>{part.releaseYear ?? "Unknown"}</dd>
+                </div>
+                <div>
+                  <dt>Dataset revision</dt>
+                  <dd>
+                    {part.source.revision?.slice(0, 12) ?? "Demo fixture"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Retrieved</dt>
+                  <dd>
+                    <SourceDate date={part.source.retrievedAt} />
+                  </dd>
+                </div>
+              </dl>
+            </details>
+            <div className="catalog-external">
+              {part.productUrl && (
+                <a className="section-link" href={part.productUrl}>
+                  Manufacturer information <ExternalLink size={14} />
+                </a>
+              )}
+              {part.source.url && (
+                <a className="section-link" href={part.source.url}>
+                  Pinned source record <ExternalLink size={14} />
+                </a>
+              )}
+            </div>
+          </Card>
+        </div>
+        <ProductPurchase part={part} owner={owner} replace={replace} />
+      </div>
+      <CompareTray />
+      {real && <CatalogAttribution />}
+    </div>
   );
 }

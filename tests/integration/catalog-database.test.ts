@@ -5,6 +5,7 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { catalogSearchSchema } from "@/schemas/catalog";
 import { createPostgresCatalog } from "@/lib/catalog/sql-reader";
+import { importedCandidates } from "@/lib/catalog/candidates.server";
 import { localAdmin } from "../../scripts/catalog/database";
 import { importCatalog } from "../../scripts/catalog/store";
 
@@ -101,7 +102,10 @@ it("applies migrations, safely replays imports and queries filtered PostgreSQL r
             }
           : {
               opendb_id: "ad2dd5e9-8853-49cb-857e-f1d80e3a5d13",
-              metadata: { name: "Example GPU" },
+              metadata: {
+                name: "Example GPU",
+                manufacturer: "Reference board",
+              },
               memory: 12,
             },
       ),
@@ -120,4 +124,39 @@ it("applies migrations, safely replays imports and queries filtered PostgreSQL r
   ).toEqual(["Example Cooler"]);
   expect((await browse({ pageSize: "2" })).hasNext).toBe(true);
   expect((await browse({ pageSize: "2", page: "2" })).items).toHaveLength(1);
+  expect(
+    (
+      await browse({
+        kind: "gpu",
+        sort: "relevance",
+        name: "example-gpu",
+        filters: {
+          memoryGiB: { min: 12, max: 16 },
+          manufacturer: { values: ["Reference board", "Another board"] },
+        },
+      })
+    ).items.map(({ name }) => name),
+  ).toEqual(["Example GPU"]);
+  expect(
+    (
+      await browse({
+        kind: "cooling",
+        filters: { supportedSockets: { values: ["AM4", "AM5"] } },
+      })
+    ).items,
+  ).toHaveLength(1);
+  const eligible = await importedCandidates(db, {
+    socket: "LGA 1700",
+    vram: 12,
+    cuda: true,
+    workload: "development",
+  });
+  expect(eligible.map(({ name }) => name)).toEqual(
+    expect.arrayContaining(["Updated CPU", "Example GPU", "Example Cooler"]),
+  );
+  expect(
+    (await importedCandidates(db, { vram: 16 })).some(
+      ({ kind }) => kind === "gpu",
+    ),
+  ).toBe(false);
 });

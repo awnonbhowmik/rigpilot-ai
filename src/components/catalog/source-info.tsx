@@ -33,7 +33,7 @@ export function CatalogAttribution() {
           <code>{manifest.revision.slice(0, 12)}</code>
         </a>{" "}
         · <a href="/catalog-data/UPSTREAM-NOTICE.md">Upstream notice</a> ·{" "}
-        <a href="/catalog-data/sample.json">Normalized sample</a>
+        <a href="/catalog-data/discovery.json">Curated specifications</a>
       </p>
     </aside>
   );

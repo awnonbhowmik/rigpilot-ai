@@ -26,9 +26,22 @@ test("generates unpriced builds from the reviewed Ubuntu brief and compares the 
   await expect(
     page.getByText("4 regular · 1 peripheral devices"),
   ).toBeVisible();
+  const shortlist = page.waitForResponse(
+    (response) =>
+      response.url().includes("/api/catalog/candidates?") && response.ok(),
+  );
   await page
     .getByRole("button", { name: "Generate builds", exact: true })
     .click();
+  const response = await shortlist;
+  expect(new URL(response.url()).searchParams.get("cuda")).toBe("true");
+  const { items } = (await response.json()) as {
+    items: { kind: string; cuda?: boolean; gpuManufacturer?: string }[];
+  };
+  expect(items.length).toBeLessThanOrEqual(128);
+  const gpus = items.filter(({ kind }) => kind === "gpu");
+  expect(gpus[0]?.gpuManufacturer).toBe("NVIDIA");
+  expect(gpus.every(({ cuda }) => cuda !== false)).toBe(true);
   await expect(
     page.getByRole("heading", { name: "Search results" }),
   ).toBeVisible({ timeout: 15_000 });

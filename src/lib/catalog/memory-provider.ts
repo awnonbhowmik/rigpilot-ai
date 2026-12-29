@@ -2,6 +2,13 @@ import { componentSchema } from "@/schemas/domain";
 import { bundledBenchmarks } from "@/lib/performance/bundled";
 import { catalogSearchSchema } from "@/schemas/catalog";
 import { normalizeSearch, normalizeSocket, specFilters } from "./categories";
+import {
+  capacityField,
+  facetValue,
+  matchesFacets,
+  searchRank,
+} from "./discovery";
+import { catalogCohort } from "./cohorts";
 import type { CatalogProvider } from "./provider";
 
 export function createMemoryCatalog(
@@ -15,7 +22,6 @@ export function createMemoryCatalog(
   const browse: CatalogProvider["browse"] = async (raw, signal) => {
     signal?.throwIfAborted();
     const query = catalogSearchSchema.parse(raw);
-    const needle = normalizeSearch(query.name);
     const category = components.filter(
       (part) => !query.kind || part.kind === query.kind,
     );
@@ -24,6 +30,12 @@ export function createMemoryCatalog(
     ]
       .sort()
       .slice(0, 50);
+    const ranks = new Map(
+      category.map((part) => [
+        part.id,
+        query.name ? searchRank(part, query.name) : 0,
+      ]),
+    );
     const matches = category.filter((part) => {
       if (
         query.manufacturer &&
@@ -31,18 +43,7 @@ export function createMemoryCatalog(
           normalizeSearch(query.manufacturer)
       )
         return false;
-      if (
-        needle &&
-        ![
-          part.name,
-          part.manufacturer,
-          part.model,
-          ...(part.modelNumbers ?? []),
-        ]
-          .map((text) => normalizeSearch(text ?? ""))
-          .join(" ")
-          .includes(needle)
-      )
+      if (ranks.get(part.id)! < 0 || !matchesFacets(part, query.filters))
         return false;
       if (!query.kind || !query.spec) return true;
       const spec = specFilters[query.kind];
@@ -66,6 +67,22 @@ export function createMemoryCatalog(
     });
     const order = (left: string, right: string) =>
       left < right ? -1 : left > right ? 1 : 0;
+    const cohort =
+      query.sort === "benchmark" &&
+      (await catalogCohort(query.kind, query.cohort));
+    const scores = new Map(
+      cohort
+        ? cohort.records.map(({ componentId, score }) => [componentId, score])
+        : [],
+    );
+    const ordinal = new Map(components.map(({ id }, index) => [id, index]));
+    function numeric(left: unknown, right: unknown, direction = -1) {
+      if (typeof left === "number" && typeof right === "number")
+        return (left - right) * direction;
+      return (
+        Number(typeof right === "number") - Number(typeof left === "number")
+      );
+    }
     matches.sort((left, right) => {
       const names = order(
         normalizeSearch(left.name),
@@ -76,6 +93,30 @@ export function createMemoryCatalog(
           Date.parse(right.source.retrievedAt) -
           Date.parse(left.source.retrievedAt);
         if (date) return date;
+      }
+      if (query.sort === "relevance") {
+        const rank = ranks.get(right.id)! - ranks.get(left.id)!;
+        if (rank || !query.name)
+          return rank || ordinal.get(left.id)! - ordinal.get(right.id)!;
+      }
+      if (query.sort === "release") {
+        const diff = numeric(left.releaseYear, right.releaseYear);
+        if (diff) return diff;
+      }
+      if (query.sort === "capacity" && query.kind) {
+        const key = capacityField[query.kind];
+        if (key) {
+          const diff = numeric(facetValue(left, key), facetValue(right, key));
+          if (diff) return diff;
+        }
+      }
+      if (cohort) {
+        const diff = numeric(
+          scores.get(left.id),
+          scores.get(right.id),
+          cohort.direction === "min" ? 1 : -1,
+        );
+        if (diff) return diff;
       }
       if (query.sort === "manufacturer") {
         const manufacturer = order(
@@ -95,6 +136,7 @@ export function createMemoryCatalog(
       manufacturers,
       page: query.page,
       hasNext: query.page < 100 && matches.length > start + query.pageSize,
+      total: matches.length,
     };
   };
   return {
