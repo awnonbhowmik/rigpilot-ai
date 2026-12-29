@@ -2,9 +2,12 @@ import { notFound } from "next/navigation";
 import {
   CatalogPageView,
   type SearchParams,
-} from "@/components/catalog/catalog-page";
-import { categoryNames, categorySlugs } from "@/lib/catalog/discovery";
-import { componentKinds } from "@/lib/catalog/categories";
+} from "@/features/catalog/catalog-page";
+import {
+  categoryNames,
+  categorySlugs,
+} from "@/features/catalog/model/discovery";
+import { componentKinds } from "@/features/catalog/model/categories";
 
 type Props = {
   params: Promise<{ kind: string }>;

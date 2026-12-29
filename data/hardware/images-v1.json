@@ -2,47 +2,47 @@
   {
     "id": "opendb-7564da71-725e-4a56-9d79-d80377b7a92f",
     "productImage": {
-      "path": "/catalog-data/images/ryzen-5-5600g.webp",
+      "path": "/hardware-images/ryzen-5-5600g.webp",
       "alt": "AMD Ryzen 5 5600G processor with its model and part number visible on the heat spreader",
       "width": 719,
       "height": 720,
       "source": "https://commons.wikimedia.org/wiki/File:AMD@7nm@Zen3@Cezanne@Ryzen_5_5600G@100-000000252_EF_2127SUS_9JP9827S10002_DSCx1.jpg",
       "license": "CC0-1.0",
       "credit": "FritzchensFritz via Wikimedia Commons",
-      "thumbnailPath": "/catalog-data/images/ryzen-5-5600g-thumb.webp"
+      "thumbnailPath": "/hardware-images/ryzen-5-5600g-thumb.webp"
     }
   },
   {
     "id": "opendb-6b03b443-7b22-491c-b301-7e2a285359df",
     "productImage": {
-      "path": "/catalog-data/images/ryzen-5-7600.webp",
+      "path": "/hardware-images/ryzen-5-7600.webp",
       "alt": "AMD Ryzen 5 7600 processor with its model visible on the heat spreader",
       "width": 720,
       "height": 720,
       "source": "https://commons.wikimedia.org/wiki/File:AMD@5nmCCD(6nmIOD)@Zen4@Raphael@Ryzen_5_7600@100-000001015_BQ_2246SUY_9LS4795W20142_DSCx01.jpg",
       "license": "CC0-1.0",
       "credit": "FritzchensFritz via Wikimedia Commons",
-      "thumbnailPath": "/catalog-data/images/ryzen-5-7600-thumb.webp"
+      "thumbnailPath": "/hardware-images/ryzen-5-7600-thumb.webp"
     }
   },
   {
     "id": "opendb-4dcfffec-423b-4052-8aca-db6c0f84bb43",
     "productImage": {
-      "path": "/catalog-data/images/ryzen-7-7800x3d.webp",
+      "path": "/hardware-images/ryzen-7-7800x3d.webp",
       "alt": "AMD Ryzen 7 7800X3D processor with its model visible on the heat spreader",
       "width": 720,
       "height": 720,
       "source": "https://commons.wikimedia.org/wiki/File:AMD@5nmCCD(6nmIOD)@Zen4@Raphael@Ryzen_7_7800X3D@100-000000910_BS_2312PGY_9LW3390030138_DSCx01.jpg",
       "license": "CC0-1.0",
       "credit": "FritzchensFritz via Wikimedia Commons",
-      "thumbnailPath": "/catalog-data/images/ryzen-7-7800x3d-thumb.webp"
+      "thumbnailPath": "/hardware-images/ryzen-7-7800x3d-thumb.webp"
     }
   },
   {
     "id": "opendb-88335ff6-ffb7-4410-87d0-2b28cf7b1008",
     "productImage": {
-      "path": "/catalog-data/images/ryzen-9-5900x.webp",
-      "thumbnailPath": "/catalog-data/images/ryzen-9-5900x-thumb.webp",
+      "path": "/hardware-images/ryzen-9-5900x.webp",
+      "thumbnailPath": "/hardware-images/ryzen-9-5900x-thumb.webp",
       "alt": "AMD Ryzen 9 5900X in its original tray with model and part number visible on the heat spreader",
       "width": 659,
       "height": 720,
@@ -55,8 +55,8 @@
   {
     "id": "opendb-19fbd8f2-a226-4b83-9e5d-683db638d337",
     "productImage": {
-      "path": "/catalog-data/images/intel-core-i5-12400f.webp",
-      "thumbnailPath": "/catalog-data/images/intel-core-i5-12400f-thumb.webp",
+      "path": "/hardware-images/intel-core-i5-12400f.webp",
+      "thumbnailPath": "/hardware-images/intel-core-i5-12400f-thumb.webp",
       "alt": "Intel Core i5-12400F processor with model and SRL5Z code visible on the heat spreader",
       "width": 612,
       "height": 720,
@@ -69,8 +69,8 @@
   {
     "id": "opendb-41a8238b-049f-46db-a304-0c8ece1a8d73",
     "productImage": {
-      "path": "/catalog-data/images/intel-core-i7-12700k.webp",
-      "thumbnailPath": "/catalog-data/images/intel-core-i7-12700k-thumb.webp",
+      "path": "/hardware-images/intel-core-i7-12700k.webp",
+      "thumbnailPath": "/hardware-images/intel-core-i7-12700k-thumb.webp",
       "alt": "Intel Core i7-12700K from above, showing its model and SRL4N marking",
       "width": 603,
       "height": 720,
@@ -83,8 +83,8 @@
   {
     "id": "opendb-28155df9-8c91-4150-8786-96b8c54c309c",
     "productImage": {
-      "path": "/catalog-data/images/intel-core-i7-13700k.webp",
-      "thumbnailPath": "/catalog-data/images/intel-core-i7-13700k-thumb.webp",
+      "path": "/hardware-images/intel-core-i7-13700k.webp",
+      "thumbnailPath": "/hardware-images/intel-core-i7-13700k-thumb.webp",
       "alt": "Intel Core i7-13700K with the model and SRMB8 marking visible on its heat spreader",
       "width": 650,
       "height": 720,
@@ -97,8 +97,8 @@
   {
     "id": "opendb-5b3f1331-be66-43b0-b094-ac032d946b0c",
     "productImage": {
-      "path": "/catalog-data/images/ryzen-5-8500g.webp",
-      "thumbnailPath": "/catalog-data/images/ryzen-5-8500g-thumb.webp",
+      "path": "/hardware-images/ryzen-5-8500g.webp",
+      "thumbnailPath": "/hardware-images/ryzen-5-8500g-thumb.webp",
       "alt": "AMD Ryzen 5 8500G held in a hand with its exact model visible on the heat spreader",
       "width": 680,
       "height": 720,

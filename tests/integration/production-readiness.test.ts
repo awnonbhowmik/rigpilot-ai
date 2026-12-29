@@ -14,19 +14,19 @@ import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { sql } from "drizzle-orm";
 import { expect, it } from "vitest";
-import { localAdmin } from "../../scripts/catalog/database";
+import { localAdmin } from "../../scripts/database/catalog";
 import { readDatabaseReadiness } from "@/lib/database/readiness";
 import {
   applyRolePolicy,
   roleCapabilities,
   roleNames,
 } from "@/lib/database/role-policy";
-import { exportArchive, trackingMutation } from "@/lib/tracking/store";
-import { mutation, privateArchive } from "@/lib/tracking/model";
+import { exportArchive, trackingMutation } from "@/lib/database/tracking/store";
+import { mutation, privateArchive } from "@/features/owner/model/model";
 import {
   readPerformance,
   savePerformance,
-} from "@/lib/performance/private-store";
+} from "@/features/performance/model/private-store";
 
 const owner = "85203";
 const otherOwner = "85204";

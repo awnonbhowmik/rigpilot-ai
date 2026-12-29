@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getOwner } from "@/lib/auth/auth.server";
 import { PageHeading } from "@/components/layout/page-heading";
-import { OptimizerWorkspace } from "@/components/optimizer/workspace";
+import { OptimizerWorkspace } from "@/features/optimizer/workspace";
 
 export const metadata: Metadata = { title: "Build Optimizer" };
 

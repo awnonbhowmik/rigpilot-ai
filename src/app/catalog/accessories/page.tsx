@@ -4,7 +4,7 @@ import { Cable, Fan, Monitor, PenTool, Usb } from "lucide-react";
 import { PageHeading } from "@/components/layout/page-heading";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { AddAccessory } from "@/components/catalog/accessory-draft";
+import { AddAccessory } from "@/features/catalog/accessory-draft";
 import { accessoryCatalog, accessoryLabels } from "@/lib/hardware/accessories";
 
 export const metadata: Metadata = { title: "Hardware Accessories" };

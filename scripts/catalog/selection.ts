@@ -1,6 +1,6 @@
 import { open } from "node:fs/promises";
 import { z } from "zod";
-import manifest from "../../data/buildcores/manifest.json";
+import manifest from "../../data/catalog/manifest.json";
 
 const selection = z
   .strictObject({

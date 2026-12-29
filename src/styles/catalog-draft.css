@@ -1,0 +1,217 @@
+.catalog-tabs,
+.catalog-pagination,
+.catalog-card-top,
+.draft-summary,
+.draft-card-title,
+.draft-item-heading,
+.draft-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.catalog-tabs {
+  margin-bottom: 14px;
+}
+.catalog-tabs a {
+  padding: 8px 11px;
+  color: var(--muted);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.catalog-tabs a[aria-current="page"] {
+  color: var(--accent);
+  background: var(--accent-faint);
+}
+.catalog-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(auto-fit, minmax(122px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.catalog-filters .button {
+  justify-self: start;
+}
+.catalog-result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-block: 16px;
+}
+.catalog-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  overflow-wrap: anywhere;
+}
+.catalog-result > h2 {
+  margin: 0;
+}
+.catalog-result .section-link {
+  margin-top: auto;
+  padding-block: 5px;
+}
+.catalog-result h2 a:hover {
+  color: var(--accent);
+}
+.catalog-card-top {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.catalog-category {
+  color: var(--muted);
+  font-size: 12px;
+}
+.catalog-result .muted,
+.catalog-attribution {
+  font-size: 13px;
+}
+.catalog-pagination {
+  justify-content: center;
+  margin-block: 18px;
+  font-size: 13px;
+}
+.catalog-attribution {
+  color: var(--muted);
+  line-height: 1.6;
+  margin-top: 15px;
+}
+.catalog-attribution a {
+  text-decoration: underline;
+  color: var(--accent);
+}
+.catalog-back {
+  margin-bottom: 12px;
+}
+.catalog-external {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.catalog-spec-list dd,
+.catalog-external + p,
+.feature-output dd {
+  overflow-wrap: anywhere;
+}
+.catalog-tabs ~ .empty-state {
+  margin-top: 14px;
+}
+.add-to-build {
+  max-width: 230px;
+}
+.add-to-build .form-error {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.draft-summary {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 13px 0;
+  font-size: 13px;
+}
+.draft-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.draft-card-title {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.draft-card-title h2 {
+  margin: 0;
+}
+.draft-category > .muted {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+.draft-items > li {
+  border-top: 1px solid var(--border);
+  padding-block: 9px;
+}
+.draft-item-heading {
+  flex-wrap: wrap;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.draft-controls {
+  flex-wrap: wrap;
+  margin-block: 5px;
+}
+.draft-controls label {
+  color: var(--muted);
+  font-size: 13px;
+}
+.draft-controls select {
+  min-height: 32px;
+  margin-left: 4px;
+  padding: 4px 6px;
+}
+.draft-items summary,
+.custom-entry summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 650;
+  font-size: 13px;
+}
+.draft-items details {
+  margin-top: 4px;
+}
+.draft-message {
+  margin: 0 0 10px;
+}
+.custom-entry {
+  margin-block: 14px;
+  padding: 13px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.custom-entry form {
+  margin-top: 12px;
+}
+.draft-compatibility {
+  margin-block: 14px;
+}
+.draft-checks {
+  display: grid;
+  gap: 9px;
+  margin-top: 12px;
+}
+.draft-checks li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+
+@media (max-width: 1080px) {
+  .catalog-result-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .catalog-filters {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}
+@media (max-width: 550px) {
+  .catalog-result-grid,
+  .draft-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .catalog-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .catalog-filters > label:first-child {
+    grid-column: 1 / -1;
+  }
+  .page-heading:has(.add-to-build) {
+    flex-wrap: wrap;
+  }
+}

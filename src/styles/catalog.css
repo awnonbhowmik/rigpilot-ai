@@ -1,0 +1,729 @@
+/* Catalog and component workspace */
+.hardware-catalog {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.hardware-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.hardware-header h1,
+.product-detail-hero h1 {
+  font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+  font-weight: 760;
+  letter-spacing: -0.045em;
+  line-height: 1.13;
+  overflow-wrap: anywhere;
+}
+.hardware-header p,
+.dashboard-start p {
+  color: var(--muted);
+  margin-top: 7px;
+}
+.hardware-header-copy .section-link {
+  margin-bottom: 9px;
+}
+.hardware-header .part-actions {
+  flex-shrink: 0;
+}
+.part-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hardware-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  background: var(--field);
+  border: 1px solid var(--border-hover);
+  border-radius: 12px;
+  padding: 7px 8px 7px 14px;
+  color: var(--blue);
+}
+.hardware-search:focus-within {
+  border-color: var(--accent);
+}
+.hardware-search input {
+  min-width: 0;
+  flex: 1;
+  padding: 8px 2px;
+  background: transparent;
+  color: var(--foreground);
+  border: 0;
+  font: inherit;
+}
+.hardware-search input::placeholder {
+  color: var(--muted);
+}
+.hardware-search input:focus-visible {
+  outline-offset: 1px;
+}
+.hardware-category-nav {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.hardware-category-nav a {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  align-content: start;
+  min-width: 0;
+  min-height: 82px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--foreground);
+  font-size: 0.82rem;
+  font-weight: 675;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.hardware-category-nav a svg {
+  color: var(--blue);
+}
+.hardware-category-nav a small {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.hardware-category-nav a[aria-current],
+.hardware-category-nav a:hover {
+  border-color: var(--accent);
+  background: var(--accent-faint);
+}
+.hardware-layout {
+  display: grid;
+  grid-template-columns: minmax(170px, 210px) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.hardware-filter-rail {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  min-width: 0;
+}
+.hardware-filter-rail h2,
+.hardware-results-heading h2,
+.hardware-filter-drawer h2 {
+  font-size: 1.1rem;
+  font-weight: 750;
+  letter-spacing: -0.022em;
+}
+.hardware-filter-form,
+.hardware-facet-fields {
+  display: grid;
+  gap: 12px;
+}
+.hardware-filter-form {
+  margin-top: 12px;
+}
+.hardware-filter-form label,
+.hardware-filter-form legend,
+.hardware-comparison-tools label {
+  color: var(--text-soft);
+  font-size: 0.84rem;
+  font-weight: 640;
+}
+.hardware-filter-form input,
+.hardware-filter-form select,
+.hardware-results-toolbar select,
+.hardware-comparison-tools select,
+.builder-budget-entry input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 4px;
+  min-height: 37px;
+  padding: 6px 7px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--foreground);
+  font: inherit;
+}
+.hardware-facets {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.hardware-facets > summary {
+  color: var(--text-soft);
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.hardware-facet-fields {
+  padding-top: 10px;
+}
+.hardware-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.hardware-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.hardware-filter-chips a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.81rem;
+  color: var(--blue);
+  background: var(--panel);
+}
+.hardware-mobile-filter {
+  display: none;
+}
+.hardware-results {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+}
+.hardware-results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.hardware-results-heading [role="status"] {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.hardware-view {
+  display: flex;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  border-radius: 8px;
+}
+.hardware-view a {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 38px;
+  color: var(--muted);
+  border-radius: 7px;
+}
+.hardware-view a[aria-current] {
+  color: var(--blue);
+  background: var(--accent-faint);
+}
+.hardware-results-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+}
+.hardware-results-toolbar label {
+  max-width: 100%;
+}
+.hardware-results-toolbar select {
+  max-width: 100%;
+}
+.hardware-products {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.hardware-products-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 226px), 1fr));
+}
+.hardware-product {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  overflow: clip;
+}
+.hardware-product:hover {
+  border-color: var(--border-hover);
+}
+.hardware-product-visual {
+  display: block;
+  outline-offset: -4px;
+}
+.part-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--blue);
+  background-color: var(--field);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--border-hover) 52%, transparent) 0.7px,
+    transparent 0.7px
+  );
+  background-size: 13px 13px;
+  border-bottom: 1px solid var(--border);
+}
+.part-visual svg {
+  width: 58px;
+  height: 58px;
+  filter: drop-shadow(
+    0 0 12px color-mix(in srgb, var(--accent) 25%, transparent)
+  );
+}
+.part-visual-cpu,
+.part-visual-storage,
+.part-visual-psu {
+  color: var(--green);
+}
+.part-visual span {
+  font-size: 0.7rem;
+  font-weight: 670;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.part-visual img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.part-visual-compact {
+  width: 49px;
+  height: 49px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.part-visual-compact svg {
+  width: 23px;
+  height: 23px;
+}
+.hardware-product-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px;
+  gap: 7px;
+}
+.hardware-product-brand {
+  color: var(--blue);
+  font-weight: 690;
+  font-size: 0.78rem;
+}
+.hardware-product h2 {
+  font-size: 0.98rem;
+  font-weight: 750;
+  line-height: 1.36;
+  overflow-wrap: anywhere;
+}
+.hardware-product h2 a:hover {
+  color: var(--blue);
+}
+.hardware-product-specs,
+.hardware-fit,
+.part-price small {
+  font-size: 0.82rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.hardware-fit summary,
+.product-purchase summary {
+  cursor: pointer;
+  color: var(--text-soft);
+}
+.hardware-fit ul,
+.product-purchase ul {
+  padding-left: 18px;
+  list-style: disc;
+  margin-top: 6px;
+}
+.hardware-purchase-strip {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding: 8px 0 4px;
+}
+.part-price {
+  display: grid;
+  font-size: 0.83rem;
+  gap: 2px;
+}
+.hardware-purchase-strip .section-link {
+  font-size: 0.78rem;
+}
+.hardware-products-list .hardware-product {
+  grid-template-columns: minmax(110px, 165px) minmax(0, 1fr);
+  grid-template-rows: 1fr;
+}
+.hardware-products-list .part-visual {
+  height: 100%;
+  min-height: 100px;
+  border-bottom: 0;
+  border-right: 1px solid var(--border);
+}
+.hardware-products-list .hardware-product-body {
+  padding: 12px 16px;
+}
+.hardware-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 0;
+  color: var(--muted);
+}
+.hardware-empty,
+.hardware-selection-notice {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 11px;
+  color: var(--text-soft);
+  background: var(--field);
+}
+.hardware-selection-notice a {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.catalog-build-summary {
+  position: sticky;
+  top: 70px;
+  z-index: 4;
+  color: var(--foreground);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+.catalog-build-summary summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  cursor: pointer;
+  min-height: 28px;
+}
+.catalog-build-summary summary::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--blue);
+}
+.catalog-build-summary details[open] summary::after {
+  content: "−";
+}
+.catalog-build-summary summary span {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.catalog-build-summary dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px 0;
+  margin: 0;
+}
+.catalog-build-summary dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.catalog-build-summary dd {
+  font-size: 0.91rem;
+  font-weight: 650;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.build-summary-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  justify-content: space-between;
+  font-size: 0.83rem;
+  color: var(--text-soft);
+}
+.parts-compare-tray {
+  position: sticky;
+  bottom: 8px;
+  z-index: 6;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border-hover);
+  border-radius: 10px;
+  box-shadow: 0 6px 22px #0003;
+}
+.parts-compare-tray p {
+  color: var(--muted);
+  font-size: 0.83rem;
+  line-height: 1.3;
+  max-width: 55ch;
+  overflow-wrap: anywhere;
+}
+.hardware-footer {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding: 0 0 12px;
+}
+.product-detail-hero {
+  display: grid;
+  grid-template-columns: minmax(190px, 300px) minmax(0, 1fr);
+  align-items: center;
+  gap: 22px;
+}
+.product-detail-hero .part-visual {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.product-detail-hero h1 {
+  margin: 4px 0 6px;
+}
+.product-detail-hero .part-actions {
+  margin-top: 10px;
+}
+.product-detail-panels,
+.product-purchase {
+  display: grid;
+  gap: 13px;
+}
+.product-purchase h2 {
+  margin-bottom: 0;
+}
+.product-related {
+  display: grid;
+  gap: 9px;
+  list-style: none;
+  padding: 0;
+}
+.product-related li {
+  display: grid;
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+.product-related a,
+.hardware-comparison-table th a {
+  color: var(--blue);
+}
+.product-related small {
+  color: var(--muted);
+}
+.hardware-comparison {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.hardware-comparison-tools {
+  display: flex;
+  align-items: end;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.hardware-comparison-table th {
+  min-width: 155px;
+}
+.hardware-comparison-table .part-visual {
+  margin-bottom: 5px;
+}
+.hardware-comparison-table .hardware-difference > th {
+  color: var(--blue);
+}
+.manual-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(210px, 260px);
+  gap: 15px;
+  align-items: start;
+}
+.manual-workspace .manual-component-rows {
+  grid-template-columns: minmax(0, 1fr);
+}
+.manual-component-rows .draft-category {
+  padding: 14px;
+}
+.manual-component-rows .draft-card-title {
+  padding-bottom: 8px;
+}
+.manual-part-heading {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.manual-part-heading p {
+  margin: 2px 0;
+  font-size: 0.84rem;
+}
+.builder-context dl {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.builder-budget-entry {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.builder-budget-entry input {
+  width: 108px;
+}
+.dashboard-start {
+  display: grid;
+  gap: 14px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 22px;
+  border-radius: 13px;
+  margin-bottom: 16px;
+}
+.dashboard-start h2 {
+  font-size: 1.65rem;
+  letter-spacing: -0.04em;
+  font-weight: 760;
+}
+@media (max-width: 1120px) {
+  .hardware-category-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 960px) {
+  .hardware-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .hardware-filter-rail {
+    display: none;
+  }
+  .hardware-mobile-filter {
+    display: block;
+  }
+  .hardware-filter-drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(360px, 100%);
+    max-height: none;
+    height: 100%;
+    margin: 0;
+    padding: 16px;
+    background: var(--panel);
+    color: var(--foreground);
+    border-left: 1px solid var(--border);
+  }
+  .hardware-filter-drawer::backdrop {
+    background: #070e16aa;
+  }
+  .hardware-filter-drawer header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+@media (max-width: 680px) {
+  .hardware-catalog {
+    gap: 13px;
+  }
+  .hardware-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .hardware-category-nav {
+    gap: 6px;
+  }
+  .hardware-category-nav a {
+    min-height: 69px;
+    padding: 7px 5px;
+    gap: 4px;
+    font-size: 0.69rem;
+  }
+  .hardware-category-nav a svg {
+    width: 17px;
+    height: 17px;
+  }
+  .hardware-category-nav a small {
+    font-size: 0.66rem;
+  }
+  .hardware-results-heading {
+    align-items: flex-start;
+  }
+  .hardware-product-body {
+    padding: 10px;
+  }
+  .hardware-products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .hardware-product h2 {
+    font-size: 0.93rem;
+  }
+  .part-visual svg {
+    width: 39px;
+    height: 39px;
+  }
+  .part-visual span {
+    font-size: 0.62rem;
+  }
+  .part-visual-compact svg {
+    width: 21px;
+    height: 21px;
+  }
+  .hardware-products-list .hardware-product {
+    grid-template-columns: minmax(68px, 94px) minmax(0, 1fr);
+  }
+  .hardware-products-list .hardware-product-body {
+    padding: 9px;
+  }
+  .product-detail-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .product-detail-hero .part-visual {
+    max-height: 170px;
+  }
+  .manual-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .builder-context {
+    grid-row: 1;
+  }
+  .catalog-build-summary {
+    top: 59px;
+  }
+  .parts-compare-tray {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+@media (max-width: 355px) {
+  .hardware-category-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hardware-products-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

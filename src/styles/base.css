@@ -1,0 +1,52 @@
+html {
+  scroll-padding-top: 90px;
+}
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 15px;
+}
+button:not(:disabled),
+select,
+input[type="checkbox"] {
+  cursor: pointer;
+}
+a {
+  text-decoration: none;
+}
+svg {
+  flex-shrink: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+[id]:target {
+  scroll-margin-top: 16px;
+}
+h1,
+h2,
+.brand,
+.stat-value {
+  font-family: "Manrope Variable", Arial, sans-serif;
+}
+.muted {
+  color: var(--muted);
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 60;
+  top: 8px;
+  left: 8px;
+  transform: translateY(-150%);
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 10px 14px;
+}
+.skip-link:focus {
+  transform: translateY(0);
+}

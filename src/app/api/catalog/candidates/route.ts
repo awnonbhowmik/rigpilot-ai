@@ -2,9 +2,9 @@ import {
   candidateHints,
   hintsFromParams,
   shortlistCandidates,
-} from "@/lib/catalog/candidate-selection";
-import { curatedParts } from "@/lib/catalog/curated";
-import { bundledBenchmarks } from "@/lib/performance/bundled";
+} from "@/features/catalog/model/candidate-selection";
+import { curatedParts } from "@/features/catalog/model/curated";
+import { bundledBenchmarks } from "@/features/performance/model/bundled";
 
 export async function GET(request: Request) {
   const query = new URL(request.url).searchParams;

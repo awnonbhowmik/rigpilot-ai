@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import type { CatalogSqlReader } from "@/lib/catalog/sql-reader";
+import type { CatalogSqlReader } from "@/features/catalog/model/sql-reader";
 
 export const roleNames = {
   catalog: "rigpilot_catalog_reader",

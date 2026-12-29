@@ -1,4 +1,4 @@
-import { OwnerDashboard } from "@/components/tracking/dashboard";
+import { OwnerDashboard } from "@/features/owner/dashboard";
 import { getOwner } from "@/lib/auth/auth.server";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -16,9 +16,9 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeading } from "@/components/layout/page-heading";
-import { BudgetChart } from "@/components/dashboard/budget-chart";
-import { BuildList } from "@/components/dashboard/build-list";
-import { DealList } from "@/components/dashboard/deal-list";
+import { BudgetChart } from "@/features/dashboard/budget-chart";
+import { BuildList } from "@/features/dashboard/build-list";
+import { DealList } from "@/features/dashboard/deal-list";
 import { budgetItems, budgetRemaining, demoBudget } from "@/config/demo";
 import { formatCents } from "@/lib/validation/money";
 

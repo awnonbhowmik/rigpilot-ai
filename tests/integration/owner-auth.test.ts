@@ -1,11 +1,11 @@
-import { PGlite } from "@electric-sql/pglite";
+import { openMigratedDatabase } from "../helpers/database";
+import type { PGlite } from "@electric-sql/pglite";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
-import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { createOwnerAuth } from "@/lib/auth/config";
 import { authorizedUser } from "@/lib/auth/owner";
-import { localAdmin } from "../../scripts/catalog/database";
+import { localAdmin } from "../../scripts/database/catalog";
 
 const origin = "https://rigpilot.example";
 const allowed = "123456";
@@ -18,8 +18,7 @@ const settings = {
 };
 let pg: PGlite;
 beforeAll(async () => {
-  pg = await PGlite.create();
-  await migrate(drizzle(pg), { migrationsFolder: "drizzle" });
+  pg = await openMigratedDatabase();
   await pg.query("INSERT INTO authorized_owner (github_id) VALUES ($1)", [
     allowed,
   ]);

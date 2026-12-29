@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
-import type { CatalogSqlReader } from "@/lib/catalog/sql-reader";
+import type { CatalogSqlReader } from "@/features/catalog/model/sql-reader";
 import { AiError } from "./errors";
 
 export type AiLimits = {

@@ -1,7 +1,7 @@
-import { hintsFromParams } from "@/lib/catalog/candidate-selection";
+import { hintsFromParams } from "@/features/catalog/model/candidate-selection";
 import type { z } from "zod";
 import { authSettings, getOwner, sameOrigin } from "@/lib/auth/auth.server";
-import { createPostgresCatalog } from "@/lib/catalog/sql-reader";
+import { createPostgresCatalog } from "@/features/catalog/model/sql-reader";
 import { privateStore } from "@/lib/database/private";
 import { RetailerError, retailerErrors } from "@/lib/retailers/errors";
 import { createQuota } from "@/lib/retailers/quota";
@@ -22,7 +22,7 @@ import { catalogSearchSchema } from "@/schemas/catalog";
 import {
   candidateHints,
   importedCandidates,
-} from "@/lib/catalog/candidates.server";
+} from "@/features/catalog/model/candidates.server";
 import {
   localOfferSchema,
   lookupSchema,

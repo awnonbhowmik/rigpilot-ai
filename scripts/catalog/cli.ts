@@ -2,12 +2,12 @@ import { loadEnvConfig } from "@next/env";
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import type { Component } from "@/types/domain";
-import manifest from "../../data/buildcores/manifest.json";
+import manifest from "../../data/catalog/manifest.json";
 import { fullPinnedPaths, openPinnedSource } from "./source";
 import { processCatalog, type ImportIssue } from "./pipeline";
 import { catalogStats, importCatalog } from "./store";
 import { selectedPaths } from "./selection";
-import { openAdminDatabase } from "./database";
+import { openAdminDatabase } from "../database/catalog";
 
 async function main() {
   loadEnvConfig(process.cwd(), true);

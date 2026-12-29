@@ -37,3 +37,10 @@ export function formatCents(cents: number, wholeDollars = false) {
     maximumFractionDigits: wholeDollars ? 0 : 2,
   }).format(cents / 100);
 }
+
+export function sumKnownCents(values: readonly (number | null)[]) {
+  return values.reduce<number | null>(
+    (total, value) => (total === null || value === null ? null : total + value),
+    0,
+  );
+}

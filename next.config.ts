@@ -21,6 +21,15 @@ export default function config(phase: string): NextConfig {
     agentRules: false,
     experimental: { agentUpgrade: false },
     devIndicators: false,
+    async rewrites() {
+      return [
+        { source: "/icon.svg", destination: "/icons/rigpilot.svg" },
+        {
+          source: "/catalog-data/images/:file",
+          destination: "/hardware-images/:file",
+        },
+      ];
+    },
     async headers() {
       const headers = [
         { key: "X-Content-Type-Options", value: "nosniff" },

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import {
   CatalogPageView,
   type SearchParams,
-} from "@/components/catalog/catalog-page";
+} from "@/features/catalog/catalog-page";
 
 export const metadata: Metadata = { title: "Hardware Catalog" };
 

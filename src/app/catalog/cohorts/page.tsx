@@ -3,8 +3,8 @@ import Link from "next/link";
 import { PageHeading } from "@/components/layout/page-heading";
 import { Card } from "@/components/ui/card";
 import { hardwareCohorts } from "@/lib/hardware/cohorts";
-import { curatedParts } from "@/lib/catalog/curated";
-import { categoryLabels } from "@/lib/catalog/categories";
+import { curatedParts } from "@/features/catalog/model/curated";
+import { categoryLabels } from "@/features/catalog/model/categories";
 
 export const metadata: Metadata = { title: "Hardware Planning Cohorts" };
 const products = new Map(curatedParts.map((part) => [part.id, part]));

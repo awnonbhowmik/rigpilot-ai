@@ -1,7 +1,10 @@
 import { z } from "zod";
-import { componentKinds, specFilters } from "@/lib/catalog/categories";
+import {
+  componentKinds,
+  specFilters,
+} from "@/features/catalog/model/categories";
 import { componentSchema } from "./domain";
-import { facetsFor } from "@/lib/catalog/discovery";
+import { facetsFor } from "@/features/catalog/model/discovery";
 
 export const catalogIdSchema = z.string().regex(/^[a-z0-9-]{1,120}$/);
 export const catalogViewSchema = z.enum(["hardware", "demo", "optimizer"]);

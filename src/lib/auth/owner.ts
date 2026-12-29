@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { z } from "zod";
-import type { CatalogSqlReader } from "@/lib/catalog/sql-reader";
+import type { CatalogSqlReader } from "@/features/catalog/model/sql-reader";
 
 const githubProfile = z.looseObject({
   id: z.union([z.int().positive(), z.string().regex(/^[1-9][0-9]{0,19}$/)]),

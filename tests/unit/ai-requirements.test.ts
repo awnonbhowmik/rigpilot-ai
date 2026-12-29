@@ -3,9 +3,9 @@ import { defaultRetailerPreferences } from "@/config/retailers";
 import { parseRequirements } from "@/lib/ai/deterministic";
 import { confirmBrief, reconciledReview } from "@/lib/ai/reconciliation";
 import { schemaVersion, workstationExample } from "@/lib/ai/requirements";
-import { compatibilityEngine } from "@/lib/compatibility/engine";
+import { compatibilityEngine } from "@/features/compatibility/model/engine";
 import { normalizeObjectives } from "@/schemas/planning";
-import type { Draft } from "@/lib/catalog/draft";
+import type { Draft } from "@/features/catalog/model/draft";
 import { componentSchema } from "@/schemas/domain";
 import sample from "../../public/catalog-data/sample.json";
 

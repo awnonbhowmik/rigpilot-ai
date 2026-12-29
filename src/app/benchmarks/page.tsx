@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getOwner } from "@/lib/auth/auth.server";
 import { PageHeading } from "@/components/layout/page-heading";
-import { BenchmarkExplorer } from "@/components/performance/explorer";
+import { BenchmarkExplorer } from "@/features/performance/explorer";
 
 export const metadata: Metadata = { title: "Benchmark Explorer" };
 export default async function PerformancePage() {

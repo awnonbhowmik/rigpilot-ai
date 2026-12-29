@@ -4,9 +4,9 @@ import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { catalogSearchSchema } from "@/schemas/catalog";
-import { createPostgresCatalog } from "@/lib/catalog/sql-reader";
-import { importedCandidates } from "@/lib/catalog/candidates.server";
-import { localAdmin } from "../../scripts/catalog/database";
+import { createPostgresCatalog } from "@/features/catalog/model/sql-reader";
+import { importedCandidates } from "@/features/catalog/model/candidates.server";
+import { localAdmin } from "../../scripts/database/catalog";
 import { importCatalog } from "../../scripts/catalog/store";
 
 const recordPath = "open-db/CPU/6b03b443-7b22-491c-b301-7e2a285359df.json";

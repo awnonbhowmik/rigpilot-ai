@@ -45,3 +45,13 @@ const images = new Map(
 export function productImage(part?: Pick<Component, "id" | "source">) {
   return part?.source.mode === "external" ? images.get(part.id) : undefined;
 }
+
+export function resolveHardwareVisual(
+  category: Component["kind"],
+  part?: Pick<Component, "id" | "source">,
+) {
+  const asset = productImage(part);
+  return asset
+    ? { type: "photo" as const, category, asset }
+    : { type: "illustration" as const, category };
+}

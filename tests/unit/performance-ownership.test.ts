@@ -1,29 +1,32 @@
 import { expect, it } from "vitest";
-import { demonstrationInput } from "@/components/optimizer/demo";
+import { demonstrationInput } from "@/features/optimizer/demo";
 import { defaultRetailerPreferences } from "@/config/retailers";
-import { optimizerParts } from "@/lib/catalog/optimizer-pool";
+import { optimizerParts } from "@/features/catalog/model/optimizer-pool";
 import {
   benchmarkBasis,
   improvement,
   measuredEfficiency,
   ratePerDollar,
-} from "@/lib/performance/comparison";
-import { blenderManifest, publicBenchmarks } from "@/lib/performance/dataset";
+} from "@/features/performance/model/comparison";
+import {
+  blenderManifest,
+  publicBenchmarks,
+} from "@/features/performance/model/dataset";
 import {
   breakEven,
   energyProfile,
   estimateEnergy,
   ownershipCost,
   wallPower,
-} from "@/lib/performance/energy";
-import { hardwareMatcher } from "@/lib/performance/identity";
-import { aggregate } from "@/lib/performance/statistics";
-import { optimizationContextSchema } from "@/lib/optimization/context";
-import { optimizationEngine } from "@/lib/optimization/engine";
+} from "@/features/performance/model/energy";
+import { hardwareMatcher } from "@/features/performance/model/identity";
+import { aggregate } from "@/features/performance/model/statistics";
+import { optimizationContextSchema } from "@/features/optimizer/model/context";
+import { optimizationEngine } from "@/features/optimizer/model/engine";
 import {
   benchmarkPriorities,
   eligibleBenchmarks,
-} from "@/lib/optimization/performance";
+} from "@/features/optimizer/model/performance";
 import { benchmarkSchema } from "@/schemas/domain";
 import manifest from "../../data/benchmarks/blender-2026-12-28.json";
 import data from "../../public/benchmark-data/blender.json";

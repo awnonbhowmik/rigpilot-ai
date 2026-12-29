@@ -281,7 +281,8 @@ it("binds the signed short-lived offer ticket to its owner", () => {
 it("uses the same provider contract for credential-free demo offers", async () => {
   const { demoRetailers } =
     await import("../../src/lib/retailers/demo-provider");
-  const { demoCatalog } = await import("../../src/lib/catalog/demo-provider");
+  const { demoCatalog } =
+    await import("../../src/features/catalog/model/demo-provider");
   const part = await demoCatalog.get("demo-storage");
   if (!part) throw new Error("Missing demo component");
   const reserve = vi.fn(async () => {});

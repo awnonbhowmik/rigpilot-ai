@@ -1,0 +1,87 @@
+:root {
+  color-scheme: dark;
+  --brand-blue: #149ddd;
+  --hacker-green: #48f78a;
+  --dark-primary: #eaf2f8;
+  --on-dark-primary: #0b1822;
+  --background: #0b1016;
+  --panel: #121a23;
+  --sidebar: #0e151d;
+  --field: #0d141c;
+  --foreground: #edf5fb;
+  --text-soft: #d1dde7;
+  --muted: #a2b4c4;
+  --dim: #899eaf;
+  --border: #283845;
+  --border-hover: #436070;
+  --primary: var(--dark-primary);
+  --primary-hover: #ffffff;
+  --primary-foreground: var(--on-dark-primary);
+  --accent: var(--brand-blue);
+  --accent-faint: #102734;
+  --blue: #76c9f1;
+  --blue-faint: #142c3d;
+  --outline-foreground: var(--blue);
+  --green: var(--hacker-green);
+  --green-faint: #112b20;
+  --amber: #f4c986;
+  --amber-faint: #372a23;
+  --neutral-faint: #1e2a34;
+  --chart-track: #2b3d4c;
+  --chart-primary: var(--primary);
+  --chart-secondary: var(--brand-blue);
+  --chart-tertiary: #56859d;
+  --danger: #ffa7ad;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #f2f7fa;
+  --panel: #ffffff;
+  --sidebar: #ffffff;
+  --field: #f4f8fa;
+  --foreground: #142733;
+  --text-soft: #304452;
+  --muted: #4d6271;
+  --dim: #5b7080;
+  --border: #d5e1e8;
+  --border-hover: #8fa9b9;
+  --primary: #006d9f;
+  --primary-hover: #005c88;
+  --primary-foreground: #ffffff;
+  --accent: #0d6137;
+  --accent-faint: #ddf6e8;
+  --blue: #075e8a;
+  --blue-faint: #e2f3fc;
+  --outline-foreground: var(--text-soft);
+  --green: #186844;
+  --green-faint: #e3f6eb;
+  --amber: #865217;
+  --amber-faint: #f9edda;
+  --neutral-faint: #e9f0f4;
+  --chart-track: #dce7ed;
+  --chart-primary: var(--accent);
+  --chart-secondary: #087fb6;
+  --chart-tertiary: #526f88;
+  --danger: #a32739;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--panel);
+  --color-card-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--neutral-faint);
+  --color-secondary-foreground: var(--foreground);
+  --color-accent: var(--accent-faint);
+  --color-accent-foreground: var(--accent);
+  --color-muted: var(--neutral-faint);
+  --color-muted-foreground: var(--muted);
+  --color-destructive: var(--danger);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--accent);
+  --font-sans: "Figtree Variable", Arial, sans-serif;
+}

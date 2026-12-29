@@ -4,23 +4,23 @@ import { privateStore } from "@/lib/database/private";
 import { serverEnvironment } from "@/lib/security/environment";
 import { readLimitedJson } from "@/lib/security/json";
 import { createQuota } from "@/lib/retailers/quota";
-import { compatibilityEngine } from "@/lib/compatibility/engine";
-import { mutation, recordId } from "@/lib/tracking/model";
+import { compatibilityEngine } from "@/features/compatibility/model/engine";
+import { mutation, recordId } from "@/features/owner/model/model";
 import {
   buildHistory,
   exportArchive,
   TrackingError,
   trackingMutation,
   workspace,
-} from "@/lib/tracking/store";
-import { optimizerParts } from "@/lib/catalog/optimizer-pool";
-import { curatedParts } from "@/lib/catalog/curated";
-import manifest from "../../../../data/buildcores/manifest.json";
+} from "@/lib/database/tracking/store";
+import { optimizerParts } from "@/features/catalog/model/optimizer-pool";
+import { curatedParts } from "@/features/catalog/model/curated";
+import manifest from "../../../../data/catalog/manifest.json";
 import { readDatabaseReadiness } from "@/lib/database/readiness";
 import { roleCapabilities } from "@/lib/database/role-policy";
 import { operationalFailure } from "@/lib/security/operational-log";
-import { readPerformance } from "@/lib/performance/private-store";
-import { privateArchive } from "@/lib/tracking/model";
+import { readPerformance } from "@/features/performance/model/private-store";
+import { privateArchive } from "@/features/owner/model/model";
 
 export const runtime = "nodejs";
 const headers = {

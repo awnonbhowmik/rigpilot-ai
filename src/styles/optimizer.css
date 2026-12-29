@@ -1,0 +1,47 @@
+.optimizer-workspace,
+.optimizer-diagnostics,
+.optimizer-card {
+  display: grid;
+  gap: 1rem;
+}
+.optimizer-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+}
+.optimizer-card {
+  align-content: start;
+}
+.optimizer-workspace details .feature-form {
+  margin-top: 0.7rem;
+}
+.optimizer-lines {
+  display: grid;
+  gap: 0.45rem;
+  margin-block: 0.5rem;
+  padding-inline-start: 1.3rem;
+}
+.optimizer-table-wrap {
+  overflow-x: auto;
+  margin-top: 1rem;
+}
+.optimizer-table {
+  min-width: 36rem;
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+}
+.optimizer-table caption {
+  padding: 0.6rem;
+  text-align: left;
+  color: var(--muted);
+}
+.optimizer-table th,
+.optimizer-table td {
+  padding: 0.65rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.optimizer-table thead {
+  background: var(--neutral-faint);
+}

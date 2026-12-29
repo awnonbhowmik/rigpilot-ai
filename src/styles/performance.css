@@ -1,0 +1,6 @@
+.p8-chart meter {
+  display: block;
+  width: min(100%, 38rem);
+  block-size: 0.95rem;
+  accent-color: var(--brand-blue);
+}

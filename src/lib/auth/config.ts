@@ -7,7 +7,7 @@ import {
   authUser,
   authVerification,
 } from "@/lib/database/schema";
-import type { CatalogSqlReader } from "@/lib/catalog/sql-reader";
+import type { CatalogSqlReader } from "@/features/catalog/model/sql-reader";
 import { githubIdentity, ownerEnabled } from "./owner";
 
 type GithubOptions = Parameters<typeof github>[0];

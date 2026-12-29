@@ -4,19 +4,20 @@ import {
   processCatalog,
   type ImportIssue,
 } from "../../scripts/catalog/pipeline";
-import { createMemoryCatalog } from "@/lib/catalog/memory-provider";
-import { demoCatalog } from "@/lib/catalog/demo-provider";
+import { createMemoryCatalog } from "@/features/catalog/model/memory-provider";
+import { demoCatalog } from "@/features/catalog/model/demo-provider";
 import { catalogSearchSchema, parseCatalogSearch } from "@/schemas/catalog";
 import { componentSchema } from "@/schemas/domain";
-import { editDraft, draftSchema } from "@/lib/catalog/draft";
-import { preliminaryCompatibility } from "@/lib/compatibility/preliminary";
+import { editDraft, draftSchema } from "@/features/catalog/model/draft";
+import { compatibilityEngine } from "@/features/compatibility/model/engine";
+import type { Component } from "@/types/domain";
 import {
   CatalogUnavailableError,
   guardCatalog,
   selectCatalog,
-} from "@/lib/catalog/service";
+} from "@/features/catalog/model/service";
 import dataset from "../../public/catalog-data/sample.json";
-import manifest from "../../data/buildcores/manifest.json";
+import manifest from "../../data/catalog/manifest.json";
 
 const uid = "6b03b443-7b22-491c-b301-7e2a285359df";
 const path = `open-db/CPU/${uid}.json`;
@@ -179,7 +180,13 @@ describe("catalog browsing", () => {
   });
 });
 
-describe("manual drafts and preliminary compatibility", () => {
+describe("manual drafts and catalog compatibility", () => {
+  const evaluate = (parts: Component[]) =>
+    compatibilityEngine.evaluate({
+      draft: parts.map((part) => ({ part, quantity: 1, locked: false })),
+      options: {},
+      userEvidence: [],
+    });
   it("replaces unlocked primary parts, enforces quantities, and protects locked parts", async () => {
     const cpu = (await demoCatalog.get("demo-cpu-a"))!;
     const alternate = (await demoCatalog.get("demo-cpu-b"))!;
@@ -223,14 +230,25 @@ describe("manual drafts and preliminary compatibility", () => {
     const parts = (
       await Promise.all(ids.map((id) => demoCatalog.get(id)))
     ).flatMap((part) => part ?? []);
-    const result = preliminaryCompatibility.evaluate(parts);
+    const result = evaluate(parts);
     expect(result.overall).toBe("incompatible");
-    expect(result.checks.map(({ rule, status }) => [rule, status])).toEqual([
-      ["cpu-socket", "incompatible"],
-      ["memory-generation-1", "incompatible"],
-      ["motherboard-case", "insufficient-information"],
-      ["gpu-clearance", "insufficient-information"],
-    ]);
+    expect(result.checks).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ rule: "cpu-socket", status: "incompatible" }),
+        expect.objectContaining({
+          rule: "memory-generation",
+          status: "incompatible",
+        }),
+        expect.objectContaining({
+          rule: "motherboard-case",
+          status: "insufficient-information",
+        }),
+        expect.objectContaining({
+          rule: "gpu-clearance",
+          status: "insufficient-information",
+        }),
+      ]),
+    );
   });
 
   it("distinguishes matches based on reviewed records from fixture matches", async () => {
@@ -239,9 +257,8 @@ describe("manual drafts and preliminary compatibility", () => {
       await Promise.all(ids.map((id) => demoCatalog.get(id)))
     ).flatMap((part) => part ?? []);
     const check = (input: typeof parts) =>
-      preliminaryCompatibility
-        .evaluate(input)
-        .checks.find(({ rule }) => rule === "gpu-clearance")?.status;
+      evaluate(input).checks.find(({ rule }) => rule === "gpu-clearance")
+        ?.status;
     expect(check(parts)).toBe("warning");
     const verified = parts.map((part) => ({
       ...part,

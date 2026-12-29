@@ -1,26 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { demonstrationInput } from "@/components/optimizer/demo";
+import { demonstrationInput } from "@/features/optimizer/demo";
 import { defaultRetailerPreferences } from "@/config/retailers";
 import { parseRequirements } from "@/lib/ai/deterministic";
 import { confirmBrief, reconciledReview } from "@/lib/ai/reconciliation";
 import { workstationExample } from "@/lib/ai/requirements";
-import { type Draft } from "@/lib/catalog/draft";
-import { compatibilityEngine } from "@/lib/compatibility/engine";
-import { draftKey } from "@/lib/optimization/candidates";
+import { type Draft } from "@/features/catalog/model/draft";
+import { compatibilityEngine } from "@/features/compatibility/model/engine";
+import { draftKey } from "@/features/optimizer/model/candidates";
 import {
   optimizationContextSchema,
   type OptimizationInput,
-} from "@/lib/optimization/context";
-import { buildCosts, reviewOffer } from "@/lib/optimization/costing";
+} from "@/features/optimizer/model/context";
+import { buildCosts, reviewOffer } from "@/features/optimizer/model/costing";
 import {
   fullOptimizerReport,
   optimizationEngine,
-} from "@/lib/optimization/engine";
-import { dominates, scoreCohort } from "@/lib/optimization/objectives";
+} from "@/features/optimizer/model/engine";
+import { dominates, scoreCohort } from "@/features/optimizer/model/objectives";
 import {
   restrictPurchasing,
   searchAllowance,
-} from "@/lib/optimization/pricing-plan";
+} from "@/features/optimizer/model/pricing-plan";
 import { componentSchema } from "@/schemas/domain";
 import { retailerResultSchema } from "@/schemas/retailer";
 import type { Component } from "@/types/domain";

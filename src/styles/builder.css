@@ -1,0 +1,265 @@
+/* Component picking and the vertical build list */
+.picker-table {
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  margin-block: 12px;
+  font-size: 13px;
+}
+.picker-table th,
+.picker-table td {
+  vertical-align: top;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  padding: 10px 7px;
+  overflow-wrap: anywhere;
+}
+.picker-table thead th {
+  position: sticky;
+  top: 66px;
+  z-index: 3;
+  background: var(--panel);
+  color: var(--text-soft);
+}
+.picker-table thead th:first-child {
+  width: 22%;
+}
+.picker-table thead th:last-child {
+  width: 13%;
+}
+.picker-table thead button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-align: left;
+}
+.picker-table thead button:hover,
+.picker-product a:hover {
+  color: var(--blue);
+}
+.picker-stacked-heading {
+  display: none;
+}
+.picker-table tbody tr:hover {
+  background: var(--sidebar);
+}
+.picker-product {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.picker-product small,
+.picker-benchmark {
+  display: block;
+  color: var(--muted);
+}
+.picker-thumb {
+  flex: 0 0 35px;
+  width: 35px;
+}
+.picker-thumb .part-visual {
+  width: 35px;
+  height: 35px;
+}
+.picker-thumb .part-visual svg {
+  width: 19px;
+  height: 19px;
+}
+.picker-specs {
+  margin: 0;
+}
+.picker-specs div + div {
+  margin-top: 4px;
+}
+.picker-specs dt {
+  color: var(--muted);
+  font-size: 11px;
+}
+.picker-specs dd {
+  margin: 0;
+}
+.picker-actions {
+  gap: 3px;
+}
+.picker-actions .button {
+  padding-inline: 7px;
+  min-height: 38px;
+  white-space: normal;
+}
+.picker-actions .button svg {
+  display: none;
+}
+.picker-compare {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  min-height: 35px;
+}
+.hardware-results-toolbar .picker-mobile-sort {
+  display: none;
+}
+.build-workspace-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.build-workspace-tools {
+  margin-bottom: 10px;
+}
+.build-workspace-tools > summary {
+  color: var(--blue);
+  cursor: pointer;
+  font-weight: 700;
+  padding-block: 5px;
+}
+.manual-workspace .manual-component-rows {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-width: 0;
+}
+.manual-component-rows .draft-category {
+  padding: 11px 13px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.manual-component-rows .draft-category + .draft-category {
+  border-top: 1px solid var(--border);
+}
+.manual-component-rows .draft-card-title {
+  padding-bottom: 0;
+}
+.manual-component-rows .draft-items {
+  margin-top: 7px;
+}
+.manual-component-rows .draft-items > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(105px, 0.65fr) minmax(
+      145px,
+      1fr
+    );
+  align-items: start;
+  gap: 8px 10px;
+  padding: 9px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+.manual-component-rows .draft-items > li > details {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.manual-component-rows .draft-items > li > details[open] {
+  margin-bottom: 8px;
+}
+.manual-part-heading {
+  margin: 0;
+}
+.manual-part-price p {
+  margin: 2px 0;
+}
+.purchase-plans {
+  margin-block: 14px;
+}
+.purchase-plans fieldset {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+}
+.purchase-plans .field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 10px;
+}
+.purchase-plans .field-grid label {
+  display: grid;
+  gap: 4px;
+}
+.purchase-plans .field-grid input,
+.purchase-plans .field-grid select {
+  min-width: 0;
+  width: 100%;
+}
+.bundle-items {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 12px;
+  align-items: center;
+}
+.bundle-items input {
+  width: 68px;
+}
+@media (max-width: 1260px) {
+  .picker-table {
+    display: block;
+  }
+  .picker-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .picker-table thead button {
+    display: none;
+  }
+  .picker-stacked-heading {
+    display: inline;
+  }
+  .picker-table tbody {
+    display: block;
+  }
+  .picker-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px;
+    margin-bottom: 8px;
+  }
+  .picker-table th,
+  .picker-table td {
+    display: block;
+    border: 0;
+    padding: 4px;
+  }
+  .picker-table tbody th {
+    grid-column: 1 / -1;
+  }
+  .picker-table tbody td:last-child {
+    grid-column: 1 / -1;
+  }
+  .picker-actions {
+    gap: 8px;
+  }
+  .picker-actions .button {
+    min-height: 40px;
+    padding-inline: 10px;
+  }
+  .hardware-results-toolbar .picker-mobile-sort {
+    display: block;
+  }
+}
+@media (max-width: 880px) {
+  .manual-component-rows .draft-items > li {
+    grid-template-columns: minmax(0, 1fr) minmax(100px, 0.55fr);
+  }
+  .manual-component-rows .draft-items > li > .draft-controls {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 480px) {
+  .picker-table tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .picker-product {
+    align-items: flex-start;
+  }
+  .manual-component-rows .draft-category {
+    padding: 9px 10px;
+  }
+}

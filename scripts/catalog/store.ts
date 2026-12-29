@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { sql } from "drizzle-orm";
-import { normalizeSearch } from "@/lib/catalog/categories";
-import type { CatalogSqlReader } from "@/lib/catalog/sql-reader";
+import { normalizeSearch } from "@/features/catalog/model/categories";
+import type { CatalogSqlReader } from "@/features/catalog/model/sql-reader";
 import { componentSchema } from "@/schemas/domain";
 import type { Component } from "@/types/domain";
-import manifest from "../../data/buildcores/manifest.json";
+import manifest from "../../data/catalog/manifest.json";
 import {
   processCatalog,
   type ImportOutcome,

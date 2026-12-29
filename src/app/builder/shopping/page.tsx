@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getOwner } from "@/lib/auth/auth.server";
 import { PageHeading } from "@/components/layout/page-heading";
 import { Button } from "@/components/ui/button";
-import { ShoppingWorkspace } from "@/components/tracking/shopping";
+import { ShoppingWorkspace } from "@/features/shopping/shopping";
 
 export const metadata: Metadata = { title: "Shopping Plan" };
 

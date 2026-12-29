@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { ManualCompatibility } from "@/components/builder/manual-compatibility";
-import { CompatibilityDemo } from "@/components/builder/compatibility-demo";
-import { CompatibilityOptions } from "@/components/builder/compatibility-options";
+import { ManualCompatibility } from "@/features/compatibility/manual-compatibility";
+import { CompatibilityDemo } from "@/features/compatibility/compatibility-demo";
+import { CompatibilityOptions } from "@/features/compatibility/compatibility-options";
 import { PageHeading } from "@/components/layout/page-heading";
 
 export const metadata: Metadata = { title: "Compatibility Checker" };

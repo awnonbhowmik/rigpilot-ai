@@ -1,8 +1,8 @@
 import { sql } from "drizzle-orm";
 import type { z } from "zod";
 import type { Benchmark } from "@/types/domain";
-import type { blenderManifest } from "@/lib/performance/dataset";
-import { openAdminDatabase } from "../catalog/database";
+import type { blenderManifest } from "@/features/performance/model/dataset";
+import { openAdminDatabase } from "../database/catalog";
 
 export async function persistPilot(
   manifest: z.output<typeof blenderManifest>,
