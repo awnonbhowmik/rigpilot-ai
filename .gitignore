@@ -1,22 +1,27 @@
-node_modules/
+# Dependencies and build output
+node_modules
 .next/
 out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Test reports and local workspace state
 coverage/
 playwright-report/
 test-results/
 playwright/.cache/
 .netlify/
-.DS_Store
-*.tsbuildinfo
+.rigpilot/
 *.log
-*.pem
-*.key
+
+# Local environment and credentials
 .env*
 !.env.example
-.agents/
-.codex/
+*.pem
+*.key
 .aws/
 
-next-env.d.ts
-
-.rigpilot/
+# Local tool and operating system files
+.agents/
+.codex/
+.DS_Store
