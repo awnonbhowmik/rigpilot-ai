@@ -7,6 +7,10 @@ import {
   type Draft,
   type DraftAction,
 } from "@/lib/catalog/draft";
+import {
+  getCompatibilitySettings,
+  saveCompatibilitySettings,
+} from "./compatibility-store";
 
 const storageKey = "rigpilot-manual-build-v1";
 const base: Draft = [];
@@ -14,9 +18,14 @@ let snapshot = base;
 let previous: string | null | undefined;
 let fallback: Draft | undefined;
 let privateDraft: Draft | undefined;
+let acquired = new Set<string>();
 
-export function setPrivateDraft(draft: Draft | undefined) {
+export function setPrivateDraft(
+  draft: Draft | undefined,
+  purchased?: readonly string[],
+) {
   privateDraft = draft;
+  if (!draft || purchased) acquired = new Set(purchased);
   window.dispatchEvent(new Event(storageKey));
 }
 
@@ -53,9 +62,21 @@ export function useManualDraft() {
 
 export function updateManualDraft(action: DraftAction) {
   const current = read();
-  const result = editDraft(current, action);
+  const result = editDraft(current, action, acquired);
   if (result.error || result.draft === current)
     return { error: result.error, persisted: !fallback };
+  const motherboard = (entries: Draft) =>
+    entries.find(({ part }) => part.kind === "motherboard")?.part.id;
+  const { options } = getCompatibilitySettings();
+  if (
+    motherboard(current) !== motherboard(result.draft) &&
+    (options.bios || options.boardRevision)
+  ) {
+    const settings = saveCompatibilitySettings({
+      options: { ...options, bios: undefined, boardRevision: undefined },
+    });
+    if (settings.error) return { error: settings.error, persisted: !fallback };
+  }
   return writeDraft(result.draft);
 }
 
@@ -75,7 +96,8 @@ export function applyGeneratedDraft(
   if (!parsed.success)
     return { error: "The generated draft is invalid.", persisted: !fallback };
   const locked = current.filter(
-    ({ part, locked }) => locked || confirmedLocks.includes(part.id),
+    ({ part, locked }) =>
+      locked || acquired.has(part.id) || confirmedLocks.includes(part.id),
   );
   if (
     locked.some(

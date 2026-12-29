@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.29.1",
+  "version": "2026.12.29.2",
   "records": [
     {
       "id": "p11-eb69638-cpu-7564da71",
@@ -1251,6 +1251,354 @@
           }
         ]
       }
+    },
+    {
+      "id": "p12-36ca7748-6b03b443",
+      "subjectId": "opendb-36ca7748-ff66-49aa-8862-9aefa066ed50",
+      "manufacturer": "ASRock",
+      "model": "ASROCK PHANTOM GAMING B650I LIGHTNING WIFI AM5 DDR5 MINI ITX",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B650I%20Lightning%20WiFi",
+      "retrievedAt": "2026-12-29T14:52:08Z",
+      "reviewedAt": "2026-12-29T14:52:08Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "minBios": "1.28"
+        }
+      },
+      "relatedId": "opendb-6b03b443-7b22-491c-b301-7e2a285359df",
+      "partNumber": "90-MXBMP0-A0UAYZ"
+    },
+    {
+      "id": "p12-36ca7748-5b3f1331",
+      "subjectId": "opendb-36ca7748-ff66-49aa-8862-9aefa066ed50",
+      "manufacturer": "ASRock",
+      "model": "ASROCK PHANTOM GAMING B650I LIGHTNING WIFI AM5 DDR5 MINI ITX",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B650I%20Lightning%20WiFi",
+      "retrievedAt": "2026-12-29T14:52:08Z",
+      "reviewedAt": "2026-12-29T14:52:08Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "minBios": "2.02"
+        }
+      },
+      "relatedId": "opendb-5b3f1331-be66-43b0-b094-ac032d946b0c",
+      "partNumber": "90-MXBMP0-A0UAYZ"
+    },
+    {
+      "id": "p12-36ca7748-ac833b07",
+      "subjectId": "opendb-36ca7748-ff66-49aa-8862-9aefa066ed50",
+      "manufacturer": "ASRock",
+      "model": "ASROCK PHANTOM GAMING B650I LIGHTNING WIFI AM5 DDR5 MINI ITX",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B650I%20Lightning%20WiFi",
+      "retrievedAt": "2026-12-29T14:52:08Z",
+      "reviewedAt": "2026-12-29T14:52:08Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "minBios": "2.02"
+        }
+      },
+      "relatedId": "opendb-ac833b07-53eb-4d59-8be5-bcd20ad26e79",
+      "partNumber": "90-MXBMP0-A0UAYZ"
+    },
+    {
+      "id": "p12-120f0a13-6b03b443",
+      "subjectId": "opendb-120f0a13-e633-4a3e-a8a2-98e9c98d708c",
+      "manufacturer": "ASRock",
+      "model": "ASRock B650M-H/M.2+ AM5 DDR5 Micro-ATX",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B650M-H%2FM.2%2B",
+      "retrievedAt": "2026-12-29T14:52:08Z",
+      "reviewedAt": "2026-12-29T14:52:08Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "minBios": "1.27"
+        }
+      },
+      "relatedId": "opendb-6b03b443-7b22-491c-b301-7e2a285359df",
+      "partNumber": "90-MXBMS0-A0UAYZ"
+    },
+    {
+      "id": "p12-120f0a13-5b3f1331",
+      "subjectId": "opendb-120f0a13-e633-4a3e-a8a2-98e9c98d708c",
+      "manufacturer": "ASRock",
+      "model": "ASRock B650M-H/M.2+ AM5 DDR5 Micro-ATX",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B650M-H%2FM.2%2B",
+      "retrievedAt": "2026-12-29T14:52:08Z",
+      "reviewedAt": "2026-12-29T14:52:08Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "minBios": "2.02"
+        }
+      },
+      "relatedId": "opendb-5b3f1331-be66-43b0-b094-ac032d946b0c",
+      "partNumber": "90-MXBMS0-A0UAYZ"
+    },
+    {
+      "id": "p12-120f0a13-ac833b07",
+      "subjectId": "opendb-120f0a13-e633-4a3e-a8a2-98e9c98d708c",
+      "manufacturer": "ASRock",
+      "model": "ASRock B650M-H/M.2+ AM5 DDR5 Micro-ATX",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B650M-H%2FM.2%2B",
+      "retrievedAt": "2026-12-29T14:52:08Z",
+      "reviewedAt": "2026-12-29T14:52:08Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "minBios": "2.02"
+        }
+      },
+      "relatedId": "opendb-ac833b07-53eb-4d59-8be5-bcd20ad26e79",
+      "partNumber": "90-MXBMS0-A0UAYZ"
+    },
+    {
+      "id": "p12-054ca0fc-7564da71",
+      "subjectId": "opendb-054ca0fc-a0c2-436c-999f-e5cea4e24e33",
+      "manufacturer": "ASRock",
+      "model": "ASRock X470 Taichi ATX AM4",
+      "url": "https://www.asrock.com/support/cpu.us.asp?s=AM4&u=663",
+      "retrievedAt": "2026-12-29T14:52:08Z",
+      "reviewedAt": "2026-12-29T14:52:08Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "minBios": "P4.70"
+        }
+      },
+      "relatedId": "opendb-7564da71-725e-4a56-9d79-d80377b7a92f",
+      "partNumber": "90-MXB7J0-A0UAYZ"
+    },
+    {
+      "id": "p12-054ca0fc-04984638",
+      "subjectId": "opendb-054ca0fc-a0c2-436c-999f-e5cea4e24e33",
+      "manufacturer": "ASRock",
+      "model": "ASRock X470 Taichi ATX AM4",
+      "url": "https://www.asrock.com/support/cpu.us.asp?s=AM4&u=695",
+      "retrievedAt": "2026-12-29T14:52:08Z",
+      "reviewedAt": "2026-12-29T14:52:08Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "minBios": "P4.70"
+        }
+      },
+      "relatedId": "opendb-04984638-674b-4384-8866-a7b20d55f8b4",
+      "partNumber": "90-MXB7J0-A0UAYZ"
+    },
+    {
+      "id": "p12-33a8da01-b20e3cca",
+      "subjectId": "opendb-33a8da01-cff3-46ec-8ca7-9435c85cc200",
+      "manufacturer": "ASRock",
+      "model": "ASRock B760M Pro RS/D4 LGA1700 DDR4 Micro-ATX",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B760M%20Pro%20RS/D4",
+      "retrievedAt": "2026-12-29T14:52:08Z",
+      "reviewedAt": "2026-12-29T14:52:08Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "allFirmware": true
+        }
+      },
+      "relatedId": "opendb-b20e3cca-2a76-407d-9a2b-a8d191215899"
+    },
+    {
+      "id": "p12-33a8da01-63e78ef0",
+      "subjectId": "opendb-33a8da01-cff3-46ec-8ca7-9435c85cc200",
+      "manufacturer": "ASRock",
+      "model": "ASRock B760M Pro RS/D4 LGA1700 DDR4 Micro-ATX",
+      "url": "https://www.asrock.com/mb/productGet.asp?cat=CPU&Model=B760M%20Pro%20RS/D4",
+      "retrievedAt": "2026-12-29T14:52:08Z",
+      "reviewedAt": "2026-12-29T14:52:08Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "cpuSupport": {
+          "supported": true,
+          "allFirmware": true
+        }
+      },
+      "relatedId": "opendb-63e78ef0-3723-44e2-b64d-ae7ef297cc46"
+    },
+    {
+      "id": "p12-120f0a13-flashback",
+      "subjectId": "opendb-120f0a13-e633-4a3e-a8a2-98e9c98d708c",
+      "manufacturer": "ASRock",
+      "model": "ASRock B650M-H/M.2+ AM5 DDR5 Micro-ATX",
+      "url": "https://www.asrock.com/mb/AMD/B650M-HM.2%2B/",
+      "retrievedAt": "2026-12-29T14:52:08Z",
+      "reviewedAt": "2026-12-29T14:52:08Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "flashback": true
+      },
+      "partNumber": "90-MXBMS0-A0UAYZ"
+    },
+    {
+      "id": "p12-c52fca1d-physical-displays",
+      "subjectId": "opendb-c52fca1d-a5a6-4fe3-82f7-1ee25bab24f9",
+      "manufacturer": "ASUS",
+      "model": "Asus DUAL GeForce RTX 4060 8GB GDDR6 Black",
+      "url": "https://www.asus.com/au/motherboards-components/graphics-cards/dual/dual-rtx4060-8g/techspec/",
+      "retrievedAt": "2026-12-29T14:52:08Z",
+      "reviewedAt": "2026-12-29T14:52:08Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "outputs": [
+          {
+            "id": "hdmi",
+            "connection": "HDMI"
+          },
+          {
+            "id": "dp1",
+            "connection": "DP"
+          },
+          {
+            "id": "dp2",
+            "connection": "DP"
+          },
+          {
+            "id": "dp3",
+            "connection": "DP"
+          }
+        ],
+        "activeDisplays": 4,
+        "gpuDimensions": {
+          "lengthMm": 227.2,
+          "heightMm": 123.24,
+          "widthMm": 49.6
+        },
+        "psuRecommendationWatts": 550,
+        "connectors": {
+          "PCIe8": 1
+        }
+      },
+      "partNumber": "DUAL-RTX4060-8G"
+    },
+    {
+      "id": "p12-031178d5-physical-displays",
+      "subjectId": "opendb-031178d5-535a-414c-aef1-4bb64c480473",
+      "manufacturer": "MSI",
+      "model": "MSI GeForce RTX 3060 GAMING X TRIO 12GB GDDR6",
+      "url": "https://us.msi.com/Graphics-Card/GeForce-RTX-3060-GAMING-X-TRIO-12G/Specification",
+      "retrievedAt": "2026-12-29T14:52:08Z",
+      "reviewedAt": "2026-12-29T14:52:08Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "outputs": [
+          {
+            "id": "hdmi",
+            "connection": "HDMI"
+          },
+          {
+            "id": "dp1",
+            "connection": "DP"
+          },
+          {
+            "id": "dp2",
+            "connection": "DP"
+          },
+          {
+            "id": "dp3",
+            "connection": "DP"
+          }
+        ],
+        "activeDisplays": 4,
+        "gpuDimensions": {
+          "lengthMm": 323,
+          "heightMm": 140,
+          "widthMm": 56
+        },
+        "psuRecommendationWatts": 550,
+        "connectors": {
+          "PCIe8": 2
+        }
+      },
+      "partNumber": "GeForce RTX 3060 GAMING X TRIO 12G"
+    },
+    {
+      "id": "p12-00aa8a90-physical-displays",
+      "subjectId": "opendb-00aa8a90-e101-4068-889c-98e6957fb178",
+      "manufacturer": "MSI",
+      "model": "MSI GeForce RTX 5070 12G SHADOW 2X OC GDDR7",
+      "url": "https://www.msi.com/Graphics-Card/GeForce-RTX-5070-12G-SHADOW-2X-OC/Specification",
+      "retrievedAt": "2026-12-29T14:52:08Z",
+      "reviewedAt": "2026-12-29T14:52:08Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "outputs": [
+          {
+            "id": "hdmi",
+            "connection": "HDMI"
+          },
+          {
+            "id": "dp1",
+            "connection": "DP"
+          },
+          {
+            "id": "dp2",
+            "connection": "DP"
+          },
+          {
+            "id": "dp3",
+            "connection": "DP"
+          }
+        ],
+        "activeDisplays": 4,
+        "gpuDimensions": {
+          "lengthMm": 231,
+          "heightMm": 126,
+          "widthMm": 50
+        },
+        "psuRecommendationWatts": 650
+      },
+      "partNumber": "G5070-12S2C"
+    },
+    {
+      "id": "p12-0060a485-included-cables",
+      "subjectId": "opendb-0060a485-c883-4d82-b909-932ca919e345",
+      "manufacturer": "Corsair",
+      "model": "Corsair RM650e (2025) Black 650W Fully Modular",
+      "url": "https://www.corsair.com/ww/en/p/psu/CP-9020302-NA/rme-series-rm650e-fully-modular-low-noise-atx-power-supply",
+      "retrievedAt": "2026-12-29T14:52:08Z",
+      "reviewedAt": "2026-12-29T14:52:08Z",
+      "license": "Individual hardware facts. Manufacturer source material retains its original rights.",
+      "status": "reviewed",
+      "facts": {
+        "connectors": {
+          "ATX24": 1,
+          "EPS8": 2,
+          "PCIe8": 1,
+          "12V-2x6": 1,
+          "SATA": 6
+        },
+        "powerCableNotes": "Two EPS ends share one cable. The two-connector PCIe converter shares the native 12V-2x6 port."
+      },
+      "partNumber": "CP-9020302-NA"
     }
   ]
 }

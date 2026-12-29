@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added category-specific component tables, exact picker return navigation, a compact build list, purchase protection, and generated build editing actions.
+- Added manual bundle and seller-scoped combined order comparisons with deterministic pricing, stricter shipping evidence, and linked purchase planning.
+- Added 15 manufacturer evidence records and local CC0 photos for the Ryzen 5 7600 and Ryzen 7 7800X3D.
+
 - Added exact manufacturer evidence, two sourced motherboard variants, planning cohorts, and a reproducible coverage audit.
 - Added accessory catalog, draft selection and budget integration, an attributed CC0 product photo, and actionable feasibility findings.
 - Expanded the CC0 Blender pack to 30 aggregates using the same reviewed protocols and pinned archive.

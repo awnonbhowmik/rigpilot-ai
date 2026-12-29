@@ -21,6 +21,7 @@ export const purchaseLine = z.object({
   owned: z.int().nonnegative(),
   purchase: z.int().nonnegative(),
   offer: retailerResultSchema.optional(),
+  orderId: z.uuid().optional(),
   offerClass: offerClass.optional(),
   concerns: z.array(reason),
   itemCents: cents.nullable(),
@@ -74,6 +75,26 @@ export const optimizedBuildSchema = baseCandidate
     compatibility: detailedResultSchema,
     budget: budgetResult,
     purchases: z.array(purchaseLine),
+    orders: z
+      .array(
+        z.object({
+          id: z.uuid(),
+          label: z.string(),
+          kind: z.enum(["bundle", "cart"]),
+          retailerId: z.string(),
+          seller: z.string(),
+          items: z.array(
+            z.object({ componentId: z.string(), quantity: z.int().positive() }),
+          ),
+          itemCents: cents,
+          shippingCents: cents.nullable(),
+          taxCents: cents.nullable(),
+          discountCents: cents,
+          source: z.enum(["owner-checked", "test-fixture"]),
+          note: reason,
+        }),
+      )
+      .optional(),
     metrics: z.partialRecord(objective, objectiveMetric),
     performance: z
       .array(

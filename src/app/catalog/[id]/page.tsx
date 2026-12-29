@@ -44,6 +44,7 @@ export default async function PartDetails({
   if (!id.success) notFound();
   const search = await searchParams;
   const replace = catalogIdSchema.safeParse(search.replace).data;
+  const pick = search.pick === "add" ? "add" : replace ? "replace" : undefined;
   const view =
     search.source === "demo" || id.data.startsWith("demo-")
       ? "demo"
@@ -64,6 +65,14 @@ export default async function PartDetails({
       />
     );
   if (!part) notFound();
+  const categoryPath = catalogURL({ kind: part.kind });
+  const previous =
+    typeof search.from === "string" &&
+    search.from.length < 3200 &&
+    search.from.startsWith(categoryPath + "?") &&
+    !/[\\#\r\n]/.test(search.from)
+      ? search.from
+      : undefined;
   const family = productFamily(part);
   const platform = hardwarePlatform(part);
   const real = part.source.mode === "external";
@@ -88,12 +97,15 @@ export default async function PartDetails({
   return (
     <div className="hardware-catalog product-detail">
       <Link
-        href={catalogURL({
-          kind: part.kind,
-          source: view,
-          replace,
-          pick: replace ? "replace" : undefined,
-        })}
+        href={
+          previous ??
+          catalogURL({
+            kind: part.kind,
+            source: view,
+            replace,
+            pick,
+          })
+        }
         className="section-link catalog-back"
       >
         <ArrowLeft size={16} /> Back to catalog
@@ -225,7 +237,12 @@ export default async function PartDetails({
             </div>
           </Card>
         </div>
-        <ProductPurchase part={part} owner={owner} replace={replace} />
+        <ProductPurchase
+          part={part}
+          owner={owner}
+          replace={replace}
+          fromPicker={!!pick}
+        />
       </div>
       <CompareTray />
       {real && <CatalogAttribution />}

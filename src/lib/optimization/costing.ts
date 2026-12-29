@@ -2,6 +2,7 @@ import type { Draft } from "@/lib/catalog/draft";
 import { plannedAccessories } from "@/lib/hardware/accessories";
 import { matchesSellerAndRetailer } from "@/lib/retailers/provider";
 import { knownShipping, meetsShippingPolicy } from "@/lib/retailers/shipping";
+import { purchasePlansFor, type Order } from "@/lib/retailers/purchase-plans";
 import type { RetailerResult } from "@/schemas/retailer";
 import type { UserPreferences } from "@/types/domain";
 import type { OptimizationContext, OptimizerOffer } from "./context";
@@ -152,6 +153,12 @@ export function buildCosts(context: OptimizationContext) {
   const prefs = context.requirements.preferences;
   const bounds = budgetBounds(context);
   const planning = context.requirements.planning;
+  const evidence = context.options.purchasePlans ?? [];
+  const promotionParts = new Set(
+    evidence.flatMap(({ items }) =>
+      items.map(({ componentId }) => componentId),
+    ),
+  );
   const rejected = new Map<string, Set<OfferClass>>();
   const viable = (componentId: string, quantity: number) =>
     (byPart.get(componentId) ?? []).flatMap((quote) => {
@@ -165,6 +172,7 @@ export function buildCosts(context: OptimizationContext) {
       return [{ quote, review }];
     });
   function partFloor(componentId: string, quantity: number) {
+    if (promotionParts.has(componentId)) return 0;
     const purchase = Math.max(
       0,
       quantity - (ownership.get(componentId)?.quantity ?? 0),
@@ -176,7 +184,11 @@ export function buildCosts(context: OptimizationContext) {
       ? Math.min(...list.map(({ quote }) => quote.offer.priceCents * purchase))
       : 0;
   }
-  function lines(draft: Draft, preferConfirmed: boolean): PurchaseLine[] {
+  function lines(
+    draft: Draft,
+    preferConfirmed: boolean,
+    basis: "budget" | "items" | "delivered" = "budget",
+  ): PurchaseLine[] {
     const purchases = [
       ...draft.map(({ part, quantity }) => ({
         part,
@@ -224,6 +236,9 @@ export function buildCosts(context: OptimizationContext) {
       );
       const list = preferConfirmed && eligible.length ? eligible : candidates;
       function effectivePrice(offer: RetailerResult, review: ReviewOffer) {
+        if (basis === "items") return offer.priceCents;
+        if (basis === "delivered")
+          return offer.priceCents + (review.shipping ?? Infinity);
         return (
           offer.priceCents +
           (planning?.includesShipping === false ? 0 : (review.shipping ?? 0)) +
@@ -268,7 +283,8 @@ export function buildCosts(context: OptimizationContext) {
   }
   function summarize(
     purchases: PurchaseLine[],
-  ): Pick<OptimizedBuild, "budget" | "cost" | "purchases"> {
+    orders: Order[] = [],
+  ): Pick<OptimizedBuild, "budget" | "cost" | "purchases" | "orders"> {
     const subtotal = sumKnown(purchases, "itemCents");
     const pricedSubtotal = purchases.reduce(
       (sum, line) => sum + (line.itemCents ?? 0),
@@ -367,11 +383,15 @@ export function buildCosts(context: OptimizationContext) {
       reasons.add(
         "This configuration would use explicitly authorized budget flexibility.",
       );
-    const userPrices = purchases.some(
-      (line) => line.offer?.source.mode === "user",
-    );
+    const userPrices =
+      purchases.some((line) => line.offer?.source.mode === "user") ||
+      orders.some(({ source }) => source === "owner-checked");
     if (userPrices)
       reasons.add("This budget uses user-entered price evidence.");
+    if (orders.length)
+      reasons.add(
+        "Order charges use checked bundle or combined-cart terms. Confirm at checkout.",
+      );
     const status = confirmedViolation
       ? "violation"
       : amount === null || provisionalOffers || estimatedViolation
@@ -381,6 +401,7 @@ export function buildCosts(context: OptimizationContext) {
           : "verified";
     return {
       purchases,
+      orders: orders.length ? orders : undefined,
       budget: {
         status,
         ceilingCents: bounds.ceiling,
@@ -409,8 +430,73 @@ export function buildCosts(context: OptimizationContext) {
       },
     };
   }
+  function plans(individual: PurchaseLine[], draft: Draft) {
+    return purchasePlansFor(
+      individual,
+      evidence,
+      prefs,
+      now,
+      (line, plan) => {
+        const matches = (byPart.get(line.componentId) ?? []).filter((quote) => {
+          const { offer } = quote;
+          const review = reviewOffer(
+            quote,
+            {
+              ...prefs,
+              requireFreeHomeDelivery: false,
+              maxShippingCents: undefined,
+            },
+            now,
+            line.purchase,
+          );
+          return (
+            review.status !== "expired" &&
+            review.status !== "ineligible" &&
+            offer.retailerId === plan.retailerId &&
+            offer.seller?.trim().toLowerCase() === plan.seller.toLowerCase() &&
+            offer.marketplace === plan.marketplace &&
+            offer.condition === plan.condition &&
+            offer.match.status === "exact" &&
+            offer.availability === "in-stock" &&
+            (line.purchase === 1 ||
+              (quote.availableQuantity ?? 0) >= line.purchase)
+          );
+        });
+        matches.sort(
+          (a, b) =>
+            a.offer.priceCents - b.offer.priceCents ||
+            compareText(a.offer.id, b.offer.id),
+        );
+        const match = matches[0];
+        return (
+          match && {
+            ...line,
+            offer: match.offer,
+            itemCents: match.offer.priceCents * line.purchase,
+          }
+        );
+      },
+      draft.length > 0 &&
+        draft.every(({ part }) => part.source.mode === "demonstration"),
+    );
+  }
   return {
     partFloor,
+    purchasePlans: (draft: Draft) => {
+      const result = plans(lines(draft, true, "delivered"), draft);
+      const itemsFirst = lines(draft, false, "items");
+      return {
+        ...result,
+        choices: [
+          ...result.choices,
+          {
+            lines: itemsFirst,
+            orders: [],
+            orderCount: itemsFirst.filter(({ purchase }) => purchase).length,
+          },
+        ],
+      };
+    },
     priceCoverage: (componentId: string) =>
       viable(componentId, 1).some(
         ({ review }) =>
@@ -418,6 +504,26 @@ export function buildCosts(context: OptimizationContext) {
       ),
     budget(draft: Draft) {
       const verifiedFirst = summarize(lines(draft, true));
+      if (evidence.length) {
+        const candidates = plans(verifiedFirst.purchases, draft)
+          .choices.slice(1)
+          .map(({ lines, orders }) => summarize(lines, orders));
+        const quality = {
+          verified: 0,
+          estimated: 0,
+          unresolved: 1,
+          violation: 2,
+        };
+        const order = [verifiedFirst, ...candidates].sort(
+          (a, b) =>
+            quality[a.budget.status] - quality[b.budget.status] ||
+            (a.budget.budgetAmountCents ?? Infinity) -
+              (b.budget.budgetAmountCents ?? Infinity) ||
+            (a.budget.knownDeliveredCents ?? Infinity) -
+              (b.budget.knownDeliveredCents ?? Infinity),
+        );
+        if (order[0].budget.status !== "violation") return order[0];
+      }
       if (verifiedFirst.budget.status !== "violation") return verifiedFirst;
       const floorFirst = summarize(lines(draft, false));
       return floorFirst.budget.status === "violation"

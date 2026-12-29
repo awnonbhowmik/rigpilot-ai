@@ -70,6 +70,7 @@ export function HardwareEvidence({ part }: { part: Component }) {
                         `${maxModules} DIMMs at up to ${mtps} MT/s`,
                     )
                     .join(" · ")}
+                  {row.facts.powerCableNotes && `${row.facts.powerCableNotes} `}
                   {row.reviewedAt && ` Reviewed ${row.reviewedAt.slice(0, 10)}`}
                 </small>
               </li>

@@ -14,7 +14,8 @@ export function catalogURL(
       (key === "kind" && routeKind) ||
       (key === "page" && value === 1) ||
       (key === "source" && value !== "demo") ||
-      (key === "layout" && value === "grid") ||
+      (key === "layout" &&
+        value === (query.pick && routeKind ? "list" : "grid")) ||
       (key === "sort" && value === "relevance")
     )
       continue;
@@ -30,3 +31,6 @@ export function catalogURL(
     : "/catalog";
   return path + (params.size ? "?" + params.toString() : "");
 }
+
+export const builderRow = (kind: NonNullable<CatalogSearch["kind"]>) =>
+  `/builder/manual#build-${kind}`;

@@ -27,7 +27,13 @@ const useSelection = () =>
     () => empty,
   );
 
-export function ComparePart({ part }: { part: Entry }) {
+export function ComparePart({
+  part,
+  checkbox = false,
+}: {
+  part: Entry;
+  checkbox?: boolean;
+}) {
   const selected = useSelection();
   const present = selected.some(({ id }) => id === part.id);
   const [message, setMessage] = useState("");
@@ -44,16 +50,28 @@ export function ComparePart({ part }: { part: Entry }) {
   }
   return (
     <div>
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        aria-pressed={present}
-        aria-label={`${present ? "Remove from comparison" : "Compare"} ${part.name}`}
-        onClick={toggle}
-      >
-        <GitCompareArrows size={15} /> {present ? "Selected" : "Compare"}
-      </Button>
+      {checkbox ? (
+        <label className="picker-compare">
+          <input
+            type="checkbox"
+            checked={present}
+            aria-label={`Compare ${part.name}`}
+            onChange={toggle}
+          />
+          Compare
+        </label>
+      ) : (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          aria-pressed={present}
+          aria-label={`${present ? "Remove from comparison" : "Compare"} ${part.name}`}
+          onClick={toggle}
+        >
+          <GitCompareArrows size={15} /> {present ? "Selected" : "Compare"}
+        </Button>
+      )}
       {message && (
         <p className="form-error" role="status">
           {message}

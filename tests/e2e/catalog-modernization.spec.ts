@@ -153,7 +153,7 @@ test("select all eight categories for an $800 draft with missing pricing kept ex
       .getByRole("region", { name: kind, exact: true })
       .getByRole("link", { name: "Choose Component" })
       .click();
-    const list = page.getByRole("list", { name: "Hardware results" });
+    const list = page.getByRole("table", { name: /selection/ });
     if (kind === "Motherboard" || kind === "Memory") {
       await page
         .getByRole("combobox", { name: "Draft compatibility for this page" })
@@ -166,7 +166,7 @@ test("select all eight categories for an $800 draft with missing pricing kept ex
       .getByRole("button", { name: "Add to build", exact: true })
       .first()
       .click();
-    await page.getByRole("link", { name: "View build", exact: true }).click();
+    await expect(page).toHaveURL(/\/builder\/manual#build-/);
   }
   const summary = page.getByRole("complementary", {
     name: "Current build summary",

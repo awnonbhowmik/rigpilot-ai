@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { catalogURL } from "@/lib/catalog/links";
 import {
   useOwnerPerformance,
   usePublicBenchmarks,
@@ -100,7 +102,7 @@ const scopes = {
 } as const;
 const catalogSchema = z.array(componentSchema).min(1).max(400);
 type Stock = NonNullable<OptimizationInput["owned"]>[number];
-type Review = { build: OptimizedBuild; expected: string };
+type Review = { build: OptimizedBuild; expected: string; change?: Component };
 const quoteLimit = 200;
 
 export function OptimizerWorkspace({ owner }: { owner: boolean }) {
@@ -148,6 +150,7 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
   const [message, setMessage] = useState("");
   const [review, setReview] = useState<Review>();
   const worker = useRef<Worker | undefined>(undefined);
+  const router = useRouter();
   const request = useRef<AbortController | undefined>(undefined);
 
   function catalogHints() {
@@ -673,6 +676,9 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
     if (
       (review.build.budget.status === "verified" &&
         priced.budget.status !== "verified") ||
+      review.build.orders?.some(
+        ({ id }) => !priced.orders?.some((order) => order.id === id),
+      ) ||
       review.build.purchases.some(
         (line) =>
           line.offer &&
@@ -717,6 +723,14 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
     setReview(undefined);
     setError("");
     setMessage("Configuration applied to the Manual Builder.");
+    if (review.change)
+      router.push(
+        catalogURL({
+          kind: review.change.kind,
+          pick: "replace",
+          replace: review.change.id,
+        }),
+      );
   }
 
   const requirements = settings.requirements;
@@ -1129,9 +1143,13 @@ export function OptimizerWorkspace({ owner }: { owner: boolean }) {
         <OptimizeResults
           result={result}
           showSave={owner}
-          onApply={(build) => {
+          onApply={(build, change) => {
             setMessage("");
-            setReview({ build, expected: JSON.stringify(getManualDraft()) });
+            setReview({
+              build,
+              change,
+              expected: JSON.stringify(getManualDraft()),
+            });
           }}
         />
       )}

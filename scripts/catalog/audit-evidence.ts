@@ -16,6 +16,7 @@ const { values } = parseArgs({
     baseline: { type: "boolean" },
     snapshot: { type: "string" },
     benchmarks: { type: "string" },
+    manufacturer: { type: "string" },
   },
 });
 const parts = componentSchema
@@ -25,9 +26,19 @@ const parts = componentSchema
       ? JSON.parse(readFileSync(values.snapshot, "utf8"))
       : snapshot,
   );
-const pack = values.baseline
-  ? evidenceBundleSchema.parse(baseline)
-  : bundledEvidence;
+const prior = values.manufacturer
+  ? evidenceBundleSchema.parse(
+      JSON.parse(readFileSync(values.manufacturer, "utf8")),
+    )
+  : undefined;
+const pack = prior
+  ? evidenceBundleSchema.parse({
+      ...prior,
+      records: [...baseline.records, ...prior.records],
+    })
+  : values.baseline
+    ? evidenceBundleSchema.parse(baseline)
+    : bundledEvidence;
 const sampleBenchmarks = values.benchmarks
   ? (JSON.parse(readFileSync(values.benchmarks, "utf8")) as typeof benchmarks)
   : benchmarks;

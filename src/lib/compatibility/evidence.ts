@@ -157,6 +157,7 @@ export const factsSchema = z.strictObject({
   peripheralScreen: z.object({ width: n, height: n, hz: n }).optional(),
   psuRecommendationWatts: n.optional(),
   connectors: connectors.optional(),
+  powerCableNotes: text.optional(),
   casePsuWithCageMm: n.optional(),
   radiators: z.array(radiator).max(12).optional(),
   radiatorStackMm: n.optional(),

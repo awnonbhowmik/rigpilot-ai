@@ -4,6 +4,7 @@ import { requirementImportance } from "@/schemas/planning";
 import { buildRequirementsSchema } from "@/schemas/domain";
 import { evidenceRecordSchema, connection, controllerKind } from "./evidence";
 import { accessoryPlan } from "@/lib/hardware/accessories";
+import { purchasePlans } from "@/schemas/purchasing";
 
 const text = z.string().trim().min(1).max(120);
 const amount = z.int().min(1).max(1_000_000);
@@ -67,6 +68,7 @@ export const optionsSchema = z
     peripherals: z.array(peripheral).max(8).optional(),
     adapters: z.array(adapter).max(8).optional(),
     accessories: accessoryPlan.optional(),
+    purchasePlans: purchasePlans.optional(),
     expansion: z.array(expansion).max(12).optional(),
     networking: z
       .array(z.object({ kind: controllerKind, importance }))

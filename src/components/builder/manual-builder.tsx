@@ -11,10 +11,16 @@ import { BuildSummary } from "@/components/catalog/build-summary";
 import { catalogURL } from "@/lib/catalog/links";
 import { keySpecs } from "@/lib/catalog/discovery";
 import { SpecList } from "@/components/catalog/spec-list";
-import { categoryLabels, componentKinds } from "@/lib/catalog/categories";
-import { quantityLimit, type DraftAction } from "@/lib/catalog/draft";
+import { categoryLabels } from "@/lib/catalog/categories";
+import {
+  buildOrder,
+  quantityLimit,
+  type DraftAction,
+} from "@/lib/catalog/draft";
 import { AppliedOptimizationCosts } from "@/components/optimizer/applied-costs";
 import { AccessoryDraft } from "@/components/catalog/accessory-draft";
+import { plannedAccessories } from "@/lib/hardware/accessories";
+import { PurchasePlanner } from "@/components/retailers/purchase-planner";
 import { DraftSaveButton } from "@/components/tracking/builds";
 import { CustomPartForm } from "./custom-part-form";
 import { useManualDraft, updateManualDraft } from "./draft-store";
@@ -33,6 +39,7 @@ import { defaultRetailerPreferences } from "@/config/retailers";
 import { usePrivateBuild } from "@/components/tracking/session";
 import { replacements } from "@/lib/compatibility/recommendations";
 import type { Component } from "@/types/domain";
+import { CatalogPrice, catalogPrice } from "@/components/catalog/catalog-price";
 import {
   BuildPricing,
   PartPrice,
@@ -50,7 +57,8 @@ export function ManualBuilder({
   const pricing = useOwnerPricing(owner);
   const report = useCompatibilityReport(draft);
   const settings = useCompatibilitySettings();
-  const { stock } = usePrivateBuild();
+  const { stock, purchased, build } = usePrivateBuild();
+  const [viewedAt] = useState(Date.now);
   const [editing, setEditing] = useState<Component>();
   const suggestions = useMemo(
     () =>
@@ -71,9 +79,6 @@ export function ManualBuilder({
     [draft, report, sample, settings],
   );
   const [message, setMessage] = useState("");
-  const empty = componentKinds.filter(
-    (kind) => !draft.some(({ part }) => part.kind === kind),
-  );
   function apply(action: DraftAction) {
     const result = updateManualDraft(action);
     setMessage(
@@ -83,17 +88,73 @@ export function ManualBuilder({
           : "Browser storage is unavailable. Changes will last for this session."),
     );
   }
+  function exportParts() {
+    const lines = buildOrder.flatMap((kind) =>
+      draft
+        .filter(({ part }) => part.kind === kind)
+        .map(
+          ({ part, quantity, locked }) =>
+            `${categoryLabels[kind]} · ${quantity} × ${part.name} · ${part.id}${purchased.includes(part.id) ? " · Purchased" : locked ? " · Locked" : ""}`,
+        ),
+    );
+    for (const { part, quantity, owned } of plannedAccessories(
+      settings.options,
+    ))
+      lines.push(`Accessory · ${quantity} × ${part.name} · ${owned} owned`);
+    const url = URL.createObjectURL(
+      new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "rigpilot-parts.txt";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
   return (
     <>
       {owner && <DraftSaveButton />}
+      <details className="build-workspace-tools">
+        <summary>Build actions</summary>
+        <nav className="build-workspace-actions" aria-label="Build actions">
+          <Button asChild size="sm" variant="outline">
+            <Link href="/optimizer">Optimize remaining components</Link>
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <Link href="#build-findings">Review compatibility</Link>
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <Link href="/compare">Compare builds</Link>
+          </Button>
+          <Button
+            size="sm"
+            type="button"
+            variant="outline"
+            disabled={
+              !draft.length && !plannedAccessories(settings.options).length
+            }
+            onClick={exportParts}
+          >
+            Export parts list
+          </Button>
+          {owner && (
+            <Button asChild size="sm" variant="outline">
+              <Link href="#buying-plan">Check prices</Link>
+            </Button>
+          )}
+          {owner && (
+            <Button asChild size="sm" variant="outline">
+              <Link href="/inventory">Add owned hardware</Link>
+            </Button>
+          )}
+          {owner && build && (
+            <Button asChild size="sm" variant="outline">
+              <Link href="/builds">Manage saved build</Link>
+            </Button>
+          )}
+        </nav>
+      </details>
       <div className="draft-summary">
-        <p>
-          <strong>
-            {componentKinds.length - empty.length} of {componentKinds.length}
-          </strong>{" "}
-          categories selected
-        </p>
         {!owner && (
           <p className="muted">
             Pricing unavailable until retailer offers are available.
@@ -150,19 +211,8 @@ export function ManualBuilder({
         </p>
       )}
       <div className="manual-workspace">
-        <div className="draft-grid manual-component-rows">
-          {(
-            [
-              "cpu",
-              "cooling",
-              "motherboard",
-              "memory",
-              "storage",
-              "gpu",
-              "case",
-              "psu",
-            ] as const
-          ).map((kind) => {
+        <div className="manual-component-rows">
+          {buildOrder.map((kind) => {
             const entries = draft.filter(({ part }) => part.kind === kind);
             const max = quantityLimit(kind);
             const total = entries.reduce(
@@ -173,30 +223,37 @@ export function ManualBuilder({
               <Card
                 className="feature-card draft-category"
                 key={kind}
+                id={`build-${kind}`}
                 aria-label={categoryLabels[kind]}
               >
                 <div className="draft-card-title">
                   <h2>{categoryLabels[kind]}</h2>
-                  <Button asChild size="sm" variant="outline">
-                    <Link
-                      prefetch={false}
-                      href={catalogURL({
-                        kind,
-                        pick: entries.length && max === 1 ? "replace" : "add",
-                        replace:
-                          entries.length && max === 1
-                            ? entries[0].part.id
-                            : undefined,
-                      })}
+                  {!(entries.length && max === 1) && (
+                    <Button
+                      asChild
+                      size="sm"
+                      variant={entries.length ? "outline" : "default"}
                     >
-                      <Search size={14} />{" "}
-                      {entries.length && max === 1
-                        ? "Change component"
-                        : entries.length
-                          ? "Add another"
-                          : "Choose Component"}
-                    </Link>
-                  </Button>
+                      <Link
+                        prefetch={false}
+                        href={catalogURL({
+                          kind,
+                          pick: entries.length && max === 1 ? "replace" : "add",
+                          replace:
+                            entries.length && max === 1
+                              ? entries[0].part.id
+                              : undefined,
+                        })}
+                      >
+                        <Search size={14} />{" "}
+                        {entries.length && max === 1
+                          ? "Change component"
+                          : entries.length
+                            ? "Add another"
+                            : "Choose Component"}
+                      </Link>
+                    </Button>
+                  )}
                 </div>
                 {entries.length === 0 ? (
                   <p className="muted">
@@ -216,16 +273,25 @@ export function ManualBuilder({
                             <SourceBadge part={part} />
                           </div>
                         </div>
-                        {stock.some((item) => item.part.id === part.id) && (
-                          <p className="muted">
-                            {Math.min(
-                              quantity,
-                              stock.find((item) => item.part.id === part.id)
-                                ?.quantity ?? 0,
-                            )}{" "}
-                            owned
-                          </p>
-                        )}
+                        <div className="manual-part-price">
+                          <CatalogPrice
+                            price={catalogPrice(part.id, pricing, viewedAt)}
+                          />
+                          {purchased.includes(part.id) ? (
+                            <p className="muted">Purchased · protected</p>
+                          ) : (
+                            stock.some((item) => item.part.id === part.id) && (
+                              <p className="muted">
+                                {Math.min(
+                                  quantity,
+                                  stock.find((item) => item.part.id === part.id)
+                                    ?.quantity ?? 0,
+                                )}{" "}
+                                owned
+                              </p>
+                            )
+                          )}
+                        </div>
                         <div className="draft-controls">
                           {(() => {
                             const matches = report.checks.filter((check) =>
@@ -297,6 +363,7 @@ export function ManualBuilder({
                             type="button"
                             variant="ghost"
                             aria-pressed={locked}
+                            disabled={purchased.includes(part.id)}
                             aria-label={`${locked ? "Unlock" : "Lock"} ${part.name}`}
                             onClick={() =>
                               apply({ type: "toggle-lock", id: part.id })
@@ -365,7 +432,12 @@ export function ManualBuilder({
                             </ul>
                           </details>
                         )}
-                        {owner && <PartPrice part={part} pricing={pricing} />}
+                        {owner && (
+                          <details className="manual-part-details">
+                            <summary>Check or enter price</summary>
+                            <PartPrice part={part} pricing={pricing} />
+                          </details>
+                        )}
                         <details>
                           <summary>Selected specifications</summary>
                           <SpecList part={part} />
@@ -393,9 +465,18 @@ export function ManualBuilder({
         onDone={() => setEditing(undefined)}
       />
       <AppliedOptimizationCosts draft={draft} />
+      {owner && (
+        <PurchasePlanner
+          draft={draft}
+          pricing={pricing}
+          checks={report.checks}
+        />
+      )}
       {owner && <BuildPricing draft={draft} pricing={pricing} />}
       <CompatibilityOptions />
-      <CompatibilityFindings draft={draft} result={report} />
+      <div id="build-findings">
+        <CompatibilityFindings draft={draft} result={report} />
+      </div>
       <Button asChild variant="outline">
         <Link href="/compatibility">Open Compatibility Checker</Link>
       </Button>

@@ -40,7 +40,10 @@ export function OfferTable({
   const [sort, setSort] = useState("total");
   const [review, setReview] = useState("");
   function total(offer: RetailerResult) {
-    const shipping = knownShipping(offer, preferences);
+    const shipping =
+      offer.minimumOrderCents === undefined
+        ? knownShipping(offer, preferences)
+        : null;
     return shipping === null
       ? Number.POSITIVE_INFINITY
       : offer.priceCents + shipping;
@@ -72,7 +75,12 @@ export function OfferTable({
           <option value="freshness">Last checked</option>
         </select>
       </label>
-      <div className="offer-scroll">
+      <div
+        className="offer-scroll"
+        tabIndex={0}
+        role="region"
+        aria-label="Retailer offers"
+      >
         <table className="offer-table">
           <thead>
             <tr>
@@ -80,7 +88,13 @@ export function OfferTable({
               <th scope="col">Condition and stock</th>
               <th scope="col">Item price</th>
               <th scope="col">Shipping</th>
-              <th scope="col">Delivered subtotal</th>
+              <th scope="col">Tax</th>
+              <th
+                scope="col"
+                aria-sort={sort === "total" ? "ascending" : undefined}
+              >
+                Delivered before tax
+              </th>
               <th scope="col">Match and last checked</th>
               <th scope="col">Actions</th>
             </tr>
@@ -89,6 +103,10 @@ export function OfferTable({
             {sorted.map((row) => {
               const { offer, ticket } = row;
               const subtotal = total(offer);
+              const shipping =
+                offer.minimumOrderCents === undefined
+                  ? knownShipping(offer, preferences)
+                  : null;
               return (
                 <tr key={offer.id}>
                   <td>
@@ -111,9 +129,12 @@ export function OfferTable({
                     )}
                   </td>
                   <td>
-                    {shippingLabels[offer.shippingStatus]}
-                    {offer.shippingCents !== null && (
-                      <small>{formatCents(offer.shippingCents)}</small>
+                    {offer.shippingStatus === "confirmed-free" &&
+                    shipping === null
+                      ? "Verify destination or order terms"
+                      : shippingLabels[offer.shippingStatus]}
+                    {shipping !== null && (
+                      <small>{formatCents(shipping)}</small>
                     )}
                     {offer.shippingCents === null &&
                       offer.quotedShippingCents !== undefined && (
@@ -123,11 +144,17 @@ export function OfferTable({
                         </small>
                       )}
                     {offer.shippingNote && <small>{offer.shippingNote}</small>}
-                    {offer.quotedTaxCents !== undefined && (
-                      <small>
-                        Reported tax {formatCents(offer.quotedTaxCents)}
-                      </small>
-                    )}
+                  </td>
+                  <td>
+                    {offer.taxCents === undefined
+                      ? "Unknown"
+                      : formatCents(offer.taxCents)}
+                    {offer.taxCents === undefined &&
+                      offer.quotedTaxCents !== undefined && (
+                        <small>
+                          Reported tax {formatCents(offer.quotedTaxCents)}
+                        </small>
+                      )}
                   </td>
                   <td>
                     {Number.isFinite(subtotal)
@@ -188,7 +215,7 @@ export function OfferTable({
                         >
                           {offer.match.status === "probable"
                             ? "Confirm and add"
-                            : "Add to Build"}
+                            : "Select offer"}
                         </Button>
                       ))}
                     {review === offer.id && (

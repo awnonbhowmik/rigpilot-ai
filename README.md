@@ -60,6 +60,8 @@ For browser tests, first run `npx playwright install chromium` and `npm run buil
 
 With the reviewed source checkout, use `npm run catalog:dry-run` to validate it. Run `npm run db:local` to migrate embedded PostgreSQL, then `npm run catalog:import -- --local` and `npm run catalog:stats -- --local`. For Neon, select a Free project and use a separate owner connection for `npm run db:migrate` and `npm run catalog:import`. For a measured full administrative import and its storage cost, see the [Phase 6 catalog guide](docs/architecture/phase-6-catalog-readiness.md). Full source, migration, recovery and reader-role instructions are in the [catalog operations guide](docs/architecture/hardware-catalog.md).
 
+The [Phase 12 builder and purchasing guide](docs/architecture/streamlined-builder.md) covers table pickers, exact replacements, and verified-input bundle and cart comparisons.
+
 See the [Phase 11 evidence and readiness report](docs/architecture/hardware-intelligence.md) for exact hardware evidence, reviewed accessories, and the activation checklist. The [Phase 10 verification report](docs/architecture/catalog-modernization.md) remains available for navigation, benchmark and pricing rules, screenshots, and measured performance.
 
 ## Git and CI
@@ -76,4 +78,4 @@ The public app serves the attributed noncommercial hardware sample and labeled d
 
 BuildCores OpenDB is pinned and its normalized sample is distributed separately under CC BY-NC-SA 4.0. See the [license and attribution details](docs/architecture/hardware-catalog.md#data-and-license) and the [catalog decision record](docs/decisions/0004-hardware-catalog.md).
 
-The [roadmap](docs/roadmap.md) describes the Phase 9 production hardening milestone.
+The [roadmap](docs/roadmap.md) tracks the builder, purchasing and hosted activation milestones.

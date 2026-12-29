@@ -142,10 +142,12 @@ function FilterForm({
         router.push(catalogURL(result.data));
       }}
     >
+      {query.pick && kind && <input type="hidden" name="kind" value={kind} />}
       <label>
         Category
         <select
           name="kind"
+          disabled={!!query.pick}
           value={kind ?? ""}
           onChange={(event) => {
             setKind(componentKinds.find((item) => item === event.target.value));

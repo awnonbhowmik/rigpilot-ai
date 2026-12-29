@@ -13,6 +13,7 @@
 | 9     | Security hardening and comprehensive testing  | Prepared a release candidate with audited grants, readiness, backup restore, and browser checks. Hosted activation remains pending.                                        |
 | 10    | Hardware catalog and product discovery        | Unified hardware browsing, expanded the credential-free catalog, added component comparison, and improved Manual Builder and candidate retrieval.                          |
 | 11    | Exact hardware evidence and hosted validation | Reviewed compatibility facts, hardware planning cohorts, accessory costing and inventory, reusable product imagery, wider Blender coverage, and host activation checklist. |
-| 12    | Hosted owner workflows and exact validation   | Verify authorized Free-tier purchasing and collect model-specific multi-display, clearance and owner benchmark evidence.                                                   |
+| 12    | Streamlined builder and purchasing            | Category-specific pickers, return to exact build rows, checked bundle and combined order comparisons, and additional evidence and photographs.                             |
+| 13    | Hosted owner workflows and exact validation   | Verify authorized Free-tier purchasing and collect exact multi-display routing, joint clearances, and owner benchmark evidence.                                            |
 
 Authentication and usage controls are rollout gates for live calls and private data in earlier phases. The [release readiness checklist](production/readiness.md) tracks implementation verification and the remaining owner activation steps.
