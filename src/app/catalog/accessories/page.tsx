@@ -5,6 +5,7 @@ import { PageHeading } from "@/components/layout/page-heading";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AddAccessory } from "@/features/catalog/accessory-draft";
+import { AccessoryVisual } from "@/features/catalog/part-visual";
 import { accessoryCatalog, accessoryLabels } from "@/lib/hardware/accessories";
 
 export const metadata: Metadata = { title: "Hardware Accessories" };
@@ -35,6 +36,7 @@ export default function AccessoriesPage() {
           const Icon = icons[part.kind];
           return (
             <Card key={part.id} className="feature-card">
+              <AccessoryVisual part={part} />
               <p className="hardware-product-brand">
                 <Icon size={18} aria-hidden="true" />{" "}
                 {accessoryLabels[part.kind]}
@@ -51,6 +53,11 @@ export default function AccessoriesPage() {
             </Card>
           );
         })}
+      </div>
+      <div className="hardware-footer">
+        <Link className="section-link" href="/catalog/photo-credits">
+          Photo credits
+        </Link>
       </div>
     </div>
   );

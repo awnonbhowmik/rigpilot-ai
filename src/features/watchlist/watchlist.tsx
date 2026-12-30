@@ -1,5 +1,6 @@
 "use client";
 
+import { PartVisual } from "@/features/catalog/part-visual";
 import { useState, type FormEvent } from "react";
 import {
   CartesianGrid,
@@ -460,7 +461,10 @@ function WatchCard({
   }
   return (
     <Card className="feature-card">
-      <h2>{data.component.name}</h2>
+      <div className="hardware-inline">
+        <PartVisual kind={data.component.kind} part={data.component} compact />
+        <h2>{data.component.name}</h2>
+      </div>
       <p>
         {outcome} · {data.urgency}
         {data.paused && " · Paused"}

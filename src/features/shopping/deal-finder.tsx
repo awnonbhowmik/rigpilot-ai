@@ -1,5 +1,6 @@
 "use client";
 
+import { PartVisual } from "@/features/catalog/part-visual";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { Search } from "lucide-react";
@@ -13,6 +14,7 @@ import {
 import { updateManualDraft } from "@/features/builder/draft-store";
 import { parseDollarInput } from "@/lib/validation/money";
 import type { Component } from "@/types/domain";
+import { componentSchema } from "@/schemas/domain";
 import {
   ownerRequest,
   temporaryOffers,
@@ -23,7 +25,7 @@ import {
 import { OfferTable } from "./offer-table";
 import { UsageSummary } from "./owner-settings";
 
-type Part = { id: string; name: string };
+type Part = Component;
 
 export function LiveDealFinder({ initial }: { initial?: Part }) {
   const router = useRouter();
@@ -53,9 +55,10 @@ export function LiveDealFinder({ initial }: { initial?: Part }) {
     setMessage("");
     const name = String(new FormData(event.currentTarget).get("name") ?? "");
     try {
-      const { items } = await ownerRequest<{ items: Part[] }>(
+      const { items: raw } = await ownerRequest<{ items: unknown }>(
         `catalog?name=${encodeURIComponent(name)}`,
       );
+      const items = componentSchema.array().max(20).parse(raw);
       setItems(items);
       setPart(items[0]?.id ?? "");
       setCatalogEmpty(items.length === 0);
@@ -194,6 +197,14 @@ export function LiveDealFinder({ initial }: { initial?: Part }) {
               ))}
             </select>
           </label>
+          {items
+            .filter(({ id }) => id === part)
+            .map((selected) => (
+              <div key={selected.id} className="hardware-inline">
+                <PartVisual kind={selected.kind} part={selected} compact />
+                <span>{selected.name}</span>
+              </div>
+            ))}
           {catalogEmpty && (
             <p role="status">No imported parts match that search.</p>
           )}

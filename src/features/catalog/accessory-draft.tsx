@@ -1,5 +1,6 @@
 "use client";
 
+import { AccessoryVisual } from "./part-visual";
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -80,7 +81,10 @@ export function AccessoryDraft({
         <ul className="draft-entries">
           {selected.map(({ part, quantity, owned }) => (
             <li key={part.id}>
-              <strong>{part.name}</strong>
+              <div className="hardware-inline">
+                <AccessoryVisual part={part} compact />
+                <strong>{part.name}</strong>
+              </div>
               <p className="muted">
                 {part.model} · {quantity - owned} to purchase
               </p>

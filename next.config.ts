@@ -56,7 +56,33 @@ export default function config(phase: string): NextConfig {
           value: "max-age=31536000",
         });
       }
-      return [{ source: "/:path*", headers }];
+      return [
+        { source: "/:path*", headers },
+        {
+          source: "/sw.js",
+          headers: [
+            {
+              key: "Cache-Control",
+              value: "no-cache, no-store, must-revalidate",
+            },
+            {
+              key: "Content-Security-Policy",
+              value:
+                "default-src 'self'; script-src 'self'; connect-src 'self'",
+            },
+          ],
+        },
+        {
+          source: "/offline/index.html",
+          headers: [
+            {
+              key: "Content-Security-Policy",
+              value:
+                "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+            },
+          ],
+        },
+      ];
     },
   };
 }

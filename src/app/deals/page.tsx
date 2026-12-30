@@ -41,9 +41,7 @@ export default async function DealsPage({
         }
       />
       {owner && params.source !== "demo" ? (
-        <LiveDealFinder
-          initial={part ? { id: part.id, name: part.name } : undefined}
-        />
+        <LiveDealFinder initial={part ?? undefined} />
       ) : (
         <DealFilters />
       )}

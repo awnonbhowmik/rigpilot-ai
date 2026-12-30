@@ -10,6 +10,7 @@ import {
 } from "./discovery";
 import { catalogCohort } from "./cohorts";
 import type { CatalogProvider } from "./provider";
+import { groupVariants } from "./variants";
 
 export function createMemoryCatalog(
   id: string,
@@ -131,6 +132,23 @@ export function createMemoryCatalog(
       );
     });
     const start = (query.page - 1) * query.pageSize;
+    if (query.grouped) {
+      const groups = groupVariants(matches);
+      const page = groups.slice(start, start + query.pageSize);
+      return {
+        items: page.map(([part]) => part),
+        variants: Object.fromEntries(
+          page.flatMap(([part, ...variants]) =>
+            variants.length ? [[part.id, variants]] : [],
+          ),
+        ),
+        manufacturers,
+        page: query.page,
+        hasNext: query.page < 100 && groups.length > start + query.pageSize,
+        total: matches.length,
+        listingTotal: groups.length,
+      };
+    }
     return {
       items: matches.slice(start, start + query.pageSize),
       manufacturers,

@@ -274,3 +274,20 @@
 .page-actions {
   flex-shrink: 0;
 }
+
+.offline-access {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  align-items: center;
+  padding: 0.45rem 0.7rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.offline-access a,
+.offline-access button {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

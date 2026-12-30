@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import axe from "axe-core";
 
-test("shows exact product photos, board evidence and fallback illustrations", async ({
+test.use({ serviceWorkers: "block" });
+
+test("shows exact and reference photos, source credits and board evidence", async ({
   page,
 }) => {
   await page.goto("/catalog/opendb-7564da71-725e-4a56-9d79-d80377b7a92f");
@@ -16,12 +18,18 @@ test("shows exact product photos, board evidence and fallback illustrations", as
   );
   await page.reload();
   await expect(
-    page.locator(".product-detail-hero .part-visual svg"),
+    page.getByRole("img", { name: "Illustration of processor package" }),
   ).toBeVisible();
   await expect(image).toHaveCount(0);
   await page.goto("/catalog/opendb-eb69638a-40e5-4e10-b550-e6780e11ec32");
   await expect(
-    page.getByText("Generic category illustration", { exact: true }),
+    page.getByRole("img", { name: /^Reference photo of .*motherboard$/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Reference photo", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Example shown for this hardware type/),
   ).toBeVisible();
   await page.getByText("Reviewed sources and scope", { exact: true }).click();
   await expect(page.getByText(/Minimum BIOS P1.80/)).toBeVisible();
@@ -39,6 +47,22 @@ test("plans a real accessory on mobile and separates unpriced from already-owned
       exact: true,
     }),
   });
+  const photos = page.getByRole("img", { name: /^Reference photo of / });
+  await expect(photos).toHaveCount(10);
+  for (const photo of await photos.all()) {
+    await photo.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+  }
+  await page.getByRole("link", { name: "Photo credits" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Catalog Photo Credits" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Photograph by Evan-Amos", { exact: false }).first(),
+  ).toBeVisible();
+  await page.goBack();
   await fan.getByRole("button", { name: "Add accessory" }).click();
   await expect(fan.getByRole("status")).toHaveText(
     "Added to the current draft.",

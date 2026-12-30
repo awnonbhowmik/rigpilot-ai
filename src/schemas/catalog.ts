@@ -37,6 +37,7 @@ export const catalogSearchSchema = z
     source: catalogViewSchema.default("hardware"),
     filters: z.record(z.string(), facetSelection).default({}),
     layout: z.enum(["grid", "list"]).default("grid"),
+    grouped: z.boolean().optional(),
     pick: z.enum(["add", "replace"]).optional(),
     replace: catalogIdSchema.optional(),
     cohort: z
@@ -98,6 +99,8 @@ export const catalogPageSchema = z.object({
   page: z.number().int().positive(),
   hasNext: z.boolean(),
   total: z.number().int().nonnegative().optional(),
+  listingTotal: z.number().int().nonnegative().optional(),
+  variants: z.record(catalogIdSchema, z.array(componentSchema)).optional(),
   fallback: z.boolean().optional(),
 });
 export type CatalogView = z.infer<typeof catalogViewSchema>;

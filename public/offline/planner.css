@@ -1,0 +1,116 @@
+:root {
+  color-scheme: dark;
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+  background: #0b1016;
+  color: #edf5fb;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 64rem;
+  margin: auto;
+  padding: 1.5rem 1rem 3rem;
+}
+header,
+section {
+  margin-block-end: 1rem;
+}
+section {
+  background: #121a23;
+  border: 1px solid #354b5b;
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+a {
+  color: #92d5f5;
+}
+h1,
+h2 {
+  line-height: 1.15;
+}
+h1,
+h2,
+p {
+  margin-block: 0 0.7rem;
+}
+label,
+dd {
+  display: block;
+  margin-block: 0.45rem;
+}
+input,
+select,
+textarea,
+button {
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0.42rem 0.65rem;
+  border: 1px solid #5c798c;
+  border-radius: 0.35rem;
+  font: inherit;
+  color: inherit;
+  background: #0d141c;
+}
+select,
+textarea {
+  width: 100%;
+}
+button {
+  cursor: pointer;
+  background: #1c3b4c;
+  margin-block: 0.25rem;
+}
+button:disabled {
+  color: #a2b4c4;
+  background: #192730;
+}
+:focus-visible {
+  outline: 2px solid #48f78a;
+  outline-offset: 3px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+li {
+  margin-block: 0.35rem;
+}
+dt {
+  font-weight: 650;
+}
+dd {
+  margin-inline-start: 0;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  background: #f2f7fa;
+  color: #142733;
+}
+
+[data-theme="light"] section {
+  background: #fff;
+  border-color: #8fa9b9;
+}
+
+[data-theme="light"] a {
+  color: #075e8a;
+}
+
+[data-theme="light"] :is(input, select, textarea, button) {
+  background: #f4f8fa;
+  border-color: #607989;
+}
+
+[data-theme="light"] button:disabled {
+  color: #4d6271;
+  background: #e9f0f4;
+}
+
+[data-theme="light"] :focus-visible {
+  outline-color: #075e8a;
+}

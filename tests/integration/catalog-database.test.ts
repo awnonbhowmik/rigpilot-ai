@@ -160,3 +160,45 @@ it("applies migrations, safely replays imports and queries filtered PostgreSQL r
     ),
   ).toBe(false);
 });
+
+it("paginates grouped results in PostgreSQL and returns only matching exact variants", async () => {
+  const db = localAdmin(pg);
+  const ids = [
+    ["6b03b443-7b22-491c-b301-7e2a285359df", "AMD Ryzen 5 7600", "AM5"],
+    ["04984638-674b-4384-8866-a7b20d55f8b4", "AMD Ryzen 5 5600", "AM4"],
+    ["4dcfffec-423b-4052-8aca-db6c0f84bb43", "AMD Ryzen 7 7800X3D", "AM5"],
+  ];
+  await importCatalog(
+    db,
+    async (path) => {
+      const [id, name, socket] = ids.find(([id]) =>
+        path.endsWith(`${id}.json`),
+      )!;
+      return JSON.stringify({
+        ...raw,
+        opendb_id: id,
+        metadata: { name, manufacturer: "AMD" },
+        socket,
+      });
+    },
+    ids.map(([id]) => `open-db/CPU/${id}.json`),
+  );
+  const provider = createPostgresCatalog(db);
+  const query = { kind: "cpu", grouped: true, pageSize: 1 };
+  const first = await provider.browse(catalogSearchSchema.parse(query));
+  expect(first.items.map(({ name }) => name)).toEqual(["AMD Ryzen 5 5600"]);
+  expect(first.variants?.[first.items[0].id]?.map(({ name }) => name)).toEqual([
+    "AMD Ryzen 5 7600",
+  ]);
+  expect(first.hasNext).toBe(true);
+  const second = await provider.browse(
+    catalogSearchSchema.parse({ ...query, page: 2 }),
+  );
+  expect(second.items.map(({ name }) => name)).toEqual(["AMD Ryzen 7 7800X3D"]);
+  expect(second.hasNext).toBe(false);
+  const filtered = await provider.browse(
+    catalogSearchSchema.parse({ ...query, name: "7600", sort: "relevance" }),
+  );
+  expect(filtered.items.map(({ name }) => name)).toEqual(["AMD Ryzen 5 7600"]);
+  expect(filtered.variants).toEqual({});
+});

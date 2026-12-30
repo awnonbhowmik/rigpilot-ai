@@ -25,3 +25,8 @@ playwright/.cache/
 .agents/
 .codex/
 .DS_Store
+
+# Built offline bundles
+/public/sw.js
+/public/offline/planner.js
+/public/offline/optimizer.js

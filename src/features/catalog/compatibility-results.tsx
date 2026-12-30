@@ -19,6 +19,8 @@ import { useCompatibilitySettings } from "@/features/compatibility/compatibility
 import { usePrivateBuild } from "@/features/owner/session";
 import { categoryLabels } from "@/features/catalog/model/categories";
 import { keySpecs } from "@/features/catalog/model/discovery";
+import { variantFamily } from "@/features/catalog/model/variants";
+import { productImage } from "@/lib/hardware/images";
 import { builderRow, catalogURL } from "@/features/catalog/model/links";
 import {
   pickerColumns,
@@ -41,6 +43,7 @@ import { PartVisual } from "./part-visual";
 import { ComparePart, CompareTray } from "./compare-selection";
 import { BuildSummary } from "./build-summary";
 import { CatalogPrice, catalogPrice } from "./catalog-price";
+import { VariantSelect } from "./variant-select";
 
 function Fit({ candidate }: { candidate?: CandidateResult }) {
   if (!candidate) return <span className="muted">Fit unchecked</span>;
@@ -71,12 +74,14 @@ function Fit({ candidate }: { candidate?: CandidateResult }) {
 
 export function CompatibilityResults({
   items,
+  variants,
   demo,
   owner,
   query,
   benchmarkIds = [],
 }: {
   items: Component[];
+  variants?: Record<string, Component[]>;
   demo: boolean;
   owner: boolean;
   query: CatalogSearch;
@@ -89,6 +94,7 @@ export function CompatibilityResults({
   const pricing = useOwnerPricing(owner && !demo);
   const [viewedAt] = useState(Date.now);
   const [filter, setFilter] = useState<CompatibilityFilter>("all");
+  const [selected, setSelected] = useState<Record<string, string>>({});
   const [sorting, setSorting] = useState<{
     column: string;
     descending: boolean;
@@ -96,28 +102,64 @@ export function CompatibilityResults({
   const [message, setMessage] = useState("");
   const columns = pickerColumns(query.kind);
   const table = query.layout === "list";
-  const rows = useMemo(
-    () =>
-      items.map((part) => ({
+  const rows = useMemo(() => {
+    const candidateFor = (part: Component) =>
+      compatibilityEngine.evaluateCandidate(
+        { draft, ...settings },
         part,
-        specs: pickerSpecs(part),
-        candidate:
-          draft.length || filter !== "all"
-            ? compatibilityEngine.evaluateCandidate(
-                { draft, ...settings },
-                part,
-                query.replace,
-              )
-            : undefined,
-      })),
-    [draft, filter, items, settings, query.replace],
-  );
-  const matches = rows
-    .filter(({ candidate }) => matchesCompatibility(candidate, filter))
-    .map((row) => ({
-      ...row,
-      price: catalogPrice(row.part.id, pricing, viewedAt),
-    }));
+        query.replace,
+      );
+    return items.flatMap((representative) => {
+      const extra = variants?.[representative.id] ?? [];
+      const family = extra.length ? variantFamily(representative) : undefined;
+      const options = [representative, ...extra];
+      const candidates =
+        filter === "all"
+          ? undefined
+          : new Map(options.map((part) => [part.id, candidateFor(part)]));
+      const available = candidates
+        ? options.filter((part) =>
+            matchesCompatibility(candidates.get(part.id), filter),
+          )
+        : options;
+      if (!available.length) return [];
+      const pictured =
+        query.sort === "relevance" &&
+        !query.name &&
+        available.find((part) => productImage(part));
+      const key = family?.key ?? representative.id;
+      const part =
+        available.find(({ id }) => id === selected[key]) ||
+        pictured ||
+        available[0];
+      return [
+        {
+          key,
+          part,
+          family,
+          available,
+          specs: pickerSpecs(part),
+          candidate:
+            candidates?.get(part.id) ??
+            (draft.length ? candidateFor(part) : undefined),
+        },
+      ];
+    });
+  }, [
+    draft,
+    filter,
+    items,
+    variants,
+    settings,
+    query.replace,
+    query.sort,
+    query.name,
+    selected,
+  ]);
+  const matches = rows.map((row) => ({
+    ...row,
+    price: catalogPrice(row.part.id, pricing, viewedAt),
+  }));
   if (sorting) {
     const index = columns.findIndex(([heading]) => heading === sorting.column);
     const sortValue = (row: (typeof matches)[number]) =>
@@ -176,138 +218,155 @@ export function CompatibilityResults({
   }
   const target = draft.find(({ part }) => part.id === query.replace);
   const stale = query.pick === "replace" && !!query.replace && !target;
-  const parts = matches.map(({ part, specs, candidate, price }) => {
-    const params = new URLSearchParams();
-    if (demo) params.set("source", "demo");
-    if (query.pick) params.set("pick", query.pick);
-    if (query.pick && query.kind) params.set("from", catalogURL(query));
-    if (query.replace) params.set("replace", query.replace);
-    const href = `/catalog/${part.id}${params.size ? `?${params}` : ""}`;
-    const current =
-      target ??
-      draft.find(
-        (item) =>
-          quantityLimit(part.kind) === 1 && item.part.kind === part.kind,
+  const parts = matches.map(
+    ({ key, part, family, available, specs, candidate, price }) => {
+      const params = new URLSearchParams();
+      if (demo) params.set("source", "demo");
+      if (query.pick) params.set("pick", query.pick);
+      if (query.pick && query.kind) params.set("from", catalogURL(query));
+      if (query.replace) params.set("replace", query.replace);
+      const href = `/catalog/${part.id}${params.size ? `?${params}` : ""}`;
+      const current =
+        target ??
+        draft.find(
+          (item) =>
+            quantityLimit(part.kind) === 1 && item.part.kind === part.kind,
+        );
+      const bought = current && purchased.includes(current.part.id);
+      const locked = current?.locked;
+      const title = (
+        <Link prefetch={false} href={href}>
+          {part.name}
+        </Link>
       );
-    const bought = current && purchased.includes(current.part.id);
-    const locked = current?.locked;
-    const title = (
-      <Link prefetch={false} href={href}>
-        {part.name}
-      </Link>
-    );
-    const visual = (
-      <Link
-        className={table ? "picker-thumb" : "hardware-product-visual"}
-        prefetch={false}
-        href={href}
-        aria-label={`Specifications for ${part.name}${table ? "" : ` · ${categoryLabels[part.kind]}`}`}
-      >
-        <PartVisual part={part} kind={part.kind} compact={table} />
-      </Link>
-    );
-    const manufacturer = demo
-      ? "Demo fixture"
-      : (part.manufacturer ?? categoryLabels[part.kind]);
-    const actions = (
-      <div className="part-actions picker-actions">
-        <Button
-          type="button"
-          size="sm"
-          disabled={Boolean(locked || bought || stale)}
-          onClick={() => {
-            const result = updateManualDraft(
-              query.replace
-                ? { type: "replace", id: query.replace, part }
-                : { type: "add", part },
-            );
-            if (result.error) return setMessage(result.error);
-            if (query.pick) router.push(builderRow(part.kind));
-            else setMessage(`${part.name} added to your draft.`);
-          }}
+      const visual = (
+        <Link
+          className={table ? "picker-thumb" : "hardware-product-visual"}
+          prefetch={false}
+          href={href}
         >
-          <Plus size={14} />{" "}
-          {bought
-            ? "Purchased"
-            : locked
-              ? "Build slot locked"
-              : query.pick === "replace"
-                ? "Replace"
-                : "Add to build"}
-        </Button>
-        {!demo && <ComparePart part={part} checkbox={table} />}
-      </div>
-    );
-    if (!table)
-      return (
-        <li className="hardware-product" key={part.id}>
-          {visual}
-          <div className="hardware-product-body">
-            <p className="hardware-product-brand">{manufacturer}</p>
-            <h2>{title}</h2>
-            <p className="hardware-product-specs">
-              {keySpecs(part).join(" · ") || "Specifications incomplete"}
-            </p>
-            {candidate && <Fit candidate={candidate} />}
-            <div className="hardware-purchase-strip">
-              <CatalogPrice price={price} />
-              {owner && !demo && (
-                <Link
-                  className="section-link"
-                  prefetch={false}
-                  href={`/watchlist?part=${part.id}`}
-                >
-                  Watch price <ArrowUpRight size={13} />
-                </Link>
-              )}
-            </div>
-            {actions}
-          </div>
-        </li>
+          <span className="sr-only">Specifications for {part.name}</span>
+          <PartVisual part={part} kind={part.kind} compact={table} />
+        </Link>
       );
-    return (
-      <tr role="row" key={part.id}>
-        <th scope="row" role="rowheader">
-          <div className="picker-product">
+      const manufacturer = demo
+        ? "Demo fixture"
+        : (part.manufacturer ?? categoryLabels[part.kind]);
+      const variantSelector = family && available.length > 1 && (
+        <VariantSelect
+          family={family.title}
+          options={available}
+          current={part.id}
+          onChange={(id) => {
+            if (available.some((part) => part.id === id))
+              setSelected((previous) => ({ ...previous, [key]: id }));
+          }}
+        />
+      );
+      const actions = (
+        <div className="part-actions picker-actions">
+          <Button
+            type="button"
+            size="sm"
+            disabled={Boolean(locked || bought || stale)}
+            onClick={() => {
+              const result = updateManualDraft(
+                query.replace
+                  ? { type: "replace", id: query.replace, part }
+                  : { type: "add", part },
+              );
+              if (result.error) return setMessage(result.error);
+              if (query.pick) router.push(builderRow(part.kind));
+              else setMessage(`${part.name} added to your draft.`);
+            }}
+          >
+            <Plus size={14} />{" "}
+            {bought
+              ? "Purchased"
+              : locked
+                ? "Build slot locked"
+                : query.pick === "replace"
+                  ? "Replace"
+                  : "Add to build"}
+          </Button>
+          {!demo && <ComparePart part={part} checkbox={table} />}
+        </div>
+      );
+      if (!table)
+        return (
+          <li className="hardware-product" key={key}>
             {visual}
-            <div>
-              <small>{manufacturer}</small>
-              {title}
+            <div className="hardware-product-body">
+              <p className="hardware-product-brand">
+                {family?.title ?? manufacturer}
+              </p>
+              <h2>{title}</h2>
+              {variantSelector}
+              <p className="hardware-product-specs">
+                {keySpecs(part).join(" · ") || "Specifications incomplete"}
+              </p>
+              {candidate && <Fit candidate={candidate} />}
+              <div className="hardware-purchase-strip">
+                <CatalogPrice price={price} />
+                {owner && !demo && (
+                  <Link
+                    className="section-link"
+                    prefetch={false}
+                    href={`/watchlist?part=${part.id}`}
+                  >
+                    Watch price <ArrowUpRight size={13} />
+                  </Link>
+                )}
+              </div>
+              {actions}
             </div>
-          </div>
-        </th>
-        {columns.map(([heading], index) => (
-          <td role="cell" key={heading}>
-            <dl className="picker-specs">
-              {specs[index]?.entries.map(({ label, value }) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </td>
-        ))}
-        {!query.kind && (
-          <td role="cell">
-            <p className="muted">
-              {keySpecs(part).join(" · ") || "Specifications incomplete"}
-            </p>
-          </td>
-        )}
-        <td role="cell">
-          <Fit candidate={candidate} />
-          {benchmarkIds.includes(part.id) && (
-            <small className="picker-benchmark">Blender evidence</small>
+          </li>
+        );
+      return (
+        <tr role="row" key={key}>
+          <th scope="row" role="rowheader">
+            <div className="picker-product">
+              {visual}
+              <div>
+                <small>{family?.title ?? manufacturer}</small>
+                {title}
+                {variantSelector}
+              </div>
+            </div>
+          </th>
+          {columns.map(([heading], index) => (
+            <td role="cell" key={heading}>
+              <dl className="picker-specs">
+                {specs[index]?.entries.map(({ label, value }) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </td>
+          ))}
+          {!query.kind && (
+            <td role="cell">
+              <p className="muted">
+                {keySpecs(part).join(" · ") || "Specifications incomplete"}
+              </p>
+            </td>
           )}
-        </td>
-        <td role="cell">
-          <CatalogPrice price={price} />
-        </td>
-        <td role="cell">{actions}</td>
-      </tr>
-    );
-  });
+          <td role="cell">
+            <Fit candidate={candidate} />
+            {benchmarkIds.includes(part.id) && (
+              <small className="picker-benchmark">Blender evidence</small>
+            )}
+          </td>
+          <td role="cell">
+            <CatalogPrice price={price} />
+          </td>
+          <td role="cell">{actions}</td>
+        </tr>
+      );
+    },
+  );
   return (
     <>
       {target && (
@@ -403,8 +462,9 @@ export function CompatibilityResults({
       </div>
       {filter !== "all" && (
         <p className="muted" aria-live="polite">
-          {matches.length} of {items.length} parts on this page match the draft
-          filter.
+          {demo
+            ? `${matches.length} of ${items.length} parts on this page match the draft filter.`
+            : `${matches.length} of ${items.length} listings on this page include a matching variant.`}
         </p>
       )}
       {message && (

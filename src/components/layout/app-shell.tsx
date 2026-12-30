@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { OfflineAccess } from "@/features/offline/access";
 import { usePathname } from "next/navigation";
 import {
   ArrowRight,
@@ -216,6 +217,7 @@ export function AppShell({
             </small>
           </span>
         </div>
+        <OfflineAccess />
       </aside>
       <div className="workspace" inert={mobileOpen}>
         <header className="topbar">

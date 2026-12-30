@@ -281,18 +281,6 @@
   background-size: 13px 13px;
   border-bottom: 1px solid var(--border);
 }
-.part-visual svg {
-  width: 58px;
-  height: 58px;
-  filter: drop-shadow(
-    0 0 12px color-mix(in srgb, var(--accent) 25%, transparent)
-  );
-}
-.part-visual-cpu,
-.part-visual-storage,
-.part-visual-psu {
-  color: var(--green);
-}
 .part-visual span {
   font-size: 0.7rem;
   font-weight: 670;
@@ -313,9 +301,34 @@
   border: 1px solid var(--border);
   border-radius: 8px;
 }
-.part-visual-compact svg {
-  width: 23px;
-  height: 23px;
+.part-visual .part-visual-reference {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  border-radius: 4px;
+  padding: 2px 5px;
+  background: #10161c;
+  color: #fff;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.part-visual-compact .part-visual-reference {
+  right: 1px;
+  bottom: 1px;
+  padding: 0 2px;
+  font-size: 0.6rem;
+}
+.accessory-photo {
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.catalog-photo-credits {
+  margin-block: 20px;
+  padding-inline-start: 22px;
+}
+.catalog-photo-credits li + li {
+  margin-top: 14px;
 }
 .hardware-product-body {
   display: flex;
@@ -328,6 +341,26 @@
   color: var(--blue);
   font-weight: 690;
   font-size: 0.78rem;
+}
+.catalog-variant-select {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.catalog-variant-select select {
+  min-width: 0;
+  width: 100%;
+  min-height: 36px;
+}
+.picker-product > div {
+  min-width: 0;
+}
+.product-detail-hero .catalog-variant-select {
+  max-width: 350px;
+  margin-block: 8px;
 }
 .hardware-product h2 {
   font-size: 0.98rem;
@@ -680,16 +713,8 @@
   .hardware-product h2 {
     font-size: 0.93rem;
   }
-  .part-visual svg {
-    width: 39px;
-    height: 39px;
-  }
   .part-visual span {
     font-size: 0.62rem;
-  }
-  .part-visual-compact svg {
-    width: 21px;
-    height: 21px;
   }
   .hardware-products-list .hardware-product {
     grid-template-columns: minmax(68px, 94px) minmax(0, 1fr);
@@ -726,4 +751,22 @@
   .hardware-products-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.hardware-inline {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hardware-inline > .part-visual-compact {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+}
+
+.hardware-mini-list {
+  display: grid;
+  gap: 0.35rem;
 }

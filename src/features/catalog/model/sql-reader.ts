@@ -8,6 +8,7 @@ import { normalizeSearch, normalizeSocket, specFilters } from "./categories";
 import type { CatalogProvider } from "./provider";
 import { capacityField, facetsFor, fold, queryTerms } from "./discovery";
 import { catalogCohort } from "./cohorts";
+import { curatedVariantKeys } from "./variant-index";
 
 export interface CatalogSqlReader {
   query<Row extends Record<string, unknown>>(statement: SQL): Promise<Row[]>;
@@ -140,26 +141,53 @@ export function createPostgresCatalog(
     )
       ? platform
       : sql`NULL`;
-    const rowsQuery = name
+    const matchingRows = name
       ? sql`WITH scoped AS MATERIALIZED (
       SELECT id, kind, name_key, manufacturer_key, "retrievedAt", specification,
         ${compact(sql`concat_ws(' ',search_text,specification->>'graphicsProcessor',${platformSearch})`)} AS folded_search
       FROM catalog_components WHERE ${filters}
-    ) SELECT specification FROM scoped WHERE ${matched} ${pagination}`
-      : sql`SELECT specification FROM catalog_components WHERE ${filters} ${pagination}`;
+    ) SELECT * FROM scoped WHERE ${matched}`
+      : sql`SELECT id, kind, name_key, manufacturer_key, "retrievedAt", specification FROM catalog_components WHERE ${filters}`;
+    const rowsQuery = query.grouped
+      ? sql`WITH matching AS (${matchingRows}), ranked AS MATERIALIZED (
+          SELECT id, coalesce(family.value, id) AS family_key,
+            row_number() OVER (ORDER BY ${order}) AS position
+          FROM matching LEFT JOIN jsonb_each_text(${JSON.stringify(curatedVariantKeys)}::jsonb) family ON family.key = matching.id
+        ), page AS (
+          SELECT family_key, min(position) AS first_position FROM ranked
+          GROUP BY family_key ORDER BY first_position LIMIT ${query.pageSize + 1} OFFSET ${offset}
+        )
+        SELECT jsonb_agg(c.specification ORDER BY ranked.position) AS variants
+        FROM page JOIN ranked USING (family_key)
+        JOIN catalog_components c ON c.id = ranked.id AND ${dataset}
+        GROUP BY page.family_key, page.first_position ORDER BY page.first_position`
+      : sql`SELECT specification FROM (${matchingRows}) matching ${pagination}`;
     const [rows, manufacturers] = await Promise.all([
       reader.query<{
-        specification: unknown;
+        specification?: unknown;
+        variants?: unknown;
       }>(rowsQuery),
       reader.query<{
         manufacturer: string;
       }>(sql`SELECT min(manufacturer) AS manufacturer FROM catalog_components
         WHERE ${scope} AND manufacturer_key <> '' GROUP BY manufacturer_key ORDER BY manufacturer_key COLLATE "C" LIMIT 50`),
     ]);
+    const groups = rows
+      .slice(0, query.pageSize)
+      .map((row) =>
+        query.grouped
+          ? componentSchema.array().nonempty().parse(row.variants)
+          : [componentSchema.parse(row.specification)],
+      );
     return {
-      items: rows
-        .slice(0, query.pageSize)
-        .map(({ specification }) => componentSchema.parse(specification)),
+      items: groups.map(([part]) => part),
+      variants: query.grouped
+        ? Object.fromEntries(
+            groups.flatMap(([part, ...variants]) =>
+              variants.length ? [[part.id, variants]] : [],
+            ),
+          )
+        : undefined,
       manufacturers: manufacturers.map(({ manufacturer }) => manufacturer),
       page: query.page,
       hasNext: query.page < 100 && rows.length > query.pageSize,

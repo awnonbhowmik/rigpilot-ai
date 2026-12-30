@@ -11,3 +11,8 @@ next-env.d.ts
 .rigpilot/
 drizzle/meta/
 public/catalog-data/UPSTREAM-NOTICE.md
+
+public/sw.js
+public/offline/planner.js
+public/offline/optimizer.js
+public/hardware-images/figures/

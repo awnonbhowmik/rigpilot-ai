@@ -90,7 +90,7 @@ async function handle(request: Request, route: Route) {
         const query = parse(catalogSearchSchema, { name, pageSize: 20 });
         const found = await createPostgresCatalog(db).browse(query);
         return answer({
-          items: found.items.map(({ id, name }) => ({ id, name })),
+          items: found.items,
         });
       }
       throw new RetailerError("missing");
