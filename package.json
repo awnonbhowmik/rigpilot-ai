@@ -23,7 +23,13 @@
     "db:local": "node --import tsx scripts/catalog/cli.ts migrate --local",
     "catalog:dry-run": "node --import tsx scripts/catalog/cli.ts dry-run",
     "catalog:import": "node --import tsx scripts/catalog/cli.ts import",
-    "catalog:stats": "node --import tsx scripts/catalog/cli.ts stats"
+    "catalog:stats": "node --import tsx scripts/catalog/cli.ts stats",
+    "test:owner": "bash scripts/testing/run-owner-smoke.sh",
+    "audit:images": "node --import tsx scripts/assets/audit-images.ts",
+    "audit:evidence": "node --import tsx scripts/audits/audit-evidence.ts",
+    "bench:compatibility": "node --import tsx scripts/benchmarks/benchmark-compatibility.ts",
+    "bench:optimizer": "node --import tsx scripts/benchmarks/benchmark-optimizer.ts",
+    "bench:requirements": "node --import tsx scripts/benchmarks/benchmark-requirements.ts"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "6.0.0",

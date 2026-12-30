@@ -5,10 +5,13 @@ import "@fontsource-variable/figtree/wght.css";
 import "@fontsource-variable/manrope/wght.css";
 import { getOwner } from "@/lib/auth/auth.server";
 import { AppShell } from "@/components/layout/app-shell";
-import "./globals.css";
+import "../styles/globals.css";
 
 export const metadata: Metadata = {
   title: { default: "RigPilot AI", template: "%s | RigPilot AI" },
+  icons: {
+    icon: { url: "/icons/rigpilot.svg", type: "image/svg+xml", sizes: "any" },
+  },
   description:
     "Plan PC builds, check component compatibility, and track your hardware budget.",
 };

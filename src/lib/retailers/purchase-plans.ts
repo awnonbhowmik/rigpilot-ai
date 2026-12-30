@@ -1,5 +1,6 @@
+import { sumKnownCents } from "@/lib/validation/money";
 import type { PurchaseOffer } from "@/schemas/purchasing";
-import type { PurchaseLine } from "@/lib/optimization/result";
+import type { PurchaseLine } from "@/features/optimizer/model/result";
 import type { UserPreferences } from "@/types/domain";
 
 export type Order = {
@@ -24,10 +25,7 @@ export type PurchasePlan = {
 const sum = (
   lines: PurchaseLine[],
   field: "itemCents" | "shippingCents" | "taxCents",
-) =>
-  lines.every((line) => line[field] !== null)
-    ? lines.reduce((total, line) => total + (line[field] ?? 0), 0)
-    : null;
+) => sumKnownCents(lines.map((line) => line[field]));
 const key = (name: string | undefined) => name?.trim().toLowerCase();
 
 export function purchasePlansFor(

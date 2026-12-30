@@ -5,13 +5,16 @@ import {
   curatedCatalog,
   curatedCounts,
   curatedParts,
-} from "@/lib/catalog/curated";
-import { catalogCohorts } from "@/lib/catalog/cohorts";
-import { shortlistCandidates } from "@/lib/catalog/candidate-selection";
-import { createMemoryCatalog } from "@/lib/catalog/memory-provider";
-import { hardwarePlatform, productFamily } from "@/lib/catalog/discovery";
-import { catalogURL } from "@/lib/catalog/links";
-import manifest from "../../data/buildcores/manifest.json";
+} from "@/features/catalog/model/curated";
+import { catalogCohorts } from "@/features/catalog/model/cohorts";
+import { shortlistCandidates } from "@/features/catalog/model/candidate-selection";
+import { createMemoryCatalog } from "@/features/catalog/model/memory-provider";
+import {
+  hardwarePlatform,
+  productFamily,
+} from "@/features/catalog/model/discovery";
+import { catalogURL } from "@/features/catalog/model/links";
+import manifest from "../../data/catalog/manifest.json";
 import sample from "../../public/catalog-data/sample.json";
 import optimizer from "../../public/catalog-data/optimizer.json";
 
@@ -195,7 +198,7 @@ it("keeps a well-documented late-alphabet candidate and diversifies CPU platform
 it("accepts only local reviewed image references with dimensions and attribution", () => {
   const part = curatedParts[0];
   const productImage = {
-    path: "/catalog-data/images/covered-model.webp",
+    path: "/hardware-images/covered-model.webp",
     alt: "Test processor",
     width: 320,
     height: 240,

@@ -1,4 +1,4 @@
-import type { Draft } from "@/lib/catalog/draft";
+import type { Draft } from "@/features/catalog/model/draft";
 import type { RetailerResult } from "@/schemas/retailer";
 import type { UserPreferences } from "@/types/domain";
 import { matchesSellerAndRetailer } from "./provider";

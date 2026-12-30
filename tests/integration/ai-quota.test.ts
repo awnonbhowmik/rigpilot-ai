@@ -1,14 +1,12 @@
-import { PGlite } from "@electric-sql/pglite";
-import { drizzle } from "drizzle-orm/pglite";
-import { migrate } from "drizzle-orm/pglite/migrator";
+import { openMigratedDatabase } from "../helpers/database";
+import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import { createAiQuota, periods } from "@/lib/ai/quota";
-import { localAdmin } from "../../scripts/catalog/database";
+import { localAdmin } from "../../scripts/database/catalog";
 
 let pg: PGlite;
 beforeAll(async () => {
-  pg = await PGlite.create();
-  await migrate(drizzle(pg), { migrationsFolder: "drizzle" });
+  pg = await openMigratedDatabase();
 }, 20_000);
 beforeEach(async () => {
   await pg.exec(

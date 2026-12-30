@@ -4,32 +4,32 @@ import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { localAdmin } from "../../scripts/catalog/database";
+import { localAdmin } from "../../scripts/database/catalog";
 import { defaultRetailerPreferences } from "@/config/retailers";
 import { parseRequirements } from "@/lib/ai/deterministic";
 import { confirmBrief, reconciledReview } from "@/lib/ai/reconciliation";
 import { workstationExample } from "@/lib/ai/requirements";
-import { compatibilityEngine } from "@/lib/compatibility/engine";
-import { optimizerParts } from "@/lib/catalog/optimizer-pool";
-import { optimizationEngine } from "@/lib/optimization/engine";
+import { compatibilityEngine } from "@/features/compatibility/model/engine";
+import { optimizerParts } from "@/features/catalog/model/optimizer-pool";
+import { optimizationEngine } from "@/features/optimizer/model/engine";
 import {
   buildBudget,
   optimizationStock,
   purchaseBalance,
-} from "@/lib/tracking/accounting";
+} from "@/features/owner/model/accounting";
 import {
   evaluatePoint,
   pointsFor,
   priceSeriesKey,
   seriesStats,
-} from "@/lib/tracking/history";
-import { mutation, observationData } from "@/lib/tracking/model";
+} from "@/features/owner/model/history";
+import { mutation, observationData } from "@/features/owner/model/model";
 import {
   buildHistory,
   exportArchive,
   trackingMutation,
   workspace,
-} from "@/lib/tracking/store";
+} from "@/lib/database/tracking/store";
 
 const now = "2026-12-28T15:10:00.000Z";
 const owner = "90001";

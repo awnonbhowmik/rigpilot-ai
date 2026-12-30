@@ -4,8 +4,8 @@ import {
   formFactor,
   memoryGeneration,
 } from "@/schemas/domain";
-import { normalizeSocket } from "@/lib/catalog/categories";
-import manifest from "../../data/buildcores/manifest.json";
+import { normalizeSocket } from "@/features/catalog/model/categories";
+import manifest from "../../data/catalog/manifest.json";
 
 export const upstreamCategories = {
   CPU: "cpu",

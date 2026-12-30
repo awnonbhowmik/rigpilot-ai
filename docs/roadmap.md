@@ -15,5 +15,7 @@
 | 11    | Exact hardware evidence and hosted validation | Reviewed compatibility facts, hardware planning cohorts, accessory costing and inventory, reusable product imagery, wider Blender coverage, and host activation checklist.          |
 | 12    | Streamlined builder and purchasing            | Category-specific pickers, return to exact build rows, checked bundle and combined order comparisons, and additional evidence and photographs.                                      |
 | 13    | Smart shopping and hosted validation          | Build-connected shopping, acquisition progress, purchased and assigned hardware protection, target prices, alternatives, reviewed photo expansion and production activation checks. |
+| 13.5  | Repository consolidation                      | Establish feature boundaries, split styles and database declarations, and verify the behavior-preserving changes.                                                                   |
+| 14    | Visual catalog and progressive web app        | Begin after the Phase 13.5 pull request merges. Extend visual coverage and implement allowlisted public offline planning.                                                           |
 
 Authentication and usage controls are rollout gates for live calls and private data in earlier phases. The [release readiness checklist](production/readiness.md) tracks implementation verification and the remaining owner activation steps.

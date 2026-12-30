@@ -32,15 +32,15 @@ ALTER ROLE rigpilot_private_runtime SET idle_in_transaction_session_timeout = '5
 The grant audit flags schema creation privileges inherited from `PUBLIC`. If this is an older **dedicated** database and the audit reports that privilege, review which users depend on it before revoking it. Keep migration access confined to the admin login. Ensure both runtime logins have `CONNECT` on the dedicated database. The version-controlled allowlist grants the reader only the catalog and public aggregates. The private login gets required session, quota, and owner-record operations. It gets neither administrative imports nor owner configuration writes.
 
 ```sh
-node --import tsx scripts/production/database.ts --apply-grants
-node --import tsx scripts/production/database.ts
+node --import tsx scripts/database/production.ts --apply-grants
+node --import tsx scripts/database/production.ts
 ```
 
 The read-only audit reports missing relations, required indexes, the expected migration, journal coverage, grants, owner registration, catalog count and dataset revisions. It reports fixed diagnostics without DSNs, passwords or owner IDs. Fix incorrect grants at their source and repeat the audit. In staging also connect as each runtime login to verify the negative permissions. Do not deploy either runtime with the administrative role. To rehearse locally, use `npm run db:local -- --directory /path/to/disposable` and run the grant audit with `--local /path/to/disposable` after creating the roles there. The integration test builds an earlier populated schema and applies the remaining migrations.
 
 ## Import the canonical catalog and optional benchmarks
 
-Check out the exact revision recorded in `data/buildcores/manifest.json`. Preserve attribution and notices. The complete import is an explicit administrator operation. Prefer the curated selection first if time or storage headroom is uncertain. The optimizer can request a bounded slice of the imported database after sign-in, and otherwise uses the curated local pool.
+Check out the exact revision recorded in `data/catalog/manifest.json`. Preserve attribution and notices. The complete import is an explicit administrator operation. Prefer the curated selection first if time or storage headroom is uncertain. The optimizer can request a bounded slice of the imported database after sign-in, and otherwise uses the curated local pool.
 
 ```sh
 npm run catalog:dry-run -- --full --source /path/to/pinned-opendb

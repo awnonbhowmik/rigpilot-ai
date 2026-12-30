@@ -1,17 +1,22 @@
 import { expect, it } from "vitest";
-import { buildAcquisition } from "@/lib/tracking/acquisition";
-import { buyingAdvice, purchaseGroups } from "@/lib/tracking/shopping";
-import { reviewAlternatives } from "@/lib/tracking/alternatives";
-import { watchData } from "@/lib/tracking/model";
+import { buildAcquisition } from "@/features/shopping/model/acquisition";
+import {
+  buyingAdvice,
+  purchaseGroups,
+  shoppingCosts,
+} from "@/features/shopping/model/shopping";
+import { reviewAlternatives } from "@/features/shopping/model/alternatives";
+import { watchData } from "@/features/owner/model/model";
 import { defaultRetailerPreferences } from "@/config/retailers";
-import { curatedParts } from "@/lib/catalog/curated";
-import { editDraft } from "@/lib/catalog/draft";
-import { optimizationContextSchema } from "@/lib/optimization/context";
-import { buildCosts } from "@/lib/optimization/costing";
-import type { PurchaseLine } from "@/lib/optimization/result";
+import { curatedParts } from "@/features/catalog/model/curated";
+import { editDraft } from "@/features/catalog/model/draft";
+import { optimizationContextSchema } from "@/features/optimizer/model/context";
+import { buildCosts } from "@/features/optimizer/model/costing";
+import type { PurchaseLine } from "@/features/optimizer/model/result";
 import { orderTotals, purchasePlansFor } from "@/lib/retailers/purchase-plans";
 import { purchaseOffer } from "@/schemas/purchasing";
-import type { RetailerResult } from "@/schemas/retailer";
+import { checkedQuote } from "../fixtures/pricing";
+import { costBuild } from "@/lib/retailers/build-cost";
 
 const at = "2026-12-29T14:00:00Z";
 const now = Date.parse(at);
@@ -55,30 +60,8 @@ const checkedBundle = purchaseOffer.parse({
   kind: "bundle",
   bundlePriceCents: 21000,
 });
-const quote = (componentId: string, priceCents: number): RetailerResult => ({
-  id: `fixture-${componentId}`,
-  componentId,
-  title: "Synthetic pricing input",
-  retailerId: "newegg",
-  seller: "Newegg",
-  condition: "new",
-  availability: "in-stock",
-  marketplace: false,
-  currency: "USD",
-  priceCents,
-  homeDelivery: true,
-  shippingCents: 0,
-  shippingStatus: "confirmed-free",
-  deliveryZip: "60601",
-  taxCents: 400,
-  match: { status: "exact", evidence: [] },
-  source: {
-    mode: "user",
-    provider: "synthetic-test",
-    reference: "fixture",
-    retrievedAt: at,
-  },
-});
+const quote = (componentId: string, priceCents: number) =>
+  checkedQuote(componentId, priceCents, at);
 const individual: PurchaseLine[] = records.map(({ componentId }) => ({
   componentId,
   quantity: 1,
@@ -400,4 +383,45 @@ it("does not propose priced alternatives without comparable evidence or for a pr
     }),
   ).toEqual([]);
   expect(context.draft[0].part).toBe(cpu);
+});
+
+it("uses the same checked per-unit costs in the builder, optimizer and shopping plan", () => {
+  const draft = parts.slice(0, 2);
+  const offers = draft.map(({ part }, index) => quote(part.id, 12099 + index));
+  const requirements = {
+    budgetCents: 30000,
+    operatingSystem: "either",
+    workload: "general",
+    notes: "Compare the same checked prices",
+    lockedComponentIds: [],
+    preferences: prefs,
+  } as const;
+  const settings = {
+    options: {},
+    userEvidence: [],
+    requirements: { ...requirements, lockedComponentIds: [] },
+  };
+  const context = optimizationContextSchema.parse({
+    ...settings,
+    components: draft.map(({ part }) => part),
+    draft,
+    owned: [],
+    offers: offers.map((offer) => ({ offer })),
+    evaluatedAt: at,
+  });
+  const manual = costBuild(draft, offers, prefs, 30000, null, now);
+  const acquisition = buildAcquisition(draft, {}, undefined, undefined);
+  const optimizer = orderTotals(
+    buildCosts(context).purchasePlans(draft).choices[0],
+  );
+  const shopping = orderTotals(
+    shoppingCosts(draft, settings, acquisition, offers, prefs, now).choices[0],
+  );
+  expect(shopping).toEqual(optimizer);
+  expect(manual.total).toBe(24999);
+  expect(shopping).toMatchObject({
+    items: manual.subtotal,
+    shipping: manual.shipping,
+    tax: manual.tax,
+  });
 });

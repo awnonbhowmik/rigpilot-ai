@@ -11,7 +11,7 @@ test("shows exact product photos, board evidence and fallback illustrations", as
     .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBeGreaterThan(0);
   await expect(page.getByText(/FritzchensFritz.*CC0-1.0/)).toBeVisible();
-  await page.route("**/catalog-data/images/ryzen-5-5600g.webp", (route) =>
+  await page.route("**/hardware-images/ryzen-5-5600g.webp", (route) =>
     route.abort(),
   );
   await page.reload();
@@ -82,5 +82,28 @@ test("plans a real accessory on mobile and separates unpriced from already-owned
     ).toBeLessThanOrEqual(390);
     if (theme === "dark")
       await page.getByRole("button", { name: "Toggle color theme" }).click();
+  }
+});
+
+test("serves the relocated hardware photos and app icon through legacy URLs", async ({
+  request,
+}) => {
+  for (const [legacy, current] of [
+    [
+      "/catalog-data/images/ryzen-5-5600g.webp",
+      "/hardware-images/ryzen-5-5600g.webp",
+    ],
+    ["/icon.svg", "/icons/rigpilot.svg"],
+  ]) {
+    const alias = await request.get(legacy, { maxRedirects: 0 });
+    expect(alias.status()).toBe(307);
+    expect(alias.headers().location).toBe(current);
+    const [original, relocated] = await Promise.all([
+      request.get(legacy),
+      request.get(current),
+    ]);
+    await expect(original).toBeOK();
+    await expect(relocated).toBeOK();
+    expect(await original.body()).toEqual(await relocated.body());
   }
 });

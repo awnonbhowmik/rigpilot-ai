@@ -1,83 +1,40 @@
 # RigPilot AI
 
-RigPilot AI is a personal PC planning workspace designed to run at zero recurring subscription cost. It helps organize budgets, planned components, retailer preferences, and compatibility evidence for gaming, development, Linux, AI/ML, office, NAS, and general-purpose systems.
+RigPilot AI helps you plan a PC build around your workload and budget. Choose hardware, check compatibility, compare build options, and turn a draft into a shopping plan.
 
-RigPilot includes a [Hardware Catalog](docs/architecture/hardware-catalog.md) with 634 attributed real parts across eight categories, separate fictional fixtures, and an optional Neon-backed catalog. Search by model or part number, filter specifications, compare variants, and assemble a browser-local Manual Builder draft. The [Compatibility Checker](docs/architecture/hardware-compatibility.md) evaluates quantities, BIOS, memory, storage, expansion, power, fit, cooling, OS/CUDA and displays against versioned evidence. Manual Builder shows findings and replacement choices, and the catalog can filter the current page against the draft. An optional owner-only workspace searches approved retailers and lets the owner apply an offer or enter a price manually. Shipping, seller and price evidence retain their original uncertainty.
+[Try the public demo](https://rigpilot-ai.netlify.app) · [Run it locally](#run-locally) · [Explore the architecture](docs/architecture/README.md)
 
-Public visitors see the demonstration dashboard. The signed-in owner sees saved builds, buying progress, inventory, watches, and quota status. The [AI Builder](docs/architecture/ai-requirements.md) interprets build requests in the browser, then lets users edit and confirm compatibility requirements. The default deployment and public Deal Finder remain credential-free. See [owner and retailer setup](docs/architecture/retailer-search.md) for the optional live workspace.
+![RigPilot AI Shopping Plan showing a processor selection, purchase quantities, and unresolved costs in dark mode](docs/archive/phase-13/visuals/phase-13-shopping-desktop.webp)
 
-Optional Ollama inference uses a signed-in, loopback development session. Gemini is disabled for this personal application under the current provider terms. See the [configuration and privacy guide](docs/architecture/ai-requirements.md) for local setup and the cloud policy.
+## What you can do
 
-The [Build Optimizer](docs/architecture/build-optimization.md) generates bounded configurations from a confirmed brief. It starts with a 131-part baseline and expands it with a bounded, workload-aware shortlist on demand. Compare up to three results and apply a reviewed configuration to Manual Builder. Existing owner controls govern optional live quote discovery.
+- **Choose and compare parts.** Search a licensed catalog of 634 components by model or part number, filter by specifications, and assemble a draft in Manual Builder.
+- **Check compatibility.** Review CPU and BIOS support, memory, power, physical clearance, and display connections. Findings identify the evidence available for each check.
+- **Plan around a workload.** Describe what the PC needs to do in AI Builder, review the interpreted requirements, and compare configurations with the browser-local Build Optimizer.
+- **See what remains to buy.** Shopping Plan separates required, owned, and purchased quantities. It keeps unconfirmed shipping, tax, availability, and pricing visible.
+- **Evaluate upgrades.** Explore benchmarks by workload and test protocol, and compare estimated energy and ownership costs.
 
-The [private tracking workspace](docs/architecture/private-tracking.md) connects saved build revisions, inventory allocations, purchase accounting, price history and opt-in alerts. Manual Builder, Build Optimizer, and exact catalog products can feed the workspace. Production needs the owner database migration and runtime grants.
+The public workspace works without an account and keeps build drafts in the browser. An optionally configured owner workspace adds saved builds, inventory, purchase records, price watches, and approved retailer searches. [Production and owner setup](docs/production/README.md)
 
-The [Benchmark Explorer, Upgrade Advisor and ownership calculator](docs/architecture/performance-ownership.md) use versioned rendering evidence and disclosed energy inputs. The signed-in owner can save existing systems, record local measurements, and compare proposed changes without publishing personal data.
+## Run locally
 
-## Stack and architecture
-
-Next.js App Router, React, strict TypeScript, Tailwind CSS, shadcn-compatible components, Lucide, and Recharts power the interface. Zod validates domain inputs. Drizzle and the Neon serverless client define the PostgreSQL foundation. Vitest, React Testing Library, and Playwright cover validation. GitHub Actions runs CI and Netlify provides deployment.
-
-Business rules, provider contracts, validation, UI and database definitions have separate modules inside one Next.js application. See the [architecture overview](docs/architecture/overview.md) and the [decision records](docs/decisions/).
-
-## Local development
-
-Install Node.js 24 LTS (24.15 or later in the 24.x line) and npm 11 or later. If you use nvm, run `nvm install` followed by `nvm use`.
+Use Node.js 24 LTS (24.15 or later within the 24.x line) and npm 11.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Environment setup is optional. Copy `.env.example` to `.env.local` only when you need to customize a setting. `GET /api/health` reports public app health, mode, version, and known deployment revision.
+Open [localhost:3000](http://localhost:3000). The bundled catalog, browser-local planning, and rule-based requirements interpretation are available without credentials. [Developer setup](docs/development/setup.md)
 
-| Variable                                                                                  | Behavior                                                                                         |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Setting                                                                                   | Purpose                                                                                          |
-| ---                                                                                       | ---                                                                                              |
-| `CATALOG_BACKEND`, `DATABASE_URL`                                                         | Public catalog source. The default uses the credential-free 634-part catalog.                    |
-| `DATABASE_ADMIN_URL`                                                                      | Administrative migrations and catalog imports. Keep out of Netlify.                              |
-| `AUTH_BASE_URL`, `AUTH_SECRET`, `OWNER_GITHUB_ID`                                         | Owner OAuth origin, private auth secret, and immutable GitHub account ID.                        |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`                                                | Dedicated GitHub OAuth App credentials.                                                          |
-| `PRIVATE_DATABASE_URL`                                                                    | Pooled Neon connection for the restricted owner runtime role.                                    |
-| `SERPAPI_API_KEY`, `RETAILER_LIVE_ENABLED`                                                | Dedicated Free key and explicit deployment switch, which defaults off.                           |
-| `RETAILER_HOURLY_REQUEST_LIMIT`, `RETAILER_MONTHLY_REQUEST_LIMIT`, `RETAILER_MAX_RESULTS` | Local caps default to 20 per hour, 200 per UTC month, and 16 rows.                               |
-| `RETAILER_RESULT_RETENTION`                                                               | `none` by default. `normalized` optionally permits short private retention after a terms review. |
+## Project resources
 
-## Validation
+RigPilot AI uses Next.js App Router, React, and strict TypeScript in a single application. PostgreSQL and Drizzle support the optional database catalog and owner workspace. The project targets zero recurring subscription costs.
 
-| Command                                   | Purpose                                                              |
-| ----------------------------------------- | -------------------------------------------------------------------- |
-| `npm run build` / `npm run start`         | Build and serve the production application.                          |
-| `npm run format` / `npm run format:check` | Format source or check it with Prettier.                             |
-| `npm run lint` / `npm run typecheck`      | Run ESLint and strict TypeScript with generated Next.js route types. |
-| `npm test` / `npm run test:coverage`      | Run unit and integration tests, optionally with coverage.            |
-| `npm run test:e2e`                        | Run Playwright against a production build on port 3100.              |
-
-For browser tests, first run `npx playwright install chromium` and `npm run build`. If Playwright’s browser download is unavailable, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to the path of an installed compatible Chromium or Chrome browser.
-
-## Catalog migration and import
-
-With the reviewed source checkout, use `npm run catalog:dry-run` to validate it. Run `npm run db:local` to migrate embedded PostgreSQL, then `npm run catalog:import -- --local` and `npm run catalog:stats -- --local`. For Neon, select a Free project and use a separate owner connection for `npm run db:migrate` and `npm run catalog:import`. For a measured full administrative import and its storage cost, see the [Phase 6 catalog guide](docs/architecture/phase-6-catalog-readiness.md). Full source, migration, recovery and reader-role instructions are in the [catalog operations guide](docs/architecture/hardware-catalog.md).
-
-The [Shopping Plan](docs/architecture/smart-shopping.md) connects the active draft and saved builds with acquisition progress, checked seller groups, purchase targets and alternative review. Photo attribution and the coverage audit are included.
-
-The [Phase 12 builder and purchasing guide](docs/architecture/streamlined-builder.md) covers table pickers, exact replacements, and verified-input bundle and cart comparisons.
-
-See the [Phase 11 evidence and readiness report](docs/architecture/hardware-intelligence.md) for exact hardware evidence, reviewed accessories, and the activation checklist. The [Phase 10 verification report](docs/architecture/catalog-modernization.md) remains available for navigation, benchmark and pricing rules, screenshots, and measured performance.
-
-## Git and CI
-
-The GitHub repository is `awnonbhowmik/rigpilot-ai`, with default branch `main` and remote `origin`. Use branches and pull requests for ongoing development. The CI workflow runs formatting, lint, types, unit and integration tests, and a production build on pushes and pull requests targeting `main`. CI uses npm caching and read-only repository permissions. CI runs selected public browser tests. The full public suite and the disposable authenticated suite can also run on demand.
-
-## Production setup and release readiness
-
-Use the [production deployment and recovery guide](docs/production/deployment.md) for Netlify, Neon, role grants, GitHub OAuth and approved retailer activation. The app remains credential-free by default. Review the [release readiness checklist](docs/production/readiness.md) before activating hosted features or tagging version 1.0.
-
-## Security and third-party data
-
-The public app serves the attributed noncommercial hardware sample and labeled demo records. Draft component choices stay in the browser. Owner authentication, provider usage, and manual offers use a separately authorized database role. The public health route reports app status and demo mode without querying the catalog database. See [SECURITY.md](SECURITY.md) and the [owner authentication and quota design](docs/decisions/0003-security-and-cost.md).
-
-BuildCores OpenDB is pinned and its normalized sample is distributed separately under CC BY-NC-SA 4.0. See the [license and attribution details](docs/architecture/hardware-catalog.md#data-and-license) and the [catalog decision record](docs/decisions/0004-hardware-catalog.md).
-
-The [roadmap](docs/roadmap.md) tracks the builder, purchasing and hosted activation milestones.
+| Guide                                                                          | What it covers                                              |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| [Architecture and repository structure](docs/architecture/README.md)           | Feature boundaries, application rules, and design decisions |
+| [Contributing](CONTRIBUTING.md) and [testing](docs/development/testing.md)     | Development workflow and automated checks                   |
+| [Data and licensing](docs/development/data-and-licensing.md)                   | Catalog provenance, benchmark data, and image credits       |
+| [Security](SECURITY.md) and [production operations](docs/production/README.md) | Owner access, provider controls, and deployment             |
+| [Roadmap](docs/roadmap.md) and [changelog](CHANGELOG.md)                       | Planned work and release history                            |

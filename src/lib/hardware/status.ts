@@ -1,5 +1,11 @@
-import { bundledEvidence, type Facts } from "@/lib/compatibility/evidence";
-import { displaySpec, specifications } from "@/lib/catalog/specifications";
+import {
+  bundledEvidence,
+  type Facts,
+} from "@/features/compatibility/model/evidence";
+import {
+  displaySpec,
+  specifications,
+} from "@/features/catalog/model/specifications";
 import type { Component } from "@/types/domain";
 
 const groups = new Map<string, typeof bundledEvidence.records>();

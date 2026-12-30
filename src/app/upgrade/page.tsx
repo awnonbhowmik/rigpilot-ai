@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getOwner } from "@/lib/auth/auth.server";
 import { PageHeading } from "@/components/layout/page-heading";
-import { UpgradeWorkspace } from "@/components/performance/upgrade";
+import { UpgradeWorkspace } from "@/features/performance/upgrade";
 
 export const metadata: Metadata = { title: "Upgrade Advisor" };
 export default async function PerformancePage() {

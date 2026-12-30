@@ -2,8 +2,8 @@ import { readFile } from "node:fs/promises";
 import { expect, test, devices } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { defaultRetailerPreferences } from "@/config/retailers";
-import { buildBudget } from "@/lib/tracking/accounting";
-import type { Workspace } from "@/lib/tracking/store";
+import { buildBudget } from "@/features/owner/model/accounting";
+import type { Workspace } from "@/lib/database/tracking/store";
 
 const ownerOrigin = "http://127.0.0.1:3103";
 const fixture = process.env.RIGPILOT_OWNER_E2E_FIXTURE;

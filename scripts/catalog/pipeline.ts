@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
-import { normalizeSearch } from "@/lib/catalog/categories";
+import { normalizeSearch } from "@/features/catalog/model/categories";
 import type { Component } from "@/types/domain";
-import { displaySpec, specifications } from "@/lib/catalog/specifications";
+import {
+  displaySpec,
+  specifications,
+} from "@/features/catalog/model/specifications";
 import { normalizeOpenDbRecord } from "./normalize";
 
 export type ImportIssue = {

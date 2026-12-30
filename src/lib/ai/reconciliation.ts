@@ -1,8 +1,8 @@
-import type { Draft } from "@/lib/catalog/draft";
+import type { Draft } from "@/features/catalog/model/draft";
 import {
   settingsSchema,
   type CompatibilitySettings,
-} from "@/lib/compatibility/context";
+} from "@/features/compatibility/model/context";
 import type { BuildRequirements, UserPreferences } from "@/types/domain";
 import { buildRequirementsSchema } from "@/schemas/domain";
 import { normalizeObjectives, type objectiveWeights } from "@/schemas/planning";

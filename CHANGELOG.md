@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Organized feature modules, domain styles, database declarations, and administrative commands. Established a shared hardware visual resolver and retained the existing photo licenses and URLs.
+
 - Added a build-connected Shopping Plan with ledger-derived quantities, retailer and seller groups, checked checkout comparisons, purchase targets, and exact alternative review.
 - Added four exact accessories, five manufacturer evidence records, five licensed product photos, and a separate Ubuntu 22.04 Blender aggregate.
 

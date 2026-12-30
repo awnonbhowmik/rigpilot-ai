@@ -1,22 +1,20 @@
-import { PGlite } from "@electric-sql/pglite";
-import { drizzle } from "drizzle-orm/pglite";
-import { migrate } from "drizzle-orm/pglite/migrator";
+import { openMigratedDatabase } from "../helpers/database";
+import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { sql } from "drizzle-orm";
 import { defaultRetailerPreferences } from "@/config/retailers";
 import { createQuota } from "@/lib/retailers/quota";
 import { RetailerError } from "@/lib/retailers/errors";
 import { searchRetailers } from "@/lib/retailers/search";
-import { localAdmin } from "../../scripts/catalog/database";
-import manifest from "../../data/buildcores/manifest.json";
+import { localAdmin } from "../../scripts/database/catalog";
+import manifest from "../../data/catalog/manifest.json";
 import snapshot from "../../public/catalog-data/sample.json";
 
 const part = snapshot[0];
 const ids = ["a", "b", "c", "d"].map((letter) => letter.repeat(64));
 let pg: PGlite;
 beforeAll(async () => {
-  pg = await PGlite.create();
-  await migrate(drizzle(pg), { migrationsFolder: "drizzle" });
+  pg = await openMigratedDatabase();
   await pg.query(
     'INSERT INTO catalog_components (id,kind,specification,"retrievedAt") VALUES ($1,$2,$3::jsonb,now())',
     [part.id, part.kind, JSON.stringify(part)],

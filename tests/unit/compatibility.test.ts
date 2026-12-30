@@ -1,24 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { componentSchema } from "@/schemas/domain";
 import type { Component } from "@/types/domain";
-import type { Draft } from "@/lib/catalog/draft";
+import type { Draft } from "@/features/catalog/model/draft";
 import {
   compatibilityEngine,
   createCompatibilityEngine,
-} from "@/lib/compatibility/engine";
+} from "@/features/compatibility/model/engine";
 import {
   bundledEvidence,
   type Evidence,
   type Facts,
-} from "@/lib/compatibility/evidence";
-import { detailedResultSchema } from "@/lib/compatibility/result";
-import type { CompatibilityContext } from "@/lib/compatibility/context";
+} from "@/features/compatibility/model/evidence";
+import { detailedResultSchema } from "@/features/compatibility/model/result";
+import type { CompatibilityContext } from "@/features/compatibility/model/context";
 import {
   matchesCompatibility,
   replacements,
-} from "@/lib/compatibility/recommendations";
+} from "@/features/compatibility/model/recommendations";
 import { defaultRetailerPreferences } from "@/config/retailers";
-import { createOptimizationEngine } from "@/lib/optimization/engine";
+import { createOptimizationEngine } from "@/features/optimizer/model/engine";
 import { retailerResultSchema } from "@/schemas/retailer";
 import sample from "../../public/catalog-data/sample.json";
 

@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
-import type { CatalogSqlReader } from "@/lib/catalog/sql-reader";
-import manifest from "../../../data/buildcores/manifest.json";
+import type { CatalogSqlReader } from "@/features/catalog/model/sql-reader";
+import manifest from "../../../data/catalog/manifest.json";
 import benchmark from "../../../data/benchmarks/blender-2026-12-28.json";
 import journal from "../../../drizzle/meta/_journal.json";
 import { requiredIndexes, tableGrants } from "./role-policy";

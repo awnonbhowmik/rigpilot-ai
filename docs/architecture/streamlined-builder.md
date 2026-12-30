@@ -28,19 +28,19 @@ Reproduce the coverage comparison with the pinned snapshots and reviewed supplem
 
 ```sh
 git show 0c456f3:data/compatibility/manufacturer-v1.json > /tmp/rigpilot-phase-11-evidence.json
-node --import tsx scripts/catalog/audit-evidence.ts --manufacturer /tmp/rigpilot-phase-11-evidence.json
-node --import tsx scripts/catalog/audit-evidence.ts
+node --import tsx scripts/audits/audit-evidence.ts --manufacturer /tmp/rigpilot-phase-11-evidence.json
+node --import tsx scripts/audits/audit-evidence.ts
 ```
 
 ## Browser checks and measurements
 
 The screenshots show the starting Manual Builder and processor picker in the same empty draft. Each image shows Phase 11 on the left and Phase 12 on the right. The table wraps its cells into stacked rows on tablet and phone.
 
-| Viewport            | Manual Builder                                               | Processor picker                                            |
-| ------------------- | ------------------------------------------------------------ | ----------------------------------------------------------- |
-| Desktop, 1440 × 900 | [Before and after](../visuals/phase-12-builder-desktop.webp) | [Before and after](../visuals/phase-12-picker-desktop.webp) |
-| Tablet, 768 × 940   | [Before and after](../visuals/phase-12-builder-tablet.webp)  | [Before and after](../visuals/phase-12-picker-tablet.webp)  |
-| Phone, 390 × 844    | [Before and after](../visuals/phase-12-builder-mobile.webp)  | [Before and after](../visuals/phase-12-picker-mobile.webp)  |
+| Viewport            | Manual Builder                                                                | Processor picker                                                             |
+| ------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Desktop, 1440 × 900 | [Before and after](../archive/phase-12/visuals/phase-12-builder-desktop.webp) | [Before and after](../archive/phase-12/visuals/phase-12-picker-desktop.webp) |
+| Tablet, 768 × 940   | [Before and after](../archive/phase-12/visuals/phase-12-builder-tablet.webp)  | [Before and after](../archive/phase-12/visuals/phase-12-picker-tablet.webp)  |
+| Phone, 390 × 844    | [Before and after](../archive/phase-12/visuals/phase-12-builder-mobile.webp)  | [Before and after](../archive/phase-12/visuals/phase-12-picker-mobile.webp)  |
 
 Theme, grid override, sorting, keyboard comparison, exact return navigation and locks have Playwright coverage. Both views also reflowed at 320 CSS px, equivalent to the layout width of a 1280 px viewport at 400% zoom. The synthetic owner fixture verifies checked order review, existing SSD allocation, purchase recording and protection, and session revocation using disposable PostgreSQL.
 

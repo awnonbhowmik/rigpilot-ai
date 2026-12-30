@@ -34,7 +34,7 @@ Migration `0004_private_tracking.sql` adds owner scoping to saved builds and pri
 2. Keep the runtime role restricted and apply the following grants in the private database. Adjust the role name if needed. Keep existing Phase 3 and Phase 5 grants for their separate tables.
 3. Set `AUTH_BASE_URL`, `AUTH_SECRET`, `OWNER_GITHUB_ID`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and `PRIVATE_DATABASE_URL` for the production Functions context. Exclude admin credentials and private data from previews. Verify the GitHub callback URL is the exact production origin followed by `/api/auth/callback/github`.
 4. Verify sign-in with synthetic records using **System readiness**. Confirm expected migrations, optimizer candidates, catalog source, private database, and remaining local retailer allowance.
-5. If live lookups are required, import the relevant pinned catalog rows administratively, configure a dedicated Free SerpApi key, and verify local quota enforcement and the Settings kill switch. Keep the full import opt-in. The curated subset is sufficient for the optimizer's normal component IDs. [Catalog import and measurements](phase-6-catalog-readiness.md) · [Owner OAuth and retailer setup](retailer-search.md)
+5. If live lookups are required, import the relevant pinned catalog rows administratively, configure a dedicated Free SerpApi key, and verify local quota enforcement and the Settings kill switch. Keep the full import opt-in. The curated subset is sufficient for the optimizer's normal component IDs. [Catalog import and measurements](../archive/phase-6/catalog-readiness.md) · [Owner OAuth and retailer setup](retailer-search.md)
 
 ```sql
 GRANT SELECT, INSERT, UPDATE, DELETE ON saved_builds, inventory_allocation, owner_watch, owner_alert TO rigpilot_private;

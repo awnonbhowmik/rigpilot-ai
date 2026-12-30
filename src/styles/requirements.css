@@ -1,0 +1,32 @@
+.ai-workspace {
+  display: grid;
+  gap: 1rem;
+}
+.ai-review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.8rem;
+}
+.ai-field {
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  min-width: 0;
+  padding: 0.8rem;
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+}
+.ai-field q {
+  overflow-wrap: anywhere;
+}
+.ai-inline-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}
+.ai-provider-status {
+  padding-inline-start: 1.3rem;
+}
+.ai-workspace a {
+  text-decoration: underline;
+}

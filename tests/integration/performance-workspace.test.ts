@@ -4,13 +4,13 @@ import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { localAdmin } from "../../scripts/catalog/database";
+import { localAdmin } from "../../scripts/database/catalog";
 import {
   readPerformance,
   savePerformance,
-} from "@/lib/performance/private-store";
-import { optimizerParts } from "@/lib/catalog/optimizer-pool";
-import { benchmarkBasis } from "@/lib/performance/comparison";
+} from "@/features/performance/model/private-store";
+import { optimizerParts } from "@/features/catalog/model/optimizer-pool";
+import { benchmarkBasis } from "@/features/performance/model/comparison";
 
 let pg: PGlite;
 const owner = "25803";

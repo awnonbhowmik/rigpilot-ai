@@ -1,9 +1,9 @@
-import { optimizerParts } from "@/lib/catalog/optimizer-pool";
+import { optimizerParts } from "@/features/catalog/model/optimizer-pool";
 import { getOwner } from "@/lib/auth/auth.server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { ManualBuilder } from "@/components/builder/manual-builder";
+import { ManualBuilder } from "@/features/builder/manual-builder";
 import { PageHeading } from "@/components/layout/page-heading";
 import { Button } from "@/components/ui/button";
 

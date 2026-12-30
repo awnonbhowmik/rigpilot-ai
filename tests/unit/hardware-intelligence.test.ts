@@ -1,27 +1,27 @@
 import { expect, it } from "vitest";
-import { curatedParts } from "@/lib/catalog/curated";
+import { curatedParts } from "@/features/catalog/model/curated";
 import {
   bundledEvidence,
   manufacturerEvidence,
-} from "@/lib/compatibility/evidence";
-import { compatibilityEngine } from "@/lib/compatibility/engine";
-import type { CompatibilityContext } from "@/lib/compatibility/context";
+} from "@/features/compatibility/model/evidence";
+import { compatibilityEngine } from "@/features/compatibility/model/engine";
+import type { CompatibilityContext } from "@/features/compatibility/model/context";
 import { defaultRetailerPreferences } from "@/config/retailers";
 import { hardwareCohorts } from "@/lib/hardware/cohorts";
 import {
   accessoryCatalog,
   plannedAccessories,
 } from "@/lib/hardware/accessories";
-import { hardware } from "@/lib/tracking/model";
-import { buildCosts } from "@/lib/optimization/costing";
-import { optimizationContextSchema } from "@/lib/optimization/context";
+import { hardware } from "@/features/owner/model/model";
+import { buildCosts } from "@/features/optimizer/model/costing";
+import { optimizationContextSchema } from "@/features/optimizer/model/context";
 import {
   photoLicenseUrl,
   productImage,
   reviewedImages,
 } from "@/lib/hardware/images";
 import { partEvidence } from "@/lib/hardware/status";
-import { shortlistCandidates } from "@/lib/catalog/candidate-selection";
+import { shortlistCandidates } from "@/features/catalog/model/candidate-selection";
 import { matchProduct } from "@/lib/retailers/matching";
 import benchmarks from "../../public/benchmark-data/blender.json";
 import { existsSync } from "node:fs";
@@ -93,7 +93,7 @@ it("validates reviewed sources, stable hardware IDs, images and complementary co
   });
   expect(existsSync("public" + reviewedImages[0].productImage.path)).toBe(true);
   expect(productImage(part("6b03b443"))?.path).toBe(
-    "/catalog-data/images/ryzen-5-7600.webp",
+    "/hardware-images/ryzen-5-7600.webp",
   );
   expect(productImage(part("ff4b4766"))).toBeUndefined();
   expect(benchmarks).toHaveLength(31);

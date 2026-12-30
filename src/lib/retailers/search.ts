@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { createPostgresCatalog } from "@/lib/catalog/sql-reader";
+import { createPostgresCatalog } from "@/features/catalog/model/sql-reader";
 import {
   retailerResultSchema,
   type Lookup,

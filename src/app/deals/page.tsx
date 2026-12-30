@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getOwner, authSettings } from "@/lib/auth/auth.server";
-import { catalogFor } from "@/lib/catalog/catalog.server";
+import { catalogFor } from "@/features/catalog/model/catalog.server";
 import { catalogIdSchema } from "@/schemas/catalog";
-import { DealFilters } from "@/components/dashboard/deal-filters";
-import { LiveDealFinder } from "@/components/retailers/deal-finder";
+import { DealFilters } from "@/features/dashboard/deal-filters";
+import { LiveDealFinder } from "@/features/shopping/deal-finder";
 import { PageHeading } from "@/components/layout/page-heading";
 import { Button } from "@/components/ui/button";
 

@@ -1,13 +1,13 @@
 import { getOwner, sameOrigin } from "@/lib/auth/auth.server";
 import { privateStore } from "@/lib/database/private";
 import { readLimitedJson } from "@/lib/security/json";
-import { TrackingError } from "@/lib/tracking/store";
-import { systemMutation } from "@/lib/performance/private-model";
+import { TrackingError } from "@/lib/database/tracking/store";
+import { systemMutation } from "@/features/performance/model/private-model";
 import { operationalFailure } from "@/lib/security/operational-log";
 import {
   readPerformance,
   savePerformance,
-} from "@/lib/performance/private-store";
+} from "@/features/performance/model/private-store";
 
 export const runtime = "nodejs";
 const answer = (data: unknown, status = 200) =>

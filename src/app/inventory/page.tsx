@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { getOwner } from "@/lib/auth/auth.server";
 import { PageHeading } from "@/components/layout/page-heading";
-import { InventoryWorkspace } from "@/components/tracking/inventory";
-import { OwnerGate } from "@/components/tracking/shared";
-import { trackingPart } from "@/lib/tracking/catalog.server";
+import { InventoryWorkspace } from "@/features/inventory/inventory";
+import { OwnerGate } from "@/features/owner/shared";
+import { trackingPart } from "@/lib/database/tracking/catalog.server";
 
 export const metadata: Metadata = { title: "My Hardware" };
 export default async function TrackingPage({

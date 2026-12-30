@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getOwner } from "@/lib/auth/auth.server";
-import { RequirementsForm } from "@/components/builder/requirements-form";
+import { RequirementsForm } from "@/features/builder/requirements-form";
 import { PageHeading } from "@/components/layout/page-heading";
 
 export const metadata: Metadata = { title: "AI Builder" };

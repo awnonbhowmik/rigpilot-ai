@@ -2,8 +2,8 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
-import { RequirementsForm } from "@/components/builder/requirements-form";
-import { PartVisual } from "@/components/catalog/part-visual";
+import { RequirementsForm } from "@/features/builder/requirements-form";
+import { PartVisual } from "@/features/catalog/part-visual";
 import { componentSchema } from "@/schemas/domain";
 import { GET } from "@/app/api/health/route";
 import { version } from "../../package.json";
@@ -54,7 +54,7 @@ it("provides a credential-free health response without caching", async () => {
 
 it("applies a validated credential-free requirements brief to the local compatibility report", async () => {
   const { ManualCompatibility } =
-    await import("@/components/builder/manual-compatibility");
+    await import("@/features/compatibility/manual-compatibility");
   render(
     <>
       <RequirementsForm />

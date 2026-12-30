@@ -1,0 +1,46 @@
+.compatibility-panel {
+  margin-block: 1rem;
+}
+.compatibility-overview,
+.compatibility-rule-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.compatibility-inputs {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+}
+.compatibility-inputs label:not(.checkbox-label) {
+  display: grid;
+  gap: 0.35rem;
+}
+.compatibility-group {
+  margin-top: 1rem;
+}
+.compatibility-rules {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.compatibility-rules > li {
+  padding-block: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+.compatibility-rules p,
+.compatibility-rules details {
+  margin-top: 0.4rem;
+}
+.compatibility-rules code,
+.compatibility-specs {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.compatibility-catalog-filter {
+  display: grid;
+  gap: 0.55rem;
+  margin-block: 1rem;
+}

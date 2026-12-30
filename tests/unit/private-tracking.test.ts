@@ -2,25 +2,25 @@ import { expect, it } from "vitest";
 import {
   acquiredAccessories,
   buildAcquisition,
-} from "@/lib/tracking/acquisition";
+} from "@/features/shopping/model/acquisition";
 import { getAccessory } from "@/lib/hardware/accessories";
 import { defaultRetailerPreferences } from "@/config/retailers";
-import { compatibilityEngine } from "@/lib/compatibility/engine";
-import { optimizerParts } from "@/lib/catalog/optimizer-pool";
-import { buildBudget } from "@/lib/tracking/accounting";
+import { compatibilityEngine } from "@/features/compatibility/model/engine";
+import { optimizerParts } from "@/features/catalog/model/optimizer-pool";
+import { buildBudget } from "@/features/owner/model/accounting";
 import {
   evaluateLiveOffer,
   evaluatePoint,
   priceSeriesKey,
   seriesStats,
   type PricePoint,
-} from "@/lib/tracking/history";
+} from "@/features/owner/model/history";
 import {
   buildData,
   watchData,
   purchaseData,
   privateArchive,
-} from "@/lib/tracking/model";
+} from "@/features/owner/model/model";
 import { retailerResultSchema } from "@/schemas/retailer";
 
 const id = "2187df73-846d-42d5-afa0-f3bba47dd649";

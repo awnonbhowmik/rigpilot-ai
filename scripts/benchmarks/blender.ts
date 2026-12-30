@@ -6,15 +6,18 @@ import { createInterface } from "node:readline";
 import { promisify } from "node:util";
 import { parseArgs } from "node:util";
 import { z } from "zod";
-import { aggregate } from "@/lib/performance/statistics";
-import { blenderManifest, publicBenchmarks } from "@/lib/performance/dataset";
+import { aggregate } from "@/features/performance/model/statistics";
+import {
+  blenderManifest,
+  publicBenchmarks,
+} from "@/features/performance/model/dataset";
 import {
   hardwareMatcher,
   type HardwareMatch,
-} from "@/lib/performance/identity";
-import { optimizerParts } from "@/lib/catalog/optimizer-pool";
-import { curatedParts } from "@/lib/catalog/curated";
-import { hardwarePlatform } from "@/lib/catalog/discovery";
+} from "@/features/performance/model/identity";
+import { optimizerParts } from "@/features/catalog/model/optimizer-pool";
+import { curatedParts } from "@/features/catalog/model/curated";
+import { hardwarePlatform } from "@/features/catalog/model/discovery";
 import type { Benchmark } from "@/types/domain";
 import source from "../../data/benchmarks/blender-2026-12-28.json";
 import { persistPilot } from "./store";

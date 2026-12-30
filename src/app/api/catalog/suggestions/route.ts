@@ -1,4 +1,4 @@
-import { curatedCatalog } from "@/lib/catalog/curated";
+import { curatedCatalog } from "@/features/catalog/model/curated";
 import { catalogSearchSchema } from "@/schemas/catalog";
 
 const headers = {

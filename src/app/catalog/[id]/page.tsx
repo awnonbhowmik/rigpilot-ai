@@ -3,34 +3,31 @@ import Link from "next/link";
 import { ArrowLeft, CircleAlert, ExternalLink } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getOwner } from "@/lib/auth/auth.server";
-import { catalogFor } from "@/lib/catalog/catalog.server";
-import { categoryLabels } from "@/lib/catalog/categories";
+import { catalogFor } from "@/features/catalog/model/catalog.server";
+import { categoryLabels } from "@/features/catalog/model/categories";
 import { catalogIdSchema } from "@/schemas/catalog";
 import { EmptyState } from "@/components/layout/empty-state";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { SpecList } from "@/components/catalog/spec-list";
-import { HardwareEvidence } from "@/components/catalog/hardware-evidence";
+import { SpecList } from "@/features/catalog/spec-list";
+import { HardwareEvidence } from "@/features/catalog/hardware-evidence";
 import { photoLicenseUrl, productImage } from "@/lib/hardware/images";
 import {
   CatalogAttribution,
   SourceBadge,
   SourceDate,
-} from "@/components/catalog/source-info";
-import { PartVisual } from "@/components/catalog/part-visual";
-import {
-  ComparePart,
-  CompareTray,
-} from "@/components/catalog/compare-selection";
-import { ProductPurchase } from "@/components/catalog/product-purchase";
-import { catalogURL } from "@/lib/catalog/links";
+} from "@/features/catalog/source-info";
+import { PartVisual } from "@/features/catalog/part-visual";
+import { ComparePart, CompareTray } from "@/features/catalog/compare-selection";
+import { ProductPurchase } from "@/features/catalog/product-purchase";
+import { catalogURL } from "@/features/catalog/model/links";
 import {
   fold,
   hardwarePlatform,
   keySpecs,
   productFamily,
-} from "@/lib/catalog/discovery";
-import { benchmarkLabel } from "@/lib/performance/comparison";
+} from "@/features/catalog/model/discovery";
+import { benchmarkLabel } from "@/features/performance/model/comparison";
 
 export const metadata: Metadata = { title: "Hardware Specifications" };
 export default async function PartDetails({

@@ -4,13 +4,13 @@ import Link from "next/link";
 import { GitCompareArrows } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/layout/empty-state";
-import { catalogFor } from "@/lib/catalog/catalog.server";
-import { catalogCohorts } from "@/lib/catalog/cohorts";
+import { catalogFor } from "@/features/catalog/model/catalog.server";
+import { catalogCohorts } from "@/features/catalog/model/cohorts";
 import { catalogIdSchema } from "@/schemas/catalog";
 import { getOwner } from "@/lib/auth/auth.server";
-import { HardwareComparison } from "@/components/catalog/hardware-comparison";
-import { CompareTray } from "@/components/catalog/compare-selection";
-import type { SearchParams } from "@/components/catalog/catalog-page";
+import { HardwareComparison } from "@/features/catalog/hardware-comparison";
+import { CompareTray } from "@/features/catalog/compare-selection";
+import type { SearchParams } from "@/features/catalog/catalog-page";
 
 export const metadata: Metadata = { title: "Hardware Comparison" };
 export default async function PartCompare({

@@ -86,9 +86,9 @@ The public sample remains 24 components. OpenDB remains pinned to the Phase 2 re
 A bounded pilot originally selected 96 source rows and excluded two rejected records. The committed 94-record selection preserves the accepted rows for reproducibility. Of those, 72 lacked at least one displayed specification. The accepted source selection includes AM4, AM5, LGA1700, LGA1851, DDR4/DDR5, Radeon, GeForce and Arc. Expanding the public sample would add many records with unresolved compatibility evidence. Administrators can review and import a pinned selection of up to 500 records. The CLI validates the revision and paths and verifies the upstream license and notice.
 
 ```sh
-npm run catalog:dry-run -- --source .rigpilot/opendb --selection data/buildcores/pilot-selection.json --snapshot /tmp/rigpilot-pilot.json
-node --import tsx scripts/catalog/benchmark-compatibility.ts /tmp/rigpilot-pilot.json
-npm run catalog:import -- --local --source .rigpilot/opendb --selection data/buildcores/pilot-selection.json
+npm run catalog:dry-run -- --source .rigpilot/opendb --selection data/catalog/pilot-selection.json --snapshot /tmp/rigpilot-pilot.json
+node --import tsx scripts/benchmarks/benchmark-compatibility.ts /tmp/rigpilot-pilot.json
+npm run catalog:import -- --local --source .rigpilot/opendb --selection data/catalog/pilot-selection.json
 ```
 
 Review dry-run issues, sources, and database stats on a local or disposable database. The production import is administrative and uses the same selection after review. Catalog compatibility filters apply to one result page. They leave broader pagination and catalog search available.

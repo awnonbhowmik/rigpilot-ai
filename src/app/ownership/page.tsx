@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getOwner } from "@/lib/auth/auth.server";
 import { PageHeading } from "@/components/layout/page-heading";
-import { OwnershipWorkspace } from "@/components/performance/ownership";
+import { OwnershipWorkspace } from "@/features/performance/ownership";
 
 export const metadata: Metadata = { title: "Energy and Ownership Cost" };
 export default async function PerformancePage() {

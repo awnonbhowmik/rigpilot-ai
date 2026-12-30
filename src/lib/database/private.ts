@@ -3,7 +3,7 @@ import "server-only";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { type SQL } from "drizzle-orm";
 import postgres from "postgres";
-import type { CatalogSqlReader } from "@/lib/catalog/sql-reader";
+import type { CatalogSqlReader } from "@/features/catalog/model/sql-reader";
 import { serverEnvironment } from "@/lib/security/environment";
 import type { PrivateStore } from "@/lib/retailers/quota";
 import * as schema from "./schema";

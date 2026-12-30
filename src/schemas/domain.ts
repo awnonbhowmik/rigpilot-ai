@@ -31,10 +31,14 @@ export const sourceSchema = z.object({
 export const productImageSchema = z.object({
   path: z
     .string()
-    .regex(/^\/catalog-data\/images\/[a-z0-9-]+\.(webp|avif|png|jpg)$/),
+    .regex(
+      /^\/(?:hardware-images|catalog-data\/images)\/[a-z0-9-]+\.(webp|avif|png|jpg)$/,
+    ),
   thumbnailPath: z
     .string()
-    .regex(/^\/catalog-data\/images\/[a-z0-9-]+-thumb\.webp$/)
+    .regex(
+      /^\/(?:hardware-images|catalog-data\/images)\/[a-z0-9-]+-thumb\.webp$/,
+    )
     .optional(),
   alt: label,
   width: z.int().positive().max(3000),

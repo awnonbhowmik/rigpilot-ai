@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { promisify } from "node:util";
-import manifest from "../../data/buildcores/manifest.json";
+import manifest from "../../data/catalog/manifest.json";
 
 const exec = promisify(execFile);
 
