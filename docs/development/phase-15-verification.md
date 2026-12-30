@@ -1,6 +1,6 @@
 # Phase 15 verification
 
-Phase 15 starts from `40aefdfbecaa4503c927b1ece6c2718aedc4c924`, the PR #18 merge on `main`. The implementation is on `feature/final-release-readiness`. For the production observation and owner-controlled steps, see the [1.0 release checklist](../production/readiness.md).
+Phase 15 starts from `40aefdfbecaa4503c927b1ece6c2718aedc4c924`, the PR #18 merge on `main`. The implementation was merged in PR #19 at `e564fb8fb27c90be742570b8459b6ddce08ef2fa`. For the production observation and owner-controlled steps, see the [1.0 release checklist](../production/readiness.md).
 
 ## Image coverage and fixes
 
