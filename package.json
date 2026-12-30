@@ -33,7 +33,7 @@
     "assets:offline": "node scripts/assets/prepare-offline.mjs",
     "predev": "npm run assets:offline",
     "prebuild": "npm run assets:offline",
-    "assets:import-photo": "node --import tsx scripts/assets/import-photo.mts"
+    "assets:pack-renders": "node scripts/assets/hardware/pack.mjs"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "6.0.0",

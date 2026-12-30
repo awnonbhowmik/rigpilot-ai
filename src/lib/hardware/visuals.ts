@@ -1,12 +1,19 @@
-import { catalogPhoto, accessoryPhoto } from "./catalog-photos";
 import type { Accessory } from "./accessories";
-import type { CatalogPhoto } from "./images";
 import { generatedVisual } from "./generated-visuals";
+import { renderedVisual } from "./rendered-visuals";
 import type { Component } from "@/types/domain";
 
+type Illustration = {
+  path: string;
+  thumbnailPath: string;
+  alt: string;
+  width: number;
+  height: number;
+  scope: "ai-illustration" | "product-illustration";
+};
+
 export type HardwareVisual = {
-  photo?: CatalogPhoto;
-  generated?: ReturnType<typeof generatedVisual>;
+  image?: Illustration;
   figure: { path: string; alt: string; width: 240; height: 132 };
   demonstration: boolean;
 };
@@ -83,11 +90,11 @@ const accessories: Record<Accessory["kind"], Figure> = {
 
 function visual(
   [name, alt]: Figure,
-  photo?: CatalogPhoto,
+  image?: Illustration,
   demonstration = false,
 ): HardwareVisual {
   return {
-    photo,
+    image,
     demonstration,
     figure: {
       path: `/hardware-images/figures/${name}.svg`,
@@ -102,14 +109,17 @@ export function resolveHardwareVisual(
   kind: Component["kind"],
   part?: Component,
 ) {
-  const photo = catalogPhoto(part);
-  const result = visual(
+  const generated = generatedVisual(part);
+  const image = generated
+    ? { ...generated, scope: "ai-illustration" as const }
+    : part?.source.mode === "external"
+      ? renderedVisual(part)
+      : undefined;
+  return visual(
     part ? componentFigure(part) : figures[kind],
-    photo,
+    image,
     part?.source.mode === "demonstration",
   );
-  if (photo?.scope !== "exact") result.generated = generatedVisual(part);
-  return result;
 }
 
 export function resolveAccessoryVisual(part?: Accessory) {
@@ -119,46 +129,35 @@ export function resolveAccessoryVisual(part?: Accessory) {
       : part
         ? accessories[part.kind]
         : ["accessory", "generic computer accessory"];
-  return visual(figure, part && accessoryPhoto(part));
+  return visual(figure, part && renderedVisual(part));
 }
 
 const labels = {
-  reference: ["Reference photo", "Ref."],
   illustration: ["Illustration", "Illus."],
   demonstration: ["Demo illustration", "Demo"],
   "ai-illustration": ["AI illustration", "AI"],
-  "manufacturer-render": ["Manufacturer render", "Render"],
-  "owner-provided": ["Owner-provided image", "Owner"],
-  photograph: ["", ""],
+  "product-illustration": ["3D illustration", "3D"],
 } as const;
 
 export function displayHardwareVisual(
-  { photo, generated, figure, demonstration }: HardwareVisual,
+  { image, figure, demonstration }: HardwareVisual,
   compact = false,
   unavailable?: string,
 ) {
-  const image = generated ?? photo?.asset;
   const imagePath = compact ? image?.thumbnailPath : image?.path;
-  const useImage = imagePath !== undefined && imagePath !== unavailable;
-  const asset = (useImage && image) || figure;
-  const scope = useImage
-    ? generated
-      ? "ai-illustration"
-      : photo?.scope === "reference"
-        ? "reference"
-        : (photo?.asset.origin ?? "photograph")
-    : demonstration
-      ? "demonstration"
-      : "illustration";
+  const selected = imagePath !== unavailable ? image : undefined;
+  const asset = selected ?? figure;
+  const scope =
+    selected?.scope ?? (demonstration ? "demonstration" : "illustration");
   const [label, shortLabel] = labels[scope];
   return {
-    path: useImage ? imagePath : figure.path,
-    alt: label ? `${label} of ${asset.alt}` : asset.alt,
+    path: selected && imagePath ? imagePath : figure.path,
+    alt: `${label} of ${asset.alt}`,
     label,
     shortLabel,
     scope,
     width: asset.width,
     height: asset.height,
-    fallback: !useImage,
+    fallback: !selected,
   };
 }

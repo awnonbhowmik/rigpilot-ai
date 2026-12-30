@@ -11,8 +11,6 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { SpecList } from "@/features/catalog/spec-list";
 import { HardwareEvidence } from "@/features/catalog/hardware-evidence";
-import { resolveHardwareVisual } from "@/lib/hardware/visuals";
-import { PhotoCredit } from "@/features/catalog/photo-credit";
 import {
   CatalogAttribution,
   SourceBadge,
@@ -77,7 +75,6 @@ export default async function PartDetails({
   const family = productFamily(part);
   const platform = hardwarePlatform(part);
   const real = part.source.mode === "external";
-  const { photo, generated } = resolveHardwareVisual(part.kind, part);
   const exactVariants = real ? curatedVariants(part.id) : undefined;
   const variantGroup = exactVariants && variantFamily(part);
   const variantParams = new URLSearchParams();
@@ -140,21 +137,6 @@ export default async function PartDetails({
             {!real && <SourceBadge part={part} />}{" "}
             {real && <ComparePart part={part} />}
           </div>
-          {generated ? (
-            <p className="muted">
-              Illustration based on the published design.{" "}
-              <a href={generated.source}>Manufacturer specifications</a>
-            </p>
-          ) : photo ? (
-            <p className="muted">
-              {photo.scope === "reference" && (
-                <>Example shown for this hardware type. </>
-              )}
-              <PhotoCredit photo={photo.asset} />
-            </p>
-          ) : (
-            <p className="muted">Representative hardware illustration</p>
-          )}
         </header>
       </div>
       <div className="feature-grid product-detail-grid">

@@ -63,14 +63,15 @@ test("installs with local icons, plans offline and caches only public assets", a
         ),
     ),
   ).toBe(true);
-  expect(
-    await page.evaluate(async () => {
-      const response = await fetch(
-        "/hardware-images/ai-nh-d15-chromax-black-thumb.webp",
-      );
-      return response.ok;
-    }),
-  ).toBe(true);
+  const imagePaths = [
+    "/hardware-images/ai-nh-d15-chromax-black-thumb.webp",
+    "/hardware-images/rendered-opendb-6b03b443-7b22-491c-b301-7e2a285359df-thumb.webp",
+  ];
+  for (const path of imagePaths) {
+    expect(
+      await page.evaluate(async (url) => (await fetch(url)).ok, path),
+    ).toBe(true);
+  }
   await context.setOffline(true);
   await page.goto("/builder/manual");
   await expect(
@@ -89,6 +90,14 @@ test("installs with local icons, plans offline and caches only public assets", a
   await expect(
     page.getByText("Local draft saved in this browser."),
   ).toBeVisible();
+  const cpuIllustration = page.getByRole("img", {
+    name: "3D illustration of AMD Ryzen 5 7600",
+  });
+  await expect
+    .poll(() =>
+      cpuIllustration.evaluate((img: HTMLImageElement) => img.naturalWidth),
+    )
+    .toBe(96);
   await page
     .getByLabel("Describe your workload")
     .fill(
@@ -112,7 +121,9 @@ test("installs with local icons, plans offline and caches only public assets", a
   const illustration = page.getByRole("img", {
     name: /^AI illustration of the Noctua NH-D15 chromax.black/,
   });
-  await expect(page.locator("#draft small")).toContainText("AI illustration");
+  await expect(
+    page.locator("#draft").getByText("· AI illustration", { exact: true }),
+  ).toBeVisible();
   await expect
     .poll(() =>
       illustration.evaluate((img: HTMLImageElement) => img.naturalWidth),

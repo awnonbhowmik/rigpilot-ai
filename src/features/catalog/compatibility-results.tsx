@@ -20,7 +20,6 @@ import { usePrivateBuild } from "@/features/owner/session";
 import { categoryLabels } from "@/features/catalog/model/categories";
 import { keySpecs } from "@/features/catalog/model/discovery";
 import { variantFamily } from "@/features/catalog/model/variants";
-import { productImage } from "@/lib/hardware/images";
 import { builderRow, catalogURL } from "@/features/catalog/model/links";
 import {
   pickerColumns,
@@ -123,15 +122,9 @@ export function CompatibilityResults({
           )
         : options;
       if (!available.length) return [];
-      const pictured =
-        query.sort === "relevance" &&
-        !query.name &&
-        available.find((part) => productImage(part));
       const key = family?.key ?? representative.id;
       const part =
-        available.find(({ id }) => id === selected[key]) ||
-        pictured ||
-        available[0];
+        available.find(({ id }) => id === selected[key]) || available[0];
       return [
         {
           key,
@@ -145,17 +138,7 @@ export function CompatibilityResults({
         },
       ];
     });
-  }, [
-    draft,
-    filter,
-    items,
-    variants,
-    settings,
-    query.replace,
-    query.sort,
-    query.name,
-    selected,
-  ]);
+  }, [draft, filter, items, variants, settings, query.replace, selected]);
   const matches = rows.map((row) => ({
     ...row,
     price: catalogPrice(row.part.id, pricing, viewedAt),

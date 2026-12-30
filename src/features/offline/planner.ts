@@ -114,7 +114,10 @@ function renderDraft() {
         " ",
         action,
       );
-      if (image.scope === "ai-illustration") {
+      if (
+        image.scope === "ai-illustration" ||
+        image.scope === "product-illustration"
+      ) {
         label.textContent = `· ${image.label}`;
         action.before(label, " ");
       }

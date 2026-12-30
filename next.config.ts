@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import legacyImageModels from "./data/hardware/legacy-image-models.json";
 
 export default function config(phase: string): NextConfig {
   const revision = process.env.COMMIT_REF ?? process.env.GITHUB_SHA;
@@ -29,10 +30,19 @@ export default function config(phase: string): NextConfig {
           permanent: false,
         },
         {
-          source: "/catalog-data/images/:file",
-          destination: "/hardware-images/:file",
+          source: "/catalog/photo-credits",
+          destination: "/catalog",
           permanent: false,
         },
+        ...Object.entries(legacyImageModels).flatMap(([name, id]) =>
+          ["", "-thumb"].flatMap((suffix) =>
+            ["/catalog-data/images", "/hardware-images"].map((directory) => ({
+              source: `${directory}/${name}${suffix}.webp`,
+              destination: `/hardware-images/rendered-${id}${suffix}.webp`,
+              permanent: false,
+            })),
+          ),
+        ),
       ];
     },
     async headers() {

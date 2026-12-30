@@ -33,7 +33,7 @@ export function HardwareFigure({
       className={`part-visual${compact ? " part-visual-compact" : ""}${className ? ` ${className}` : ""}`}
       data-visual={scope}
     >
-      {/* Local reviewed assets are served at their intended size. */}
+      {/* Local illustrations are served at their intended size. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         key={path}
@@ -47,7 +47,7 @@ export function HardwareFigure({
         onError={!fallback ? () => setUnavailable(path) : undefined}
       />
       {label && (
-        <span className="part-visual-reference" title={label}>
+        <span className="part-visual-label" title={label}>
           {compact ? shortLabel : label}
         </span>
       )}
@@ -83,7 +83,7 @@ export function AccessoryVisual({
     <HardwareFigure
       visual={resolveAccessoryVisual(part)}
       compact={compact}
-      className={compact ? "" : "accessory-photo"}
+      className={compact ? "" : "accessory-visual"}
     />
   );
 }

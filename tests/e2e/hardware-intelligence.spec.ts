@@ -3,17 +3,25 @@ import axe from "axe-core";
 
 test.use({ serviceWorkers: "block" });
 
-test("shows exact and reference photos, source credits and board evidence", async ({
+test("shows original 3D product illustrations and keeps board evidence visible", async ({
   page,
 }) => {
-  await page.goto("/catalog/opendb-7564da71-725e-4a56-9d79-d80377b7a92f");
-  const image = page.getByRole("img", { name: /AMD Ryzen 5 5600G processor/ });
-  await expect(image).toHaveAttribute("width", "719");
+  const ryzen = "opendb-7564da71-725e-4a56-9d79-d80377b7a92f";
+  await page.goto(`/catalog/${ryzen}`);
+  const image = page.getByRole("img", {
+    name: "3D illustration of AMD Ryzen 5 5600G",
+  });
+  await expect(
+    page.getByText("3D illustration", { exact: true }),
+  ).toBeVisible();
   await expect
     .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
-    .toBeGreaterThan(0);
-  await expect(page.getByText(/FritzchensFritz.*CC0-1.0/)).toBeVisible();
-  await page.route("**/hardware-images/ryzen-5-5600g.webp", (route) =>
+    .toBe(540);
+  await expect(page.getByRole("link", { name: "Photo credits" })).toHaveCount(
+    0,
+  );
+
+  await page.route(`**/hardware-images/rendered-${ryzen}.webp`, (route) =>
     route.abort(),
   );
   await page.reload();
@@ -23,13 +31,7 @@ test("shows exact and reference photos, source credits and board evidence", asyn
   await expect(image).toHaveCount(0);
   await page.goto("/catalog/opendb-eb69638a-40e5-4e10-b550-e6780e11ec32");
   await expect(
-    page.getByRole("img", { name: /^Reference photo of .*motherboard$/ }),
-  ).toBeVisible();
-  await expect(
-    page.getByText("Reference photo", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByText(/Example shown for this hardware type/),
+    page.getByRole("img", { name: /^3D illustration of / }),
   ).toBeVisible();
   await page.getByText("Reviewed sources and scope", { exact: true }).click();
   await expect(page.getByText(/Minimum BIOS P1.80/)).toBeVisible();
@@ -45,12 +47,6 @@ test("identifies a generated illustration and falls back if its asset fails", as
   await expect(
     page.getByText("AI illustration", { exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "Manufacturer specifications" }),
-  ).toHaveAttribute(
-    "href",
-    "https://www.noctua.at/en/products/nh-d15-chromax-black/specifications",
-  );
   await expect
     .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBe(720);
@@ -81,22 +77,21 @@ test("plans a real accessory on mobile and separates unpriced from already-owned
       exact: true,
     }),
   });
-  const photos = page.getByRole("img", { name: /^Reference photo of / });
-  await expect(photos).toHaveCount(10);
-  for (const photo of await photos.all()) {
-    await photo.scrollIntoViewIfNeeded();
+  const images = page.getByRole("img", { name: /^3D illustration of / });
+  await expect(images).toHaveCount(10);
+  for (const image of await images.all()) {
+    await image.scrollIntoViewIfNeeded();
     await expect
-      .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
-      .toBeGreaterThan(0);
+      .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBe(540);
   }
-  await page.getByRole("link", { name: "Photo credits" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Catalog Photo Credits" }),
-  ).toBeVisible();
-  await expect(
-    page.getByText("Photograph by Evan-Amos", { exact: false }).first(),
-  ).toBeVisible();
-  await page.goBack();
+  const sources = await images.evaluateAll((items) =>
+    items.map((item) => item.getAttribute("src")),
+  );
+  expect(new Set(sources).size).toBe(10);
+  await expect(page.getByRole("link", { name: "Photo credits" })).toHaveCount(
+    0,
+  );
   await fan.getByRole("button", { name: "Add accessory" }).click();
   await expect(fan.getByRole("status")).toHaveText(
     "Added to the current draft.",
@@ -143,13 +138,13 @@ test("plans a real accessory on mobile and separates unpriced from already-owned
   }
 });
 
-test("serves the relocated hardware photos and app icon through legacy URLs", async ({
+test("redirects legacy photo URLs to original illustrations and preserves the app icon alias", async ({
   request,
 }) => {
   for (const [legacy, current] of [
     [
       "/catalog-data/images/ryzen-5-5600g.webp",
-      "/hardware-images/ryzen-5-5600g.webp",
+      "/hardware-images/rendered-opendb-7564da71-725e-4a56-9d79-d80377b7a92f.webp",
     ],
     ["/icon.svg", "/icons/rigpilot.svg"],
   ]) {

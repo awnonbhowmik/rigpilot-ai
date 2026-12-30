@@ -23,7 +23,7 @@ test("opens a credential-free shopping plan from the exact builder draft", async
   await expect(page.getByText("Loading private workspace…")).toHaveCount(0);
   const selected = page.getByRole("article", { name: "AMD Ryzen 5 7600" });
   await expect(
-    selected.getByRole("img", { name: /AMD Ryzen 5 7600 processor/ }),
+    selected.getByRole("img", { name: "3D illustration of AMD Ryzen 5 7600" }),
   ).toBeVisible();
   await expect(selected.getByText("Selected but unpriced")).toBeVisible();
   await expect(page.getByText("Not selected", { exact: true })).toHaveCount(7);

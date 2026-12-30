@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Added an installable offline planner using the same local draft, requirements and compatibility rules.
-- Added licensed catalog photos, labeled reference images, original hardware figures, and visual fallbacks across planning and owner views.
+- Published distinct original illustrations for each bundled component variant and accessory, with labeled AI and 3D assets and local visual fallbacks.
 
 - Organized feature modules, domain styles, database declarations, and administrative commands. Established a shared hardware visual resolver and retained the existing photo licenses and URLs.
 

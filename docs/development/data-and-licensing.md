@@ -7,21 +7,29 @@
 | `public/catalog-data/optimizer.json`          | Reviewed 131-part bounded optimizer seed.                                                  |
 | `public/catalog-data/sample.json`             | Original 24-part catalog sample and optimizer recovery pool.                               |
 | `data/compatibility`                          | Versioned rules evidence and exact manufacturer facts, separate from OpenDB.               |
-| `data/hardware`                               | Accessory models, planning cohorts and exact reviewed-photo metadata.                      |
+| `data/hardware`                               | Accessory models, planning cohorts, generated visual IDs and visual provenance.            |
 | `data/benchmarks` and `public/benchmark-data` | Pinned benchmark source metadata and published CC0 aggregates.                             |
 
 The source-to-snapshot pipeline uses `npm run catalog:dry-run` with a pinned checkout, an approved selection in `data/catalog`, and an optional `--snapshot` output. Distribute the [notice](../../public/catalog-data/UPSTREAM-NOTICE.md) and [CC BY-NC-SA 4.0 license](../../public/catalog-data/LICENSE.txt) with the normalized OpenDB data. A commissioned or full catalog import is an administrative operation. See the [catalog guide](../architecture/hardware-catalog.md).
 
-Product photographs have their own license and exact hardware IDs. Each [manifest entry](../../data/hardware/images-v1.json) records creator, source, license, dimensions and alternative text. The local originals and 96 px thumbnails are under [hardware-images](../../public/hardware-images/). Review permissions per photo before redistribution. Legacy photo URLs redirect to the new local files, and existing stored asset paths remain valid.
-
 The public benchmark archive tracks test protocol and hardware variant. Treat user measurements and saved workspace records as private and owner-scoped. Source provenance never replaces compatibility checks.
 
-## Visual coverage and imports
+## Catalog illustrations
 
-The visual resolver selects an exact reviewed product image first. A reviewed AI illustration can cover a specific model between the exact and reference photo tiers. The catalog labels generated illustrations and links to the manufacturer specifications used to create them. Original SVG figures cover every supported component and accessory and act as the fallback for a missing or broken image. Demo items use labeled demo illustrations. The credit page links every redistributed photo to its creator, source and license.
+The catalog publishes original images for the bundled component variants and accessories. Each image is matched to a catalog ID. The site labels the images as 3D or AI illustrations. Use technical specifications and reviewed evidence for fit, clearance, connectors and purchasing decisions. Original SVG figures cover database-only parts, user-entered parts, demo fixtures, and failed image loads.
 
-Store exact product images and thumbnails in `public/hardware-images`. The exact and reference manifests live separately in `data/hardware`. Keep each exact identity, observed model evidence, creator credit, rights, review date, dimensions, descriptive alternative text, and adaptation record. Administratively approved manufacturer renders and owner-provided imagery can use the same manifest when their rights permit public distribution. Private uploads are outside this workflow.
+Most illustrations are generated locally in Blender from the hardware kind, available dimensions, model and published attributes in the bundled catalog. The generator uses simplified geometry. The [AI manifest](../../data/hardware/generated-visuals-v1.json) records the small set of ImageGen assets with their model IDs, prompts, and product information sources. The rendering process uses no third-party photos. OpenDB data retains its existing attribution and license.
 
-Record each AI illustration in the [generated visual manifest](../../data/hardware/generated-visuals-v1.json) with its exact catalog ID, manufacturer source, generator, prompt, review date, and local asset paths. Base the illustration on published product characteristics, using an original composition. Review the visible characteristics before adding the asset. Use validated specifications and evidence for fit, connectors, clearances, and other compatibility decisions.
+### Refresh the render set
 
-For an approved local photo, run `npm run assets:import-photo -- /path/to/reviewed-imports.json`. Each entry supplies `id`, `name` for the output slug, `input` for a local file, `alt`, `source`, `sourceTitle`, `license`, `credit`, and `reviewedAt`. A reviewed crop can provide `left`, `top`, `width`, and `height`. An optional `origin` classifies a manufacturer render or owner-provided image. The importer produces a WebP up to 720 px and a thumbnail up to 96 px. Run `npm run audit:images` to verify identity, files and complete visual coverage. Add `-- --missing` for the exact-photo backlog.
+From the repository root, use Blender 4.5 LTS to render the merged component and accessory input. Use Node and npm from the project's toolchain to package the WebP images.
+
+```bash
+jq -s 'add' public/catalog-data/discovery.json data/hardware/accessories-v1.json > /tmp/rigpilot-render-input.json
+blender --background --factory-startup --threads 4 --python-exit-code 1 \
+  --python scripts/assets/hardware/render.py -- /tmp/rigpilot-render-input.json /tmp/rigpilot-renders
+npm run assets:pack-renders -- /tmp/rigpilot-renders
+npm run audit:images
+```
+
+Use a fresh output directory for a full refresh. To split the render across workers, pass `--shard` with a zero-based worker index and `--shards` with the total worker count. The audit checks the existence, dimensions, coverage and byte uniqueness of the full-size images and thumbnails. Add `-- --missing` to print uncovered bundled model IDs.
