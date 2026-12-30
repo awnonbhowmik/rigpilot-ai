@@ -8,7 +8,7 @@ On December 30, 2026 UTC, Netlify reported production deploy `6b347db3f063740582
 
 The production public workflows responded over HTTPS. Settings stated that owner sign-in was disabled. Anonymous requests to the private workspace, owner settings, AI settings and private performance APIs returned 401 with `private, no-store`. The session route returned 404 with `private, no-store`. Public catalog candidates returned 200 with `private, no-store`. The manifest and offline shell returned 200. A nonexistent route returned 404.
 
-Netlify served the static offline shell and service worker without the intended CSP on the observed revision. The release branch adds explicit Netlify headers for both. Verify those headers on the preview and again on production after any approved release. Account plans, private deploy logs and production service credentials were outside this verification. [Netlify static header behavior](https://docs.netlify.com/manage/routing/headers/)
+Netlify served the static offline shell and service worker without the intended CSP on the observed revision. The release branch adds explicit Netlify headers for both. The initial PR #19 preview at `d30971e` returned the intended CSP on both files and `no-store` on the worker. Recheck the headers on production after any approved release. [Deploy preview](https://deploy-preview-19--rigpilot-ai.netlify.app) Account plans, private deploy logs and production service credentials were outside this verification. [Netlify static header behavior](https://docs.netlify.com/manage/routing/headers/)
 
 ## Release gates
 

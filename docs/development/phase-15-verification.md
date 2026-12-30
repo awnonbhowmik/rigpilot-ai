@@ -17,7 +17,7 @@ The five-display topology remains unresolved without evidence for the selected m
 ## Validation and page measurements
 
 - Node 24 and npm 11 passed Prettier, ESLint, strict TypeScript, 155 unit and integration tests, both data audits, and the production Turbopack build.
-- Chromium passed 34 public scenarios, including automated accessibility checks. The three signed-in scenarios passed with disposable PostgreSQL and synthetic sessions. The Vitest runner uses four concurrent workers with the original test deadlines.
+- Chromium passed 34 public scenarios, including automated accessibility checks. The three signed-in scenarios passed with disposable PostgreSQL and synthetic sessions. The Vitest runner uses two concurrent workers to limit contention between embedded PostgreSQL fixtures. The existing test deadlines and assertions still apply.
 - A native PostgreSQL 18.7 dump and restore recovered all six migration journal entries and one synthetic owner record into a separate database. The restored journal and both restricted-role audits passed.
 - The offline test verified cache isolation and planning with the network disabled. A separate local Chromium run applied a waiting worker update, retired the previous public cache and reopened the saved anonymous draft offline.
 - The committed npm lockfile advisory audit returned zero findings. No live provider requests were made.
