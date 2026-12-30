@@ -26,6 +26,10 @@ const figures = (await readdir("public/hardware-images/figures"))
   .filter((name) => name.endsWith(".svg"))
   .sort()
   .map((name) => `/hardware-images/figures/${name}`);
+const images = (await readdir("public/hardware-images"))
+  .filter((name) => name.endsWith(".webp"))
+  .sort()
+  .map((name) => `/hardware-images/${name}`);
 const digest = createHash("sha256");
 for (const path of [
   "src/features/offline/service-worker.js",
@@ -38,12 +42,16 @@ for (const path of [
   "public/catalog-data/discovery.json",
   "public/catalog-data/LICENSE.txt",
   "public/catalog-data/UPSTREAM-NOTICE.md",
+  "data/hardware/exact-visuals-v1.json",
   "data/hardware/rendered-visuals-v1.json",
   "data/hardware/generated-visuals-v1.json",
   "scripts/assets/illustrations.mjs",
 ])
   digest.update(await readFile(path));
-for (const path of figures) digest.update(await readFile("public" + path));
+for (const path of [...figures, ...images]) {
+  digest.update(path);
+  digest.update(await readFile("public" + path));
+}
 
 await build({
   ...shared,

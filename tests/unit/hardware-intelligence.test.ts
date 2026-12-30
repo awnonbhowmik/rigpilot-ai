@@ -84,7 +84,7 @@ it("validates reviewed sources, stable hardware IDs and complementary cohort mem
   );
 });
 
-it("assigns a distinct original visual to every listed variant and accessory", () => {
+it("assigns a distinct catalog visual to every listed variant and accessory", () => {
   const visuals = [
     ...groupVariants(curatedParts)
       .flat()
@@ -93,7 +93,7 @@ it("assigns a distinct original visual to every listed variant and accessory", (
   ];
   const paths = new Set<string>();
   for (const visual of visuals) {
-    expect(visual.image).toBeDefined();
+    expect(visual.images.length).toBeGreaterThan(0);
     expect(existsSync("public" + visual.figure.path)).toBe(true);
     for (const image of [
       displayHardwareVisual(visual),
@@ -105,6 +105,23 @@ it("assigns a distinct original visual to every listed variant and accessory", (
     }
   }
   expect(paths.size).toBe(visuals.length * 2);
+  const cpu = part("7564da71");
+  const photo = resolveHardwareVisual(cpu.kind, cpu);
+  expect(displayHardwareVisual(photo)).toMatchObject({
+    scope: "photograph",
+    path: "/hardware-images/ryzen-5-5600g.webp",
+    attribution: {
+      license: "CC0-1.0",
+      credit: expect.stringContaining("FritzchensFritz"),
+    },
+  });
+  expect(
+    displayHardwareVisual(
+      photo,
+      false,
+      new Set(["/hardware-images/ryzen-5-5600g.webp"]),
+    ),
+  ).toMatchObject({ scope: "illustration", attribution: undefined });
   const cooler = part("47be70e3");
   expect(
     displayHardwareVisual(resolveHardwareVisual(cooler.kind, cooler), true),
@@ -127,13 +144,13 @@ it("provides specific original figures for database-only, custom and demo hardwa
     ...cpu,
     source: { ...cpu.source, mode: "user" },
   });
-  expect(custom.image).toBeUndefined();
+  expect(custom.images).toEqual([]);
   expect(existsSync("public" + custom.figure.path)).toBe(true);
   const demo = resolveHardwareVisual("cpu", {
     ...cpu,
     source: { ...cpu.source, mode: "demonstration" },
   });
-  expect(demo).toMatchObject({ demonstration: true, image: undefined });
+  expect(demo).toMatchObject({ demonstration: true, images: [] });
   expect(resolveAccessoryVisual().figure.path).toMatch(/\/accessory\.svg$/);
 });
 

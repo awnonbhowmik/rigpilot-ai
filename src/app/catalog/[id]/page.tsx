@@ -115,7 +115,7 @@ export default async function PartDetails({
         <ArrowLeft size={16} /> Back to catalog
       </Link>
       <div className="product-detail-hero">
-        <PartVisual kind={part.kind} part={part} />
+        <PartVisual kind={part.kind} part={part} showCredit />
         <header>
           <p className="hardware-product-brand">
             {part.manufacturer ?? categoryLabels[part.kind]}{" "}

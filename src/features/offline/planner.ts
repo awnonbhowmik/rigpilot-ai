@@ -82,25 +82,43 @@ function renderDraft() {
     ...draft.map(({ part, locked, quantity }) => {
       const row = document.createElement("li");
       const visual = resolveHardwareVisual(part.kind, part);
-      const image = displayHardwareVisual(visual, true);
+      const unavailable = new Set<string>();
       const img = document.createElement("img");
-      img.src = image.path;
-      img.alt = image.alt;
       img.width = 48;
       img.height = 32;
       img.loading = "lazy";
       const label = document.createElement("small");
-      if (!image.fallback)
-        img.addEventListener(
-          "error",
-          () => {
-            const fallback = displayHardwareVisual(visual, true, image.path);
-            img.src = fallback.path;
-            img.alt = fallback.alt;
-            label.remove();
-          },
-          { once: true },
-        );
+      const refreshImage = () => {
+        const image = displayHardwareVisual(visual, true, unavailable);
+        img.src = image.path;
+        img.alt = image.alt;
+        label.hidden = image.fallback;
+        label.textContent = `· ${image.label}`;
+        const attribution = image.attribution;
+        if (attribution) {
+          const source = document.createElement("a");
+          source.href = attribution.source;
+          source.textContent = attribution.credit;
+          source.title = attribution.sourceTitle;
+          const license = document.createElement("a");
+          license.href = attribution.licenseUrl;
+          license.textContent = attribution.license;
+          label.append(
+            " · ",
+            source,
+            " · ",
+            license,
+            ` · ${attribution.adaptation}`,
+          );
+        }
+      };
+      img.addEventListener("error", () => {
+        const image = displayHardwareVisual(visual, true, unavailable);
+        if (image.fallback) return;
+        unavailable.add(image.path);
+        refreshImage();
+      });
+      refreshImage();
       const action = document.createElement("button");
       action.type = "button";
       action.textContent = locked ? "Unlock" : "Remove";
@@ -112,15 +130,10 @@ function renderDraft() {
         img,
         ` ${quantity} × ${part.name}${locked ? " · Locked" : ""}`,
         " ",
+        label,
+        " ",
         action,
       );
-      if (
-        image.scope === "ai-illustration" ||
-        image.scope === "product-illustration"
-      ) {
-        label.textContent = `· ${image.label}`;
-        action.before(label, " ");
-      }
       return row;
     }),
   );

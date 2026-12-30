@@ -17,5 +17,6 @@
 | 13    | Smart shopping and hosted validation          | Build-connected shopping, acquisition progress, purchased and assigned hardware protection, target prices, alternatives, reviewed photo expansion and production activation checks. |
 | 13.5  | Repository consolidation                      | Establish feature boundaries, split styles and database declarations, and verify the behavior-preserving changes.                                                                   |
 | 14    | Visual catalog and progressive web app        | Recognizable figures, reviewed product photos, and an installable planner with a bounded public offline cache.                                                                      |
+| 15    | Final production and 1.0 readiness            | Exact-image licensing and coverage, workflow acceptance, production and cache verification, and a checked release candidate. Hosted owner and retailer gates precede stable 1.0.    |
 
 Authentication and usage controls are rollout gates for live calls and private data in earlier phases. The [release readiness checklist](production/readiness.md) tracks implementation verification and the remaining owner activation steps.

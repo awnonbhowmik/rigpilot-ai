@@ -4,3 +4,17 @@
 
 [build.environment]
   NODE_VERSION = "24"
+
+# Netlify serves these public files directly instead of routing them through Next.js.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; connect-src 'self'"
+    X-Content-Type-Options = "nosniff"
+
+[[headers]]
+  for = "/offline/index.html"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+    X-Content-Type-Options = "nosniff"

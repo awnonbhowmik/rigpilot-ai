@@ -28,7 +28,7 @@ The benchmark importer reprocessed the pinned CC0 archive with Ubuntu 22.04 as a
 
 ## Catalog illustrations
 
-The bundled catalog assigns an original WebP illustration and a 96 px thumbnail to each of the 634 selectable component variants and 10 accessories. The listing swaps its image when a shopper chooses a different variant. Catalog imagery is labeled as a 3D or AI illustration. Specifications, compatibility and checked offers use the selected hardware ID and reviewed data. [Image generation and coverage audit](../development/data-and-licensing.md#catalog-illustrations)
+The bundled catalog assigns a reviewed photo or original WebP illustration and a 96 px thumbnail to each of the 634 selectable component variants and 10 accessories. The listing swaps its image when a shopper chooses a different variant. Catalog imagery is labeled by source type. Specifications, compatibility and checked offers use the selected hardware ID and reviewed data. [Image generation and coverage audit](../development/data-and-licensing.md#catalog-images)
 
 ```sh
 node --import tsx scripts/assets/audit-images.mts --missing

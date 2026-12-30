@@ -16,7 +16,7 @@ test("interprets the Ubuntu workstation and applies five simultaneous displays l
   await page.getByRole("button", { name: "Interpret Requirements" }).click();
   const review = page.getByRole("heading", { name: "Review build brief" });
   await expect(review).toBeVisible();
-  await expect(page.getByText("$800.00 maximum")).toBeVisible();
+  await expect(page.getByText("Under $800.00")).toBeVisible();
   await expect(
     page.getByRole("region", { name: "RAM", exact: true }).locator("input"),
   ).toHaveValue("64");

@@ -11,16 +11,18 @@ import discovery from "../../public/catalog-data/discovery.json";
 
 afterEach(cleanup);
 
-it("uses the category illustration when a 3D product illustration fails to load", () => {
+it("uses the category illustration when a product photo fails to load", () => {
   const part = componentSchema.parse(discovery[0]);
   render(<PartVisual kind={part.kind} part={part} />);
   const image = screen.getByRole("img", {
-    name: "3D illustration of AMD Ryzen 5 7600",
+    name: /^Exact product photo of AMD Ryzen 5 7600 processor/,
   });
   expect(image).toHaveAttribute("loading", "lazy");
   fireEvent.error(image);
   expect(
-    screen.queryByRole("img", { name: "3D illustration of AMD Ryzen 5 7600" }),
+    screen.queryByRole("img", {
+      name: /^Exact product photo of AMD Ryzen 5 7600 processor/,
+    }),
   ).not.toBeInTheDocument();
   expect(
     screen.getByRole("img", { name: "Illustration of processor package" }),

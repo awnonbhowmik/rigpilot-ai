@@ -70,12 +70,29 @@ test("presents graphics selection with mobile sorting, fit and unknown price in 
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/catalog/category/graphics-cards?pick=add");
+  let releaseScripts!: () => void;
+  const scriptsReady = new Promise<void>((resolve) => {
+    releaseScripts = resolve;
+  });
+  await page.route("**/_next/static/chunks/**/*.js", async (route) => {
+    await scriptsReady;
+    await route.continue();
+  });
+  const sort = page.getByRole("combobox", {
+    name: "Sort this page",
+    exact: true,
+  });
+  try {
+    await page.goto("/catalog/category/graphics-cards?pick=add", {
+      waitUntil: "commit",
+    });
+    await expect(sort).toBeDisabled();
+  } finally {
+    releaseScripts();
+  }
   const table = page.getByRole("table", { name: "Graphics card selection" });
   await expect(table).toBeVisible();
-  await page
-    .getByRole("combobox", { name: "Sort this page", exact: true })
-    .selectOption("Board power|desc");
+  await sort.selectOption("Board power|desc");
   await expect(
     table.getByRole("columnheader", { name: /Board power/ }),
   ).toHaveAttribute("aria-sort", "descending");

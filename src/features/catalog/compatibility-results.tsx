@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -43,6 +43,8 @@ import { ComparePart, CompareTray } from "./compare-selection";
 import { BuildSummary } from "./build-summary";
 import { CatalogPrice, catalogPrice } from "./catalog-price";
 import { VariantSelect } from "./variant-select";
+
+const subscribeToHydration = () => () => {};
 
 function Fit({ candidate }: { candidate?: CandidateResult }) {
   if (!candidate) return <span className="muted">Fit unchecked</span>;
@@ -94,6 +96,11 @@ export function CompatibilityResults({
   const [viewedAt] = useState(Date.now);
   const [filter, setFilter] = useState<CompatibilityFilter>("all");
   const [selected, setSelected] = useState<Record<string, string>>({});
+  const hydrated = useSyncExternalStore(
+    subscribeToHydration,
+    () => true,
+    () => false,
+  );
   const [sorting, setSorting] = useState<{
     column: string;
     descending: boolean;
@@ -186,6 +193,7 @@ export function CompatibilityResults({
         <button
           type="button"
           aria-label={`Sort this page by ${column}`}
+          disabled={!hydrated}
           onClick={() =>
             setSorting({
               column,
@@ -385,6 +393,7 @@ export function CompatibilityResults({
           <label className="picker-mobile-sort">
             Sort this page
             <select
+              disabled={!hydrated}
               value={
                 sorting
                   ? `${sorting.column}|${sorting.descending ? "desc" : "asc"}`
@@ -421,6 +430,7 @@ export function CompatibilityResults({
             <label>
               Known delivered prices on this page
               <select
+                disabled={!hydrated}
                 value={
                   sorting?.column === "Price"
                     ? sorting.descending
