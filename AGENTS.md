@@ -16,6 +16,8 @@
 - Interpret requirements locally by default. Keep optional inference advisory and owner-authorized, with explicit privacy review, persistent quota reservation, and provider terms checks before cloud activation.
 - Test runtime database grants and recovery with disposable databases. Treat production deployment, authenticated use, and live provider activation as separate verification milestones. Keep release tags and production changes subject to explicit owner authorization.
 
+- Keep offline caching on a versioned, bounded allowlist of public assets. Keep authenticated documents, private APIs, owner records and retailer responses outside the cache.
+
 ## Catalog, evidence and licensing
 
 - Verify data licenses and provider terms before importing, storing, caching or displaying data. Avoid credential requests on unauthorized surfaces.

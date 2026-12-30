@@ -15,3 +15,11 @@ The source-to-snapshot pipeline uses `npm run catalog:dry-run` with a pinned che
 Product photographs have their own license and exact hardware IDs. Each [manifest entry](../../data/hardware/images-v1.json) records creator, source, license, dimensions and alternative text. The local originals and 96 px thumbnails are under [hardware-images](../../public/hardware-images/). Review permissions per photo before redistribution. Legacy photo URLs redirect to the new local files, and existing stored asset paths remain valid.
 
 The public benchmark archive tracks test protocol and hardware variant. Treat user measurements and saved workspace records as private and owner-scoped. Source provenance never replaces compatibility checks.
+
+## Visual coverage and imports
+
+The visual resolver selects an exact reviewed product image first. Where a licensed photo of the exact product is unavailable, it can show a labeled reference photo of the same hardware type. Original SVG figures cover every supported component and accessory and act as the fallback for a missing or broken photo. Demo items use labeled demo illustrations. The credit page links every redistributed photo to its creator, source and license.
+
+Store exact product images and thumbnails in `public/hardware-images`. The exact and reference manifests live separately in `data/hardware`. Keep each exact identity, observed model evidence, creator credit, rights, review date, dimensions, descriptive alternative text, and adaptation record. Administratively approved manufacturer renders and owner-provided imagery can use the same manifest when their rights permit public distribution. Private uploads are outside this workflow.
+
+For an approved local photo, run `npm run assets:import-photo -- /path/to/reviewed-imports.json`. Each entry supplies `id`, `name` for the output slug, `input` for a local file, `alt`, `source`, `sourceTitle`, `license`, `credit`, and `reviewedAt`. A reviewed crop can provide `left`, `top`, `width`, and `height`. An optional `origin` classifies a manufacturer render or owner-provided image. The importer produces a WebP up to 720 px and a thumbnail up to 96 px. Run `npm run audit:images` to verify identity, files and complete visual coverage. Add `-- --missing` for the exact-photo backlog.

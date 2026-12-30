@@ -13,6 +13,7 @@ RigPilot AI helps you plan a PC build around your workload and budget. Choose ha
 - **Plan around a workload.** Describe what the PC needs to do in AI Builder, review the interpreted requirements, and compare configurations with the browser-local Build Optimizer.
 - **See what remains to buy.** Shopping Plan separates required, owned, and purchased quantities. It keeps unconfirmed shipping, tax, availability, and pricing visible.
 - **Evaluate upgrades.** Explore benchmarks by workload and test protocol, and compare estimated energy and ownership costs.
+- **Plan offline.** Install the app in a supported browser and keep editing your local draft with downloaded public data. [Offline planning](docs/architecture/offline-planning.md)
 
 The public workspace works without an account and keeps build drafts in the browser. An optionally configured owner workspace adds saved builds, inventory, purchase records, price watches, and approved retailer searches. [Production and owner setup](docs/production/README.md)
 
