@@ -1,5 +1,6 @@
 "use client";
 
+import { PartVisual } from "@/features/catalog/part-visual";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -102,6 +103,9 @@ export function UpgradeWorkspace({ owner }: { owner: boolean }) {
   const rightGpu = draft.find(({ part }) => part.kind === "gpu")?.part;
   const reused = draft.filter(({ part }) =>
     baselineDraft.some(({ part: old }) => old.id === part.id),
+  );
+  const newParts = draft.filter(
+    ({ part }) => !reused.some((item) => item.part.id === part.id),
   );
   const proposed =
     comparison && state.tracking && !replacement
@@ -389,20 +393,35 @@ export function UpgradeWorkspace({ owner }: { owner: boolean }) {
           <div>
             <dt>Reused parts</dt>
             <dd>
-              {reused.map(({ part }) => part.name).join(", ") ||
-                "None confirmed"}
+              {reused.length ? (
+                <ul className="hardware-mini-list">
+                  {reused.map(({ part }) => (
+                    <li className="hardware-inline" key={part.id}>
+                      <PartVisual kind={part.kind} part={part} compact />
+                      <span>{part.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                "None confirmed"
+              )}
             </dd>
           </div>
           <div>
             <dt>New or replacement parts</dt>
             <dd>
-              {draft
-                .filter(
-                  ({ part }) =>
-                    !reused.some((item) => item.part.id === part.id),
-                )
-                .map(({ part }) => part.name)
-                .join(", ") || "None selected"}
+              {newParts.length ? (
+                <ul className="hardware-mini-list">
+                  {newParts.map(({ part }) => (
+                    <li className="hardware-inline" key={part.id}>
+                      <PartVisual kind={part.kind} part={part} compact />
+                      <span>{part.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                "None selected"
+              )}
             </dd>
           </div>
         </dl>

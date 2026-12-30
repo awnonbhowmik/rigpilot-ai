@@ -14,6 +14,8 @@ export default defineConfig([
     "playwright-report/**",
     "test-results/**",
     "next-env.d.ts",
+    "public/sw.js",
+    "public/offline/*.js",
   ]),
   javascript.configs.recommended,
   ...typescript.configs.recommended,

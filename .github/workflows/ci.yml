@@ -31,6 +31,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run audit:images
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test tests/e2e/production-readiness.spec.ts tests/e2e/optimizer.spec.ts tests/e2e/catalog-modernization.spec.ts tests/e2e/hardware-intelligence.spec.ts tests/e2e/streamlined-builder.spec.ts tests/e2e/shopping-workspace.spec.ts --workers=2
+      - run: npx playwright test tests/e2e/production-readiness.spec.ts tests/e2e/optimizer.spec.ts tests/e2e/catalog-modernization.spec.ts tests/e2e/hardware-intelligence.spec.ts tests/e2e/streamlined-builder.spec.ts tests/e2e/shopping-workspace.spec.ts tests/e2e/offline-planner.spec.ts --workers=2

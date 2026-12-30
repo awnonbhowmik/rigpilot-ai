@@ -3,6 +3,8 @@ import { componentSchema } from "@/schemas/domain";
 import type { Component } from "@/types/domain";
 import { componentKinds } from "./categories";
 
+export const browserDraftStorageKey = "rigpilot-manual-build-v1";
+
 const draftEntry = z.object({
   part: componentSchema,
   quantity: z.int().min(1).max(16),

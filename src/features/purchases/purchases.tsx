@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordedHardwareVisual } from "@/features/owner/recorded-hardware-visual";
 import { useState, type FormEvent } from "react";
 import { usePrivateBuild } from "../owner/session";
 import { Button } from "@/components/ui/button";
@@ -249,7 +250,10 @@ export function PurchaseWorkspace({ initial }: { initial?: Component }) {
               );
               return (
                 <Card key={item.id} className="feature-card">
-                  <h2>{hardwareName(data.hardware)}</h2>
+                  <div className="hardware-inline">
+                    <RecordedHardwareVisual hardware={data.hardware} />
+                    <h2>{hardwareName(data.hardware)}</h2>
+                  </div>
                   <p>
                     {item.paymentStatus} · {data.purchasedOn} ·{" "}
                     {data.retailerId}

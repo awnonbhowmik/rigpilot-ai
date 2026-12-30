@@ -144,7 +144,7 @@ export async function CatalogPageView({
   const provider = catalogFor(query.source);
   const demo = provider.id === "demo";
   const [response, owner, groups, benchmarkIds] = await Promise.all([
-    provider.browse(query).catch(() => null),
+    provider.browse({ ...query, grouped: !demo }).catch(() => null),
     demo ? false : getOwner().then(Boolean),
     demo
       ? []
@@ -242,10 +242,17 @@ export async function CatalogPageView({
                 <span role="status">
                   {response.total !== undefined
                     ? `${response.total.toLocaleString()} products`
-                    : `${response.items.length} products on this page`}
+                    : `${response.items.length} listings on this page`}
                   {response.fallback ? " · Curated catalog fallback" : ""}
                 </span>
               )}
+              {response?.listingTotal !== undefined &&
+                response.listingTotal !== response.total && (
+                  <span className="hardware-listing-count">
+                    {" "}
+                    · {response.listingTotal.toLocaleString()} listings
+                  </span>
+                )}
             </div>
             <div className="hardware-view" aria-label="Result layout">
               <Link
@@ -277,6 +284,7 @@ export async function CatalogPageView({
             <>
               <CompatibilityResults
                 items={response.items}
+                variants={response.variants}
                 demo={demo}
                 owner={owner}
                 query={query}
@@ -334,6 +342,11 @@ export async function CatalogPageView({
           </Link>
         )}
         {!demo && <CatalogAttribution />}
+        {!demo && (
+          <Link className="section-link" href="/catalog/photo-credits">
+            Photo credits
+          </Link>
+        )}
         <Link
           className="section-link"
           href={catalogURL({ source: demo ? "hardware" : "demo" })}

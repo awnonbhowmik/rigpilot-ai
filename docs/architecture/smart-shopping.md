@@ -26,14 +26,16 @@ A candidate arrangement is four screens on the dedicated GPU and the Wacom One 1
 
 The benchmark importer reprocessed the pinned CC0 archive with Ubuntu 22.04 as a separate cohort. It added one rendering aggregate and retained 19 catalog identities across 31 aggregates. Blender results describe rendering under the recorded protocol. Java compilation, Python development and CUDA require their own measurements. The existing private Benchmark Explorer accepts owner measurements for those test protocols.
 
-## Exact photographs
+## Catalog photographs
 
-Eight of 634 primary products have licensed photographs. Five are new in Phase 13. They show the exact model markings of the Intel Core i5-12400F, i7-12700K and i7-13700K, and AMD Ryzen 5 8500G and Ryzen 9 5900X. The 8500G image is a crop from a licensed real video frame. Every released photo has exact catalog identity, credit, source, license, display dimensions and descriptive alt text. These files are stored locally as WebP, with separate 96 px thumbnails. The source page and linked license give credit and record the adaptation on the product page. CC BY-SA derivatives retain the original photo license. The approved images and thumbnails total 640,098 bytes. The other 626 primary components and the accessories use category artwork. [12400F photo](https://commons.wikimedia.org/wiki/File:Intel%40intel7%2810nmESF%29%40AlderLake%40ADL-S%286P%2B0E%29%40i5-12400F%40SRL5Z_DSCx01%40VIS_%2852402436460%29.jpg) · [12700K photo](https://commons.wikimedia.org/wiki/File:Intel_CPU_Core_i7_12700K_Alder_Lake_top.jpg) · [13700K photo](https://commons.wikimedia.org/wiki/File:Intel_Core_i7_13700K.jpg) · [8500G source frame](https://commons.wikimedia.org/wiki/File:Video_zu_den_AMD_Ryzen_8000-CPUs_%28%D0%9C%D0%BE%D0%B9_%D0%9A%D0%BE%D0%BC%D0%BF%D1%8C%D1%8E%D1%82%D0%B5%D1%80%29_07.png) · [5900X photo](https://commons.wikimedia.org/wiki/File:AMD_Ryzen_9_5900X_by_BugWarp_01.jpg)
+All 551 primary listings cover their 634 exact variants, and all 10 accessory listings have photos. The [image audit](../development/data-and-licensing.md#visual-coverage-and-imports) reports exact-model and reference-photo counts separately. Other listings display a labeled reference photo selected by hardware type. Selection follows recorded properties such as DIMM generation, motherboard size, storage interface, or cooling method where available. The label stays visible when switching variants. Details and compatibility continue to use the selected model's data.
 
-An image requires a matching model and reviewable redistribution rights. Similar models, unlicensed manufacturer and retailer images, and generated replacements do not enter the manifest. Owners can contribute photos they have permission to release under a supported license. Use this report to see the remaining catalog queue.
+The exact-model and reference manifests live separately under `data/hardware`. Both record the author, source, redistribution terms, and edits. Catalog Photo Credits publishes the attribution for every redistributed image. All photos are served locally as WebP with separate 96 px thumbnails. Share-alike photos and their resized copies use the license linked in the manifest. Demo fixtures retain their category illustrations.
+
+An exact-model photo requires visible or otherwise verified model identity and documented permission to redistribute it. An approved reference photo also requires redistribution rights and identifies the actual hardware depicted. The audit checks local files and reports separate exact and reference coverage. Pass `--missing` to list variants that still need an exact photo. [Ryzen 9 3900X photo](https://commons.wikimedia.org/wiki/File:AMD_Ryzen_9_3900X_-_ISO.jpg)
 
 ```sh
-node --import tsx scripts/assets/audit-images.ts --missing
+node --import tsx scripts/assets/audit-images.mts --missing
 node --import tsx scripts/audits/audit-evidence.ts
 ```
 

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useManualDraft } from "@/features/builder/draft-store";
 import { useCompatibilitySettings } from "@/features/compatibility/compatibility-store";
 import { useCompatibilityReport } from "@/features/compatibility/manual-compatibility";
-import { PartVisual } from "@/features/catalog/part-visual";
+import { AccessoryVisual, PartVisual } from "@/features/catalog/part-visual";
 import { PartPrice, useOwnerPricing } from "@/features/shopping/manual-pricing";
 import {
   PurchaseComparison,
@@ -283,12 +283,10 @@ export function ShoppingWorkspace({ owner }: { owner: boolean }) {
                 aria-label={part.name}
               >
                 <div className="shopping-part">
-                  {component && (
-                    <PartVisual
-                      kind={component.kind}
-                      part={component}
-                      compact
-                    />
+                  {"source" in part ? (
+                    <PartVisual kind={part.kind} part={part} compact />
+                  ) : (
+                    <AccessoryVisual part={part} compact />
                   )}
                   <div>
                     <small>

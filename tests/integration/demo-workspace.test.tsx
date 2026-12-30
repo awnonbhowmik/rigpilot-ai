@@ -13,14 +13,16 @@ afterEach(cleanup);
 
 it("uses the category illustration when a reviewed product image fails to load", () => {
   const part = componentSchema.parse(discovery[0]);
-  const { container } = render(<PartVisual kind={part.kind} part={part} />);
+  render(<PartVisual kind={part.kind} part={part} />);
   const photo = screen.getByRole("img", { name: /AMD Ryzen 5 7600 processor/ });
   expect(photo).toHaveAttribute("loading", "lazy");
   fireEvent.error(photo);
   expect(
     screen.queryByRole("img", { name: /AMD Ryzen 5 7600 processor/ }),
   ).not.toBeInTheDocument();
-  expect(container.querySelector("svg[aria-hidden=true]")).toBeInTheDocument();
+  expect(
+    screen.getByRole("img", { name: "Illustration of processor package" }),
+  ).toHaveAttribute("src", "/hardware-images/figures/cpu.svg");
 });
 
 it("creates a rule-based brief from validated entries", () => {

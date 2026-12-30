@@ -73,3 +73,7 @@ Before expanding, review and approve a bounded set of around 100 desktop compone
 Phase 4 adds optional normalized memory fields and a bounded, reviewed selection workflow. See the [compatibility catalog expansion guide](hardware-compatibility.md#catalog-expansion) for the later targeted 94-record pilot and administrator commands.
 
 Explicit builder pickers use category-specific tables. See [layout, image and picker rules](streamlined-builder.md#component-selection-and-editing).
+
+Real-hardware browsing and builder pickers group supported families before pagination. Processor tiers keep desktop and mobile separate. RAM lines keep the memory generation, form factor and ECC class separate. Storage lines distinguish hard drives from solid-state drives. Selected board and PSU series group only when their names identify a known line. Search and filters still match exact SKUs, and each variant keeps its own specifications, compatibility, offers and image. The default relevance view prefers a pictured SKU within a matching family when one is available. Switching to another SKU shows its approved product photo when available. Otherwise, the listing uses a visibly labeled reference photograph selected from its hardware type and recorded specifications.
+
+The bundled catalog determines the known variant identities for the optional PostgreSQL reader. Products outside that index still appear as individual listings. The catalog reports SKU counts and listing counts separately when both are available.

@@ -11,7 +11,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { SpecList } from "@/features/catalog/spec-list";
 import { HardwareEvidence } from "@/features/catalog/hardware-evidence";
-import { photoLicenseUrl, productImage } from "@/lib/hardware/images";
+import { catalogPhoto } from "@/lib/hardware/catalog-photos";
+import { PhotoCredit } from "@/features/catalog/photo-credit";
 import {
   CatalogAttribution,
   SourceBadge,
@@ -20,7 +21,10 @@ import {
 import { PartVisual } from "@/features/catalog/part-visual";
 import { ComparePart, CompareTray } from "@/features/catalog/compare-selection";
 import { ProductPurchase } from "@/features/catalog/product-purchase";
+import { ProductVariantSelect } from "@/features/catalog/variant-select";
 import { catalogURL } from "@/features/catalog/model/links";
+import { curatedVariants } from "@/features/catalog/model/variant-index";
+import { variantFamily } from "@/features/catalog/model/variants";
 import {
   fold,
   hardwarePlatform,
@@ -73,13 +77,19 @@ export default async function PartDetails({
   const family = productFamily(part);
   const platform = hardwarePlatform(part);
   const real = part.source.mode === "external";
-  const photo = productImage(part);
+  const photo = catalogPhoto(part);
+  const exactVariants = real ? curatedVariants(part.id) : undefined;
+  const variantGroup = exactVariants && variantFamily(part);
+  const variantParams = new URLSearchParams();
+  if (pick) variantParams.set("pick", pick);
+  if (pick === "replace" && replace) variantParams.set("replace", replace);
+  if (previous) variantParams.set("from", previous);
   const [evidence, owner, related] = await Promise.all([
     real && ["cpu", "gpu"].includes(part.kind)
       ? provider.getBenchmarks(part.id).catch(() => [])
       : [],
     real ? getOwner().then(Boolean) : false,
-    real && family
+    real && family && !variantGroup
       ? provider.search({ name: family, kind: part.kind }).catch(() => [])
       : [],
   ]);
@@ -115,6 +125,14 @@ export default async function PartDetails({
             {platform && `· ${platform}`}
           </p>
           <h1>{part.name}</h1>
+          {exactVariants && variantGroup && (
+            <ProductVariantSelect
+              family={variantGroup.title}
+              options={exactVariants}
+              current={part.id}
+              suffix={variantParams.size ? `?${variantParams}` : ""}
+            />
+          )}
           <p className="hardware-product-specs">
             {keySpecs(part).join(" · ") || "Specifications incomplete"}
           </p>
@@ -124,14 +142,13 @@ export default async function PartDetails({
           </div>
           {photo ? (
             <p className="muted">
-              Photograph by {photo.credit} ·{" "}
-              <a href={photoLicenseUrl(photo.license)}>{photo.license}</a> ·{" "}
-              <a href={photo.source}>Image source</a>
-              {" · "}
-              {photo.adaptation ?? "Resized and encoded as WebP"}
+              {photo.scope === "reference" && (
+                <>Example shown for this hardware type. </>
+              )}
+              <PhotoCredit photo={photo.asset} />
             </p>
           ) : (
-            <p className="muted">Generic category illustration</p>
+            <p className="muted">Representative hardware illustration</p>
           )}
         </header>
       </div>

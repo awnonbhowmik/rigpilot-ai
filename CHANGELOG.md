@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added an installable offline planner using the same local draft, requirements and compatibility rules.
+- Added licensed catalog photos, labeled reference images, original hardware figures, and visual fallbacks across planning and owner views.
+
 - Organized feature modules, domain styles, database declarations, and administrative commands. Established a shared hardware visual resolver and retained the existing photo licenses and URLs.
 
 - Added a build-connected Shopping Plan with ledger-derived quantities, retailer and seller groups, checked checkout comparisons, purchase targets, and exact alternative review.

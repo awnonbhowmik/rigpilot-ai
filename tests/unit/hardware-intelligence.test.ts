@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { curatedParts } from "@/features/catalog/model/curated";
+import { groupVariants } from "@/features/catalog/model/variants";
 import {
   bundledEvidence,
   manufacturerEvidence,
@@ -8,6 +9,11 @@ import { compatibilityEngine } from "@/features/compatibility/model/engine";
 import type { CompatibilityContext } from "@/features/compatibility/model/context";
 import { defaultRetailerPreferences } from "@/config/retailers";
 import { hardwareCohorts } from "@/lib/hardware/cohorts";
+import { accessoryPhoto, catalogPhoto } from "@/lib/hardware/catalog-photos";
+import {
+  resolveAccessoryVisual,
+  resolveHardwareVisual,
+} from "@/lib/hardware/visuals";
 import {
   accessoryCatalog,
   plannedAccessories,
@@ -100,6 +106,58 @@ it("validates reviewed sources, stable hardware IDs, images and complementary co
   expect(new Set(benchmarks.map(({ workload }) => workload))).toEqual(
     new Set(["rendering"]),
   );
+});
+
+it("finds a reviewed photo for every real variant and accessory while keeping demo art fictional", () => {
+  for (const listing of groupVariants(curatedParts)) {
+    for (const variant of listing) {
+      const { photo, figure } = resolveHardwareVisual(variant.kind, variant);
+      expect(existsSync("public" + figure.path)).toBe(true);
+      expect(photo, variant.name).toBeDefined();
+      expect(photo?.scope).toBe(productImage(variant) ? "exact" : "reference");
+      expect(existsSync("public" + photo?.asset.path)).toBe(true);
+      expect(existsSync("public" + photo?.asset.thumbnailPath)).toBe(true);
+    }
+  }
+  for (const accessory of accessoryCatalog) {
+    const { scope, asset } = accessoryPhoto(accessory);
+    expect(
+      existsSync("public" + resolveAccessoryVisual(accessory).figure.path),
+    ).toBe(true);
+    expect(scope).toBe("reference");
+    expect(existsSync("public" + asset.path)).toBe(true);
+    expect(existsSync("public" + asset.thumbnailPath)).toBe(true);
+  }
+  const picturedPart = part("70bae351");
+  expect(catalogPhoto(picturedPart)?.scope).toBe("exact");
+  expect(
+    catalogPhoto({
+      ...picturedPart,
+      source: { ...picturedPart.source, mode: "demonstration" },
+    }),
+  ).toBeUndefined();
+});
+
+it("provides specific original figures for database-only, custom and demo hardware", () => {
+  const cpu = part("7564da71");
+  const fromDatabase = resolveHardwareVisual("cpu", {
+    ...cpu,
+    id: "opendb-00000000-0000-0000-0000-000000000000",
+    manufacturer: "Example",
+  });
+  expect(fromDatabase.figure.path).toMatch(/\/figures\/cpu\.svg$/);
+  const custom = resolveHardwareVisual("cpu", {
+    ...cpu,
+    source: { ...cpu.source, mode: "user" },
+  });
+  expect(custom.photo).toBeUndefined();
+  expect(existsSync("public" + custom.figure.path)).toBe(true);
+  const demo = resolveHardwareVisual("cpu", {
+    ...cpu,
+    source: { ...cpu.source, mode: "demonstration" },
+  });
+  expect(demo).toMatchObject({ demonstration: true, photo: undefined });
+  expect(resolveAccessoryVisual().figure.path).toMatch(/\/accessory\.svg$/);
 });
 
 it("keeps exact listed CPU support distinct from known firmware and neighboring board models", () => {

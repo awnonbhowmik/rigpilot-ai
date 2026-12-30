@@ -1,5 +1,6 @@
 "use client";
 
+import { AccessoryVisual, PartVisual } from "@/features/catalog/part-visual";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -456,16 +457,22 @@ export function MyBuilds() {
                   <summary>Selected parts and assigned inventory</summary>
                   <ul>
                     {build.data.draft.map(({ part, quantity, locked }) => (
-                      <li key={part.id}>
-                        {quantity} × {part.name}
-                        {locked ? " · Locked" : ""}
+                      <li key={part.id} className="hardware-inline">
+                        <PartVisual kind={part.kind} part={part} compact />
+                        <span>
+                          {quantity} × {part.name}
+                          {locked ? " · Locked" : ""}
+                        </span>
                       </li>
                     ))}
                     {plannedAccessories(build.data.settings.options).map(
                       ({ part, quantity, owned }) => (
-                        <li key={part.id}>
-                          {quantity} × {part.name}
-                          {owned ? ` · ${owned} marked owned` : ""}
+                        <li key={part.id} className="hardware-inline">
+                          <AccessoryVisual part={part} compact />
+                          <span>
+                            {quantity} × {part.name}
+                            {owned ? ` · ${owned} marked owned` : ""}
+                          </span>
                         </li>
                       ),
                     )}
@@ -637,9 +644,16 @@ export function MyBuilds() {
                           </p>
                           <ul>
                             {data.draft.map(({ part, quantity, locked }) => (
-                              <li key={part.id}>
-                                {part.name} × {quantity}
-                                {locked ? " · Locked" : ""}
+                              <li key={part.id} className="hardware-inline">
+                                <PartVisual
+                                  kind={part.kind}
+                                  part={part}
+                                  compact
+                                />
+                                <span>
+                                  {part.name} × {quantity}
+                                  {locked ? " · Locked" : ""}
+                                </span>
                               </li>
                             ))}
                           </ul>
@@ -694,10 +708,22 @@ export function SavedComparison({
                 <th scope="row">{categoryLabels[kind]}</th>
                 {builds.map(({ id, data }) => (
                   <td key={id}>
-                    {data.draft
-                      .filter(({ part }) => part.kind === kind)
-                      .map(({ part, quantity }) => `${quantity} × ${part.name}`)
-                      .join(", ") || "Unselected"}
+                    {data.draft.some(({ part }) => part.kind === kind) ? (
+                      <ul className="hardware-mini-list">
+                        {data.draft
+                          .filter(({ part }) => part.kind === kind)
+                          .map(({ part, quantity }) => (
+                            <li className="hardware-inline" key={part.id}>
+                              <PartVisual kind={kind} part={part} compact />
+                              <span>
+                                {quantity} × {part.name}
+                              </span>
+                            </li>
+                          ))}
+                      </ul>
+                    ) : (
+                      "Unselected"
+                    )}
                   </td>
                 ))}
               </tr>

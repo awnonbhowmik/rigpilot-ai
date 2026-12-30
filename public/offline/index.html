@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0b1016" />
+    <title>Offline Planner | RigPilot AI</title>
+    <link rel="icon" href="/icons/rigpilot.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/offline/planner.css" />
+    <script src="/theme.js"></script>
+    <script defer src="/offline/planner.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a href="/dashboard">RigPilot AI</a>
+        <h1>Offline Planner</h1>
+        <p id="connection" role="status">Checking connection…</p>
+        <p>
+          Work on this browser’s local draft. The saved public catalog may be
+          out of date. Prices, availability, and private records require the
+          online workspace.
+        </p>
+      </header>
+      <section aria-labelledby="catalog-heading">
+        <h2 id="catalog-heading">Public hardware</h2>
+        <div class="actions">
+          <button id="download" type="button">Download public catalog</button>
+          <button id="seed" type="button">Use bundled optimizer pool</button>
+        </div>
+        <p id="catalog-status" role="status">Checking downloaded catalog…</p>
+        <label
+          >Filter parts <input id="search" type="search" maxlength="100"
+        /></label>
+        <label for="part">Part</label>
+        <select id="part"></select>
+        <button id="add" type="button">Add to local draft</button>
+      </section>
+      <section aria-labelledby="draft-heading">
+        <h2 id="draft-heading">Local draft</h2>
+        <ul id="draft"></ul>
+        <p id="draft-status" role="status"></p>
+      </section>
+      <section aria-labelledby="brief-heading">
+        <h2 id="brief-heading">Build requirements</h2>
+        <label
+          >Describe your workload
+          <textarea id="brief" rows="4" maxlength="1500"></textarea>
+        </label>
+        <button id="interpret" type="button">Interpret locally</button>
+        <p id="brief-status" role="status"></p>
+        <dl id="requirements"></dl>
+        <button id="check" type="button">Check draft compatibility</button>
+        <button id="optimize" type="button" disabled>
+          Generate build options
+        </button>
+        <p id="result-status" role="status"></p>
+        <ul id="results"></ul>
+      </section>
+      <footer>
+        <a href="/catalog-data/UPSTREAM-NOTICE.md">Catalog attribution</a>
+        ·
+        <a href="/catalog-data/LICENSE.txt">Catalog license</a>
+      </footer>
+    </main>
+  </body>
+</html>

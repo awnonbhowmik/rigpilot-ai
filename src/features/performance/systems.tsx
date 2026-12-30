@@ -1,5 +1,6 @@
 "use client";
 
+import { PartVisual } from "@/features/catalog/part-visual";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
@@ -434,15 +435,37 @@ export function SystemsWorkspace() {
                 <dl className="detail-list">
                   <div>
                     <dt>CPU</dt>
-                    <dd>{info.cpu?.model ?? "Unknown"}</dd>
+                    <dd className="hardware-inline">
+                      {info.cpu && (
+                        <PartVisual
+                          kind="cpu"
+                          part={parts.find(
+                            ({ id }) => id === info.cpu?.catalogId,
+                          )}
+                          compact
+                        />
+                      )}
+                      <span>{info.cpu?.model ?? "Unknown"}</span>
+                    </dd>
                   </div>
                   <div>
                     <dt>GPU</dt>
-                    <dd>
-                      {info.gpu?.model ?? "Unknown"} · Power limit{" "}
-                      {info.gpu?.powerLimitWatts === undefined
-                        ? "unknown"
-                        : `${info.gpu.powerLimitWatts} W`}
+                    <dd className="hardware-inline">
+                      {info.gpu && (
+                        <PartVisual
+                          kind="gpu"
+                          part={parts.find(
+                            ({ id }) => id === info.gpu?.catalogId,
+                          )}
+                          compact
+                        />
+                      )}
+                      <span>
+                        {info.gpu?.model ?? "Unknown"} · Power limit{" "}
+                        {info.gpu?.powerLimitWatts === undefined
+                          ? "unknown"
+                          : `${info.gpu.powerLimitWatts} W`}
+                      </span>
                     </dd>
                   </div>
                   <div>

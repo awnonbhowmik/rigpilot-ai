@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { DraftSaveButton } from "@/features/owner/builds";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -527,7 +528,7 @@ export function OptimizerComparison() {
       </Card>
     );
   const baseline = builds[0];
-  const rows: { label: string; show(build: OptimizedBuild): string }[] = [
+  const rows: { label: string; show(build: OptimizedBuild): ReactNode }[] = [
     {
       label: "Incremental budget amount",
       show: ({ budget }) => money(budget.budgetAmountCents),
@@ -599,7 +600,23 @@ export function OptimizerComparison() {
     },
     ...componentKinds.map((kind) => ({
       label: categoryLabels[kind],
-      show: (item: OptimizedBuild) => formatQuantity(item, kind),
+      show: (item: OptimizedBuild) => {
+        const parts = item.draft.filter(({ part }) => part.kind === kind);
+        return parts.length ? (
+          <ul className="hardware-mini-list">
+            {parts.map(({ part, quantity }) => (
+              <li key={part.id} className="hardware-inline">
+                <PartVisual kind={kind} part={part} compact />
+                <span>
+                  {quantity} × {part.name}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          formatQuantity(item, kind)
+        );
+      },
     })),
     {
       label: "RAM",

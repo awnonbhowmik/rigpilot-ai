@@ -239,3 +239,47 @@ it("defaults explicit builder pickers to list and preserves their grid override 
     parseCatalogSearch(new URLSearchParams("kind=cpu&pick=replace")).success,
   ).toBe(false);
 });
+
+it("filters exact variants before paginating families", async () => {
+  const query = {
+    kind: "storage",
+    name: "Samsung 990 Pro",
+    grouped: true,
+    pageSize: 1,
+  };
+  const page = await curatedCatalog.browse(catalogSearchSchema.parse(query));
+  expect(page).toMatchObject({ total: 2, listingTotal: 1, hasNext: false });
+  const parts = [page.items[0], ...page.variants![page.items[0].id]];
+  expect(
+    parts.map((part) => part.kind === "storage" && part.capacityGB).sort(),
+  ).toEqual([2000, 4000]);
+  const filtered = await curatedCatalog.browse(
+    catalogSearchSchema.parse({
+      ...query,
+      filters: { capacityGB: { min: 4000 } },
+    }),
+  );
+  expect(filtered).toMatchObject({ total: 1, listingTotal: 1, variants: {} });
+  expect(filtered.items[0].name).toContain("4TB");
+
+  const memory = await curatedCatalog.browse(
+    catalogSearchSchema.parse({
+      kind: "memory",
+      name: "Kingston Fury Beast",
+      grouped: true,
+    }),
+  );
+  const kits = Object.values(memory.variants ?? {}).flat();
+  expect(kits.length).toBeGreaterThan(0);
+  for (const part of memory.items) {
+    const variants = memory.variants?.[part.id] ?? [];
+    expect(
+      variants.every(
+        (variant) =>
+          variant.kind === "memory" &&
+          part.kind === "memory" &&
+          variant.generation === part.generation,
+      ),
+    ).toBe(true);
+  }
+});

@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import {
+  browserDraftStorageKey as storageKey,
   draftSchema,
   editDraft,
   type Draft,
@@ -12,7 +13,6 @@ import {
   saveCompatibilitySettings,
 } from "../compatibility/compatibility-store";
 
-const storageKey = "rigpilot-manual-build-v1";
 const base: Draft = [];
 let snapshot = base;
 let previous: string | null | undefined;

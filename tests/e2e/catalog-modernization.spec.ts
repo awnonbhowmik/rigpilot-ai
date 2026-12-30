@@ -129,7 +129,9 @@ test("use mobile keyboard filters and reflow controls in both themes", async ({
   await expect(
     page.locator("#hardware-search-suggestions option").first(),
   ).toHaveAttribute("value", names[0]);
-  await expect(page.locator(".part-visual svg").first()).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: /^Reference photo of / }).first(),
+  ).toBeVisible();
 });
 
 test("select all eight categories for an $800 draft with missing pricing kept explicit", async ({
@@ -159,7 +161,7 @@ test("select all eight categories for an $800 draft with missing pricing kept ex
         .getByRole("combobox", { name: "Draft compatibility for this page" })
         .selectOption("no-conflict");
       await expect(
-        page.getByText(/parts on this page match the draft filter/),
+        page.getByText(/listings on this page include a matching variant/),
       ).toBeVisible();
     }
     await list
@@ -177,4 +179,67 @@ test("select all eight categories for an $800 draft with missing pricing kept ex
   await expect(summary.getByText(/mandatory checks open/)).toBeVisible();
   await page.reload();
   await expect(summary.getByText(/8 parts/)).toBeVisible();
+});
+
+test("selects an exact processor variant, switches its photo, and adds that SKU", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/catalog/category/processors?pick=add");
+  const listing = page.getByRole("row").filter({
+    has: page.getByRole("combobox", {
+      name: "Variant for AMD Ryzen 5",
+      exact: true,
+    }),
+  });
+  await expect(listing).toHaveCount(1);
+  await expect(
+    listing.getByRole("img", { name: /AMD Ryzen 5 7600 processor/ }),
+  ).toBeVisible();
+  await listing
+    .getByRole("combobox")
+    .selectOption({ label: "AMD Ryzen 5 9600 · AM5" });
+  await expect(
+    listing.getByRole("link", { name: "AMD Ryzen 5 9600", exact: true }),
+  ).toBeVisible();
+  await expect(
+    listing.getByRole("img", { name: /^Reference photo of AMD Ryzen 5 7600/ }),
+  ).toBeVisible();
+  await expect(listing.getByText("Ref.", { exact: true })).toBeVisible();
+  await expect(
+    listing.getByRole("checkbox", { name: "Compare AMD Ryzen 5 9600" }),
+  ).toBeVisible();
+  await listing.getByRole("button", { name: "Add to build" }).click();
+  await expect(page).toHaveURL(/\/builder\/manual#build-cpu$/);
+  await expect(
+    page
+      .getByRole("region", { name: "Processor", exact: true })
+      .getByText("AMD Ryzen 5 9600", { exact: true }),
+  ).toBeVisible();
+});
+
+test("lists a storage family once and opens the selected capacity's specifications", async ({
+  page,
+}) => {
+  await page.goto("/catalog/category/storage?name=Samsung+990+Pro&pageSize=1");
+  const list = page.getByRole("list", { name: "Hardware results" });
+  await expect(list.getByRole("listitem")).toHaveCount(1);
+  const capacity = list.getByRole("combobox", {
+    name: "Variant for Samsung 990 Pro",
+    exact: true,
+  });
+  await capacity.selectOption("opendb-18e3b4f5-7f63-4cf9-a266-141344d2cd82");
+  await expect(
+    list.getByRole("link", { name: /^Samsung 990 Pro 2TB/ }),
+  ).toBeVisible();
+  await list.getByRole("link", { name: /^Samsung 990 Pro 2TB/ }).click();
+  await expect(
+    page.getByRole("heading", { name: /^Samsung 990 Pro 2TB/ }),
+  ).toBeVisible();
+  await page
+    .getByRole("combobox", { name: "Variant for Samsung 990 Pro", exact: true })
+    .selectOption("opendb-d99e2186-facb-4b00-9919-a2abbd8e256b");
+  await expect(
+    page.getByRole("heading", { name: /^Samsung 990 Pro 4TB/ }),
+  ).toBeVisible();
 });

@@ -23,3 +23,5 @@ Preview and branch builds disable private configuration even if runtime deploy m
 Shopping Plan uses existing owner sessions and ledger transactions. Its public version uses browser-local planning data. Owner-entered observations can enter history, while provider offers follow the existing retention controls. Product assets are local and require a reviewed license per exact model.
 
 Phase 11 keeps the public accessory inventory separate from private owner inventory and selection. Exact catalog accessory IDs remain validated in the existing owner records. Manual offer checks use the same session and origin controls as component checks. Product photos are reviewed local files. The application makes no retailer requests for accessory browsing or catalog autocomplete.
+
+The service worker stores only reviewed, same-origin public assets on its allowlist. Offline planning uses the browser-local anonymous draft. Owner documents, authentication, private APIs and retailer responses stay outside the cache. [Offline cache boundaries](docs/architecture/offline-planning.md)
