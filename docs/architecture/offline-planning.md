@@ -9,7 +9,7 @@ Open **Offline planner** in the sidebar. The public shell and 131-part optimizer
 - Edit the same anonymous draft used by Manual Builder. Locked parts retain their existing protection.
 - Interpret a workload locally, review the proposed requirements, and run compatibility rules with bundled evidence.
 - Generate bounded build options in a local worker. Results show their search limits and omit retailer prices. The offline planner keeps proposals in memory until the browser page closes.
-- View cached public hardware photos and original illustrations. The small set of shared figures is included with the planner. Product photos load on demand.
+- View cached model illustrations. The planner includes shared hardware figures and loads the model-specific thumbnails on demand.
 
 Public catalog snapshots may be stale. Check current availability, shipping, tax and pricing online before purchase. The offline planner reads the anonymous draft storage key. It keeps interpreted workload text, results and private workspace records out of its caches.
 

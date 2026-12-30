@@ -1,0 +1,20 @@
+{
+  "ryzen-5-5600g": "opendb-7564da71-725e-4a56-9d79-d80377b7a92f",
+  "ryzen-5-7600": "opendb-6b03b443-7b22-491c-b301-7e2a285359df",
+  "ryzen-7-7800x3d": "opendb-4dcfffec-423b-4052-8aca-db6c0f84bb43",
+  "ryzen-9-5900x": "opendb-88335ff6-ffb7-4410-87d0-2b28cf7b1008",
+  "intel-core-i5-12400f": "opendb-19fbd8f2-a226-4b83-9e5d-683db638d337",
+  "intel-core-i7-12700k": "opendb-41a8238b-049f-46db-a304-0c8ece1a8d73",
+  "intel-core-i7-13700k": "opendb-28155df9-8c91-4150-8786-96b8c54c309c",
+  "ryzen-5-8500g": "opendb-5b3f1331-be66-43b0-b094-ac032d946b0c",
+  "ryzen-9-3900x": "opendb-70bae351-5e16-46d2-ac14-821d393b6244",
+  "ryzen-5-3400g": "opendb-06a6ec99-73aa-4cac-9cfb-21fa974ebe70",
+  "ryzen-7-9700x": "opendb-09086e21-4979-41ba-a451-3f8bb1c9cc55",
+  "ryzen-5-5600": "opendb-04984638-674b-4384-8866-a7b20d55f8b4",
+  "ryzen-5-5500": "opendb-bf36a706-491a-45e8-ba4a-8529d3ef91e9",
+  "ryzen-5-7500f": "opendb-115d2821-5d45-41b8-b4c9-aa3f95215fab",
+  "intel-core-i3-12100f": "opendb-11c8a8b2-048a-4492-ba06-f2b5c8c1de60",
+  "samsung-990-pro-4tb": "opendb-d99e2186-facb-4b00-9919-a2abbd8e256b",
+  "ryzen-9-7900": "opendb-2ab00ac9-d91e-4250-9297-2bdd6f617d41",
+  "amd-radeon-rx-6800-xt": "opendb-01d3f811-ac26-4908-b121-ef43991f7066"
+}

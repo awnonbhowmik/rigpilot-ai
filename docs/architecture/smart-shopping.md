@@ -26,13 +26,9 @@ A candidate arrangement is four screens on the dedicated GPU and the Wacom One 1
 
 The benchmark importer reprocessed the pinned CC0 archive with Ubuntu 22.04 as a separate cohort. It added one rendering aggregate and retained 19 catalog identities across 31 aggregates. Blender results describe rendering under the recorded protocol. Java compilation, Python development and CUDA require their own measurements. The existing private Benchmark Explorer accepts owner measurements for those test protocols.
 
-## Catalog photographs
+## Catalog illustrations
 
-All 551 primary listings cover their 634 exact variants, and all 10 accessory listings have photos. The [image audit](../development/data-and-licensing.md#visual-coverage-and-imports) reports exact-model and reference-photo counts separately. Other listings display a labeled reference photo selected by hardware type. Selection follows recorded properties such as DIMM generation, motherboard size, storage interface, or cooling method where available. The label stays visible when switching variants. Details and compatibility continue to use the selected model's data.
-
-The exact-model and reference manifests live separately under `data/hardware`. Both record the author, source, redistribution terms, and edits. Catalog Photo Credits publishes the attribution for every redistributed image. All photos are served locally as WebP with separate 96 px thumbnails. Share-alike photos and their resized copies use the license linked in the manifest. Demo fixtures retain their category illustrations.
-
-An exact-model photo requires visible or otherwise verified model identity and documented permission to redistribute it. An approved reference photo also requires redistribution rights and identifies the actual hardware depicted. The audit checks local files and reports separate exact and reference coverage. Pass `--missing` to list variants that still need an exact photo. [Ryzen 9 3900X photo](https://commons.wikimedia.org/wiki/File:AMD_Ryzen_9_3900X_-_ISO.jpg)
+The bundled catalog assigns an original WebP illustration and a 96 px thumbnail to each of the 634 selectable component variants and 10 accessories. The listing swaps its image when a shopper chooses a different variant. Catalog imagery is labeled as a 3D or AI illustration. Specifications, compatibility and checked offers use the selected hardware ID and reviewed data. [Image generation and coverage audit](../development/data-and-licensing.md#catalog-illustrations)
 
 ```sh
 node --import tsx scripts/assets/audit-images.mts --missing

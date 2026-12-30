@@ -130,7 +130,7 @@ test("use mobile keyboard filters and reflow controls in both themes", async ({
     page.locator("#hardware-search-suggestions option").first(),
   ).toHaveAttribute("value", names[0]);
   await expect(
-    page.getByRole("img", { name: /^Reference photo of / }).first(),
+    page.getByRole("img", { name: /^3D illustration of / }).first(),
   ).toBeVisible();
 });
 
@@ -181,7 +181,7 @@ test("select all eight categories for an $800 draft with missing pricing kept ex
   await expect(summary.getByText(/8 parts/)).toBeVisible();
 });
 
-test("selects an exact processor variant, switches its photo, and adds that SKU", async ({
+test("selects an exact processor variant, switches its illustration, and adds that SKU", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -193,19 +193,31 @@ test("selects an exact processor variant, switches its photo, and adds that SKU"
     }),
   });
   await expect(listing).toHaveCount(1);
-  await expect(
-    listing.getByRole("img", { name: /AMD Ryzen 5 7600 processor/ }),
-  ).toBeVisible();
+  await listing
+    .getByRole("combobox")
+    .selectOption({ label: "AMD Ryzen 5 7600 · AM5" });
+  const image = listing.getByRole("img");
+  await expect(image).toHaveAttribute(
+    "alt",
+    "3D illustration of AMD Ryzen 5 7600",
+  );
+  const original = await image.getAttribute("src");
   await listing
     .getByRole("combobox")
     .selectOption({ label: "AMD Ryzen 5 9600 · AM5" });
   await expect(
     listing.getByRole("link", { name: "AMD Ryzen 5 9600", exact: true }),
   ).toBeVisible();
-  await expect(
-    listing.getByRole("img", { name: /^Reference photo of AMD Ryzen 5 7600/ }),
-  ).toBeVisible();
-  await expect(listing.getByText("Ref.", { exact: true })).toBeVisible();
+  await expect(image).toHaveAttribute(
+    "alt",
+    "3D illustration of AMD Ryzen 5 9600",
+  );
+  await expect(image).toHaveAttribute(
+    "src",
+    /rendered-opendb-103ad632-4a9b-4126-9ed9-9d7ef4793060-thumb\.webp$/,
+  );
+  expect(await image.getAttribute("src")).not.toBe(original);
+  await expect(listing.getByText("3D", { exact: true })).toBeVisible();
   await expect(
     listing.getByRole("checkbox", { name: "Compare AMD Ryzen 5 9600" }),
   ).toBeVisible();

@@ -54,11 +54,6 @@ export default function AccessoriesPage() {
           );
         })}
       </div>
-      <div className="hardware-footer">
-        <Link className="section-link" href="/catalog/photo-credits">
-          Photo credits
-        </Link>
-      </div>
     </div>
   );
 }

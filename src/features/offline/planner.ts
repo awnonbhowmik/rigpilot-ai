@@ -13,7 +13,10 @@ import {
   type Draft,
   type DraftAction,
 } from "@/features/catalog/model/draft";
-import { resolveHardwareVisual } from "@/lib/hardware/visuals";
+import {
+  displayHardwareVisual,
+  resolveHardwareVisual,
+} from "@/lib/hardware/visuals";
 import type { OptimizationInput } from "@/features/optimizer/model/context";
 import type { OptimizerMessage } from "@/features/optimizer/model/worker";
 
@@ -78,25 +81,26 @@ function renderDraft() {
   byId("draft").replaceChildren(
     ...draft.map(({ part, locked, quantity }) => {
       const row = document.createElement("li");
-      const illustration = resolveHardwareVisual(part.kind, part);
-      const figure = illustration.photo?.asset ?? illustration.figure;
+      const visual = resolveHardwareVisual(part.kind, part);
+      const image = displayHardwareVisual(visual, true);
       const img = document.createElement("img");
-      img.src = illustration.photo?.asset.thumbnailPath ?? figure.path;
-      img.alt =
-        illustration.photo?.scope === "reference"
-          ? `Reference photo of ${figure.alt}`
-          : figure.alt;
+      img.src = image.path;
+      img.alt = image.alt;
       img.width = 48;
       img.height = 32;
       img.loading = "lazy";
-      img.addEventListener(
-        "error",
-        () => {
-          img.src = illustration.figure.path;
-          img.alt = `Illustration of ${illustration.figure.alt}`;
-        },
-        { once: true },
-      );
+      const label = document.createElement("small");
+      if (!image.fallback)
+        img.addEventListener(
+          "error",
+          () => {
+            const fallback = displayHardwareVisual(visual, true, image.path);
+            img.src = fallback.path;
+            img.alt = fallback.alt;
+            label.remove();
+          },
+          { once: true },
+        );
       const action = document.createElement("button");
       action.type = "button";
       action.textContent = locked ? "Unlock" : "Remove";
@@ -106,9 +110,17 @@ function renderDraft() {
       );
       row.append(
         img,
-        ` ${quantity} × ${part.name}${locked ? " · Locked" : ""} `,
+        ` ${quantity} × ${part.name}${locked ? " · Locked" : ""}`,
+        " ",
         action,
       );
+      if (
+        image.scope === "ai-illustration" ||
+        image.scope === "product-illustration"
+      ) {
+        label.textContent = `· ${image.label}`;
+        action.before(label, " ");
+      }
       return row;
     }),
   );

@@ -9,8 +9,8 @@ import { compatibilityEngine } from "@/features/compatibility/model/engine";
 import type { CompatibilityContext } from "@/features/compatibility/model/context";
 import { defaultRetailerPreferences } from "@/config/retailers";
 import { hardwareCohorts } from "@/lib/hardware/cohorts";
-import { accessoryPhoto, catalogPhoto } from "@/lib/hardware/catalog-photos";
 import {
+  displayHardwareVisual,
   resolveAccessoryVisual,
   resolveHardwareVisual,
 } from "@/lib/hardware/visuals";
@@ -21,11 +21,6 @@ import {
 import { hardware } from "@/features/owner/model/model";
 import { buildCosts } from "@/features/optimizer/model/costing";
 import { optimizationContextSchema } from "@/features/optimizer/model/context";
-import {
-  photoLicenseUrl,
-  productImage,
-  reviewedImages,
-} from "@/lib/hardware/images";
 import { partEvidence } from "@/lib/hardware/status";
 import { shortlistCandidates } from "@/features/catalog/model/candidate-selection";
 import { matchProduct } from "@/lib/retailers/matching";
@@ -56,7 +51,7 @@ const find = (result: ReturnType<typeof report>, rule: string) => {
   return check;
 };
 
-it("validates reviewed sources, stable hardware IDs, images and complementary cohort members", () => {
+it("validates reviewed sources, stable hardware IDs and complementary cohort members", () => {
   expect(manufacturerEvidence.records.length).toBeGreaterThan(35);
   expect(bundledEvidence.records.length).toBe(
     manufacturerEvidence.records.length + 29,
@@ -83,59 +78,41 @@ it("validates reviewed sources, stable hardware IDs, images and complementary co
     ] as const)
       expect(kinds.has(kind)).toBe(true);
   }
-  expect(reviewedImages.length).toBeGreaterThan(3);
-  for (const { id, productImage } of reviewedImages) {
-    expect(ids.has(id)).toBe(true);
-    expect(photoLicenseUrl(productImage.license)).toMatch(
-      /^https:\/\/creativecommons\.org\//,
-    );
-    expect(productImage.source).toContain("commons.wikimedia.org");
-    expect(existsSync("public" + productImage.thumbnailPath)).toBe(true);
-  }
-  expect(productImage(part("7564da71"))).toMatchObject({
-    license: "CC0-1.0",
-    width: 719,
-    height: 720,
-  });
-  expect(existsSync("public" + reviewedImages[0].productImage.path)).toBe(true);
-  expect(productImage(part("6b03b443"))?.path).toBe(
-    "/hardware-images/ryzen-5-7600.webp",
-  );
-  expect(productImage(part("ff4b4766"))).toBeUndefined();
   expect(benchmarks).toHaveLength(31);
   expect(new Set(benchmarks.map(({ workload }) => workload))).toEqual(
     new Set(["rendering"]),
   );
 });
 
-it("finds a reviewed photo for every real variant and accessory while keeping demo art fictional", () => {
-  for (const listing of groupVariants(curatedParts)) {
-    for (const variant of listing) {
-      const { photo, figure } = resolveHardwareVisual(variant.kind, variant);
-      expect(existsSync("public" + figure.path)).toBe(true);
-      expect(photo, variant.name).toBeDefined();
-      expect(photo?.scope).toBe(productImage(variant) ? "exact" : "reference");
-      expect(existsSync("public" + photo?.asset.path)).toBe(true);
-      expect(existsSync("public" + photo?.asset.thumbnailPath)).toBe(true);
+it("assigns a distinct original visual to every listed variant and accessory", () => {
+  const visuals = [
+    ...groupVariants(curatedParts)
+      .flat()
+      .map((part) => resolveHardwareVisual(part.kind, part)),
+    ...accessoryCatalog.map(resolveAccessoryVisual),
+  ];
+  const paths = new Set<string>();
+  for (const visual of visuals) {
+    expect(visual.image).toBeDefined();
+    expect(existsSync("public" + visual.figure.path)).toBe(true);
+    for (const image of [
+      displayHardwareVisual(visual),
+      displayHardwareVisual(visual, true),
+    ]) {
+      expect(image.fallback).toBe(false);
+      expect(existsSync("public" + image.path)).toBe(true);
+      paths.add(image.path);
     }
   }
-  for (const accessory of accessoryCatalog) {
-    const { scope, asset } = accessoryPhoto(accessory);
-    expect(
-      existsSync("public" + resolveAccessoryVisual(accessory).figure.path),
-    ).toBe(true);
-    expect(scope).toBe("reference");
-    expect(existsSync("public" + asset.path)).toBe(true);
-    expect(existsSync("public" + asset.thumbnailPath)).toBe(true);
-  }
-  const picturedPart = part("70bae351");
-  expect(catalogPhoto(picturedPart)?.scope).toBe("exact");
+  expect(paths.size).toBe(visuals.length * 2);
+  const cooler = part("47be70e3");
   expect(
-    catalogPhoto({
-      ...picturedPart,
-      source: { ...picturedPart.source, mode: "demonstration" },
-    }),
-  ).toBeUndefined();
+    displayHardwareVisual(resolveHardwareVisual(cooler.kind, cooler), true),
+  ).toMatchObject({
+    scope: "ai-illustration",
+    label: "AI illustration",
+    path: "/hardware-images/ai-nh-d15-chromax-black-thumb.webp",
+  });
 });
 
 it("provides specific original figures for database-only, custom and demo hardware", () => {
@@ -150,13 +127,13 @@ it("provides specific original figures for database-only, custom and demo hardwa
     ...cpu,
     source: { ...cpu.source, mode: "user" },
   });
-  expect(custom.photo).toBeUndefined();
+  expect(custom.image).toBeUndefined();
   expect(existsSync("public" + custom.figure.path)).toBe(true);
   const demo = resolveHardwareVisual("cpu", {
     ...cpu,
     source: { ...cpu.source, mode: "demonstration" },
   });
-  expect(demo).toMatchObject({ demonstration: true, photo: undefined });
+  expect(demo).toMatchObject({ demonstration: true, image: undefined });
   expect(resolveAccessoryVisual().figure.path).toMatch(/\/accessory\.svg$/);
 });
 

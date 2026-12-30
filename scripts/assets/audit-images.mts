@@ -1,11 +1,12 @@
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { parseArgs } from "node:util";
 import sharp from "sharp";
 import { curatedParts } from "@/features/catalog/model/curated";
 import { groupVariants } from "@/features/catalog/model/variants";
 import { accessoryCatalog } from "@/lib/hardware/accessories";
-import { referenceImages } from "@/lib/hardware/catalog-photos";
-import { reviewedImages } from "@/lib/hardware/images";
+import { generatedVisuals } from "@/lib/hardware/generated-visuals";
+import { renderedVisualIds } from "@/lib/hardware/rendered-visuals";
 import {
   resolveAccessoryVisual,
   resolveHardwareVisual,
@@ -13,109 +14,109 @@ import {
 } from "@/lib/hardware/visuals";
 
 const { values } = parseArgs({ options: { missing: { type: "boolean" } } });
-const root = "public/hardware-images/figures";
+const root = "public/hardware-images";
 const figures = new Set(
-  readdirSync(root)
+  readdirSync(`${root}/figures`)
     .filter((name) => name.endsWith(".svg"))
     .map((name) => {
-      const file = readFileSync(`${root}/${name}`, "utf8");
+      const file = readFileSync(`${root}/figures/${name}`, "utf8");
       if (
         !file.includes('viewBox="0 0 240 132"') ||
         /<script|<foreignObject|https?:[^/]/i.test(file)
       )
-        throw new Error(`Invalid illustration ${name}`);
+        throw new Error(`Invalid fallback illustration ${name}`);
       return `/hardware-images/figures/${name}`;
     }),
 );
-const known = new Set(curatedParts.map(({ id }) => id));
-for (const { id } of reviewedImages) {
-  if (!known.has(id))
-    throw new Error(`Photo identity is outside the curated snapshot: ${id}`);
-}
-const assets = [
-  ...reviewedImages.map(({ productImage }) => productImage),
-  ...Object.values(referenceImages),
+
+const entries = [
+  ...curatedParts.map((part) => ({
+    id: part.id,
+    name: part.name,
+    visual: resolveHardwareVisual(part.kind, part),
+  })),
+  ...accessoryCatalog.map((part) => ({
+    id: part.id,
+    name: part.name,
+    visual: resolveAccessoryVisual(part),
+  })),
 ];
-const paths = new Set(
-  assets.flatMap(({ path, thumbnailPath }) => [path, thumbnailPath]),
-);
-for (const asset of assets) {
-  const [full, small] = await Promise.all([
-    sharp("public" + asset.path).metadata(),
-    sharp("public" + asset.thumbnailPath).metadata(),
-  ]);
-  if (
-    full.width !== asset.width ||
-    full.height !== asset.height ||
-    small.width > 96 ||
-    small.height > 96 ||
-    small.format !== "webp"
-  ) {
-    throw new Error(`Invalid image size or thumbnail: ${asset.path}`);
+
+const known = new Set(entries.map(({ id }) => id));
+const manifested = new Set([
+  ...renderedVisualIds,
+  ...generatedVisuals.map(({ id }) => id),
+]);
+if (manifested.size !== renderedVisualIds.length + generatedVisuals.length)
+  throw new Error("A hardware ID has multiple published illustrations.");
+for (const id of manifested) {
+  if (!known.has(id)) throw new Error(`Unknown hardware ID: ${id}`);
+}
+
+const paths = new Set<string>();
+const content = new Map<string, string>();
+
+async function check(visual: HardwareVisual) {
+  if (!figures.has(visual.figure.path))
+    throw new Error(`Missing fallback: ${visual.figure.path}`);
+  const image = visual.image;
+  if (!image) return;
+
+  for (const [path, width, height] of [
+    [image.path, image.width, image.height],
+    [image.thumbnailPath, 96, 64],
+  ] as const) {
+    if (paths.has(path)) throw new Error(`Shared image path: ${path}`);
+    paths.add(path);
+    const bytes = readFileSync("public" + path);
+    const metadata = await sharp(bytes).metadata();
+    if (
+      metadata.width !== width ||
+      metadata.height !== height ||
+      metadata.format !== "webp"
+    )
+      throw new Error(`Invalid illustration dimensions or format: ${path}`);
+    const digest = createHash("sha256").update(bytes).digest("hex");
+    const duplicate = content.get(digest);
+    if (duplicate)
+      throw new Error(
+        `Duplicate illustration content: ${path} and ${duplicate}`,
+      );
+    content.set(digest, path);
   }
 }
 
-function checkedVisual(visual: HardwareVisual) {
-  if (!figures.has(visual.figure.path))
-    throw new Error(`Missing figure: ${visual.figure.path}`);
-  return visual;
+for (const { visual } of entries) await check(visual);
+for (const path of readdirSync(root, { withFileTypes: true })) {
+  if (path.isFile() && !paths.has(`/hardware-images/${path.name}`))
+    throw new Error(`Unexpected public hardware asset: ${path.name}`);
 }
 
-function coverage(visuals: HardwareVisual[]) {
-  const exactPhotos = visuals.filter(
-    ({ photo }) =>
-      photo?.scope === "exact" &&
-      (!photo.asset.origin || photo.asset.origin === "photograph"),
-  ).length;
-  const otherExact =
-    visuals.filter(({ photo }) => photo?.scope === "exact").length -
-    exactPhotos;
-  const referencePhotos = visuals.filter(
-    ({ photo }) => photo?.scope === "reference",
-  ).length;
-  const illustrationsShown =
-    visuals.length - exactPhotos - otherExact - referencePhotos;
-  return {
-    total: visuals.length,
-    exactPhotos,
-    otherExact,
-    referencePhotos,
-    illustrationsShown,
-    illustrationFallbacks: visuals.length,
-  };
-}
+const missing = entries
+  .filter(({ visual }) => !visual.image)
+  .map(({ id, name }) => ({ id, name }));
+const listed = groupVariants(curatedParts).filter((variants) =>
+  variants.every((part) => manifested.has(part.id)),
+).length;
 
-const real = curatedParts.map((part) =>
-  checkedVisual(resolveHardwareVisual(part.kind, part)),
-);
-const accessories = accessoryCatalog.map((part) =>
-  checkedVisual(resolveAccessoryVisual(part)),
-);
-const listings = groupVariants(curatedParts).map((items) => {
-  const variants = items.map((part) =>
-    checkedVisual(resolveHardwareVisual(part.kind, part)),
-  );
-  return variants.find(({ photo }) => photo?.scope === "exact") ?? variants[0];
-});
 console.log(
   JSON.stringify(
     {
-      primary: coverage(real),
-      listings: coverage(listings),
-      accessories: coverage(accessories),
-      coveragePercent: 100,
-      figureFiles: figures.size,
-      approvedAssetBytes: [...paths, ...figures].reduce(
-        (sum, path) => sum + statSync("public" + path).size,
+      groupedListings: listed,
+      componentVariants: curatedParts.length,
+      accessories: accessoryCatalog.length,
+      renderedIllustrations: renderedVisualIds.length,
+      aiIllustrations: generatedVisuals.length,
+      distinctAssetFiles: paths.size,
+      uncoveredModels: missing.length,
+      assetBytes: [...paths, ...figures].reduce(
+        (total, path) => total + statSync("public" + path).size,
         0,
       ),
-      missingExact: values.missing
-        ? curatedParts
-            .filter((_, index) => real[index].photo?.scope !== "exact")
-            .map(({ id, name }) => ({ id, name }))
-        : undefined,
+      missing: values.missing ? missing : undefined,
     },
     null,
     2,
   ),
 );
+if (missing.length) process.exitCode = 1;

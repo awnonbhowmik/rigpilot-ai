@@ -301,7 +301,7 @@
   border: 1px solid var(--border);
   border-radius: 8px;
 }
-.part-visual .part-visual-reference {
+.part-visual .part-visual-label {
   position: absolute;
   right: 5px;
   bottom: 5px;
@@ -312,24 +312,18 @@
   letter-spacing: normal;
   text-transform: none;
 }
-.part-visual-compact .part-visual-reference {
+.part-visual-compact .part-visual-label {
   right: 1px;
   bottom: 1px;
   padding: 0 2px;
   font-size: 0.6rem;
 }
-.accessory-photo {
+.accessory-visual {
   margin-bottom: 16px;
   border: 1px solid var(--border);
   border-radius: 8px;
 }
-.catalog-photo-credits {
-  margin-block: 20px;
-  padding-inline-start: 22px;
-}
-.catalog-photo-credits li + li {
-  margin-top: 14px;
-}
+
 .hardware-product-body {
   display: flex;
   flex-direction: column;
