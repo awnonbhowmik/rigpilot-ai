@@ -11,6 +11,7 @@ import { defaultRetailerPreferences } from "@/config/retailers";
 import { hardwareCohorts } from "@/lib/hardware/cohorts";
 import { accessoryPhoto, catalogPhoto } from "@/lib/hardware/catalog-photos";
 import {
+  displayHardwareVisual,
   resolveAccessoryVisual,
   resolveHardwareVisual,
 } from "@/lib/hardware/visuals";
@@ -119,6 +120,15 @@ it("finds a reviewed photo for every real variant and accessory while keeping de
       expect(existsSync("public" + photo?.asset.thumbnailPath)).toBe(true);
     }
   }
+  const cooler = part("47be70e3");
+  expect(productImage(cooler)).toBeUndefined();
+  expect(
+    displayHardwareVisual(resolveHardwareVisual(cooler.kind, cooler), true),
+  ).toMatchObject({
+    scope: "ai-illustration",
+    label: "AI illustration",
+    path: "/hardware-images/ai-nh-d15-chromax-black-thumb.webp",
+  });
   for (const accessory of accessoryCatalog) {
     const { scope, asset } = accessoryPhoto(accessory);
     expect(

@@ -35,6 +35,40 @@ test("shows exact and reference photos, source credits and board evidence", asyn
   await expect(page.getByText(/Minimum BIOS P1.80/)).toBeVisible();
 });
 
+test("identifies a generated illustration and falls back if its asset fails", async ({
+  page,
+}) => {
+  await page.goto("/catalog/opendb-47be70e3-d8c1-4ffe-b74a-9b0dcc71a7ee");
+  const image = page.getByRole("img", {
+    name: /^AI illustration of the Noctua NH-D15 chromax.black/,
+  });
+  await expect(
+    page.getByText("AI illustration", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Manufacturer specifications" }),
+  ).toHaveAttribute(
+    "href",
+    "https://www.noctua.at/en/products/nh-d15-chromax-black/specifications",
+  );
+  await expect
+    .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBe(720);
+
+  await page.route("**/hardware-images/ai-nh-d15-chromax-black.webp", (route) =>
+    route.abort(),
+  );
+  await page.reload();
+  await expect(
+    page.getByRole("img", {
+      name: "Illustration of tower-style CPU air cooler",
+    }),
+  ).toBeVisible();
+  await expect(page.getByText("AI illustration", { exact: true })).toHaveCount(
+    0,
+  );
+});
+
 test("plans a real accessory on mobile and separates unpriced from already-owned units", async ({
   page,
 }) => {

@@ -1,10 +1,12 @@
 import { catalogPhoto, accessoryPhoto } from "./catalog-photos";
 import type { Accessory } from "./accessories";
 import type { CatalogPhoto } from "./images";
+import { generatedVisual } from "./generated-visuals";
 import type { Component } from "@/types/domain";
 
 export type HardwareVisual = {
   photo?: CatalogPhoto;
+  generated?: ReturnType<typeof generatedVisual>;
   figure: { path: string; alt: string; width: 240; height: 132 };
   demonstration: boolean;
 };
@@ -100,11 +102,14 @@ export function resolveHardwareVisual(
   kind: Component["kind"],
   part?: Component,
 ) {
-  return visual(
+  const photo = catalogPhoto(part);
+  const result = visual(
     part ? componentFigure(part) : figures[kind],
-    catalogPhoto(part),
+    photo,
     part?.source.mode === "demonstration",
   );
+  if (photo?.scope !== "exact") result.generated = generatedVisual(part);
+  return result;
 }
 
 export function resolveAccessoryVisual(part?: Accessory) {
@@ -115,4 +120,45 @@ export function resolveAccessoryVisual(part?: Accessory) {
         ? accessories[part.kind]
         : ["accessory", "generic computer accessory"];
   return visual(figure, part && accessoryPhoto(part));
+}
+
+const labels = {
+  reference: ["Reference photo", "Ref."],
+  illustration: ["Illustration", "Illus."],
+  demonstration: ["Demo illustration", "Demo"],
+  "ai-illustration": ["AI illustration", "AI"],
+  "manufacturer-render": ["Manufacturer render", "Render"],
+  "owner-provided": ["Owner-provided image", "Owner"],
+  photograph: ["", ""],
+} as const;
+
+export function displayHardwareVisual(
+  { photo, generated, figure, demonstration }: HardwareVisual,
+  compact = false,
+  unavailable?: string,
+) {
+  const image = generated ?? photo?.asset;
+  const imagePath = compact ? image?.thumbnailPath : image?.path;
+  const useImage = imagePath !== undefined && imagePath !== unavailable;
+  const asset = (useImage && image) || figure;
+  const scope = useImage
+    ? generated
+      ? "ai-illustration"
+      : photo?.scope === "reference"
+        ? "reference"
+        : (photo?.asset.origin ?? "photograph")
+    : demonstration
+      ? "demonstration"
+      : "illustration";
+  const [label, shortLabel] = labels[scope];
+  return {
+    path: useImage ? imagePath : figure.path,
+    alt: label ? `${label} of ${asset.alt}` : asset.alt,
+    label,
+    shortLabel,
+    scope,
+    width: asset.width,
+    height: asset.height,
+    fallback: !useImage,
+  };
 }

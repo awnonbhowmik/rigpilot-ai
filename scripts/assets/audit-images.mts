@@ -5,6 +5,7 @@ import { curatedParts } from "@/features/catalog/model/curated";
 import { groupVariants } from "@/features/catalog/model/variants";
 import { accessoryCatalog } from "@/lib/hardware/accessories";
 import { referenceImages } from "@/lib/hardware/catalog-photos";
+import { generatedVisuals } from "@/lib/hardware/generated-visuals";
 import { reviewedImages } from "@/lib/hardware/images";
 import {
   resolveAccessoryVisual,
@@ -32,9 +33,16 @@ for (const { id } of reviewedImages) {
   if (!known.has(id))
     throw new Error(`Photo identity is outside the curated snapshot: ${id}`);
 }
+for (const { id } of generatedVisuals) {
+  if (!known.has(id))
+    throw new Error(
+      `Illustration identity is outside the curated snapshot: ${id}`,
+    );
+}
 const assets = [
   ...reviewedImages.map(({ productImage }) => productImage),
   ...Object.values(referenceImages),
+  ...generatedVisuals,
 ];
 const paths = new Set(
   assets.flatMap(({ path, thumbnailPath }) => [path, thumbnailPath]),
@@ -70,15 +78,23 @@ function coverage(visuals: HardwareVisual[]) {
   const otherExact =
     visuals.filter(({ photo }) => photo?.scope === "exact").length -
     exactPhotos;
+  const generatedIllustrations = visuals.filter(
+    ({ generated }) => generated,
+  ).length;
   const referencePhotos = visuals.filter(
-    ({ photo }) => photo?.scope === "reference",
+    ({ photo, generated }) => photo?.scope === "reference" && !generated,
   ).length;
   const illustrationsShown =
-    visuals.length - exactPhotos - otherExact - referencePhotos;
+    visuals.length -
+    exactPhotos -
+    otherExact -
+    referencePhotos -
+    generatedIllustrations;
   return {
     total: visuals.length,
     exactPhotos,
     otherExact,
+    generatedIllustrations,
     referencePhotos,
     illustrationsShown,
     illustrationFallbacks: visuals.length,

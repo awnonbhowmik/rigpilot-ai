@@ -63,6 +63,14 @@ test("installs with local icons, plans offline and caches only public assets", a
         ),
     ),
   ).toBe(true);
+  expect(
+    await page.evaluate(async () => {
+      const response = await fetch(
+        "/hardware-images/ai-nh-d15-chromax-black-thumb.webp",
+      );
+      return response.ok;
+    }),
+  ).toBe(true);
   await context.setOffline(true);
   await page.goto("/builder/manual");
   await expect(
@@ -94,5 +102,21 @@ test("installs with local icons, plans offline and caches only public assets", a
   await expect(page.getByText(/Prices are unavailable offline/)).toBeVisible({
     timeout: 15_000,
   });
+  await page
+    .getByRole("searchbox", { name: "Filter parts" })
+    .fill("Noctua NH-D15 chromax.black");
+  await page
+    .getByLabel("Part", { exact: true })
+    .selectOption({ label: "Noctua NH-D15 chromax.black Air 165mm Black" });
+  await page.getByRole("button", { name: "Add to local draft" }).click();
+  const illustration = page.getByRole("img", {
+    name: /^AI illustration of the Noctua NH-D15 chromax.black/,
+  });
+  await expect(page.locator("#draft small")).toContainText("AI illustration");
+  await expect
+    .poll(() =>
+      illustration.evaluate((img: HTMLImageElement) => img.naturalWidth),
+    )
+    .toBe(96);
   await context.setOffline(false);
 });

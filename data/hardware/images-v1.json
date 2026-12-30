@@ -235,5 +235,39 @@
       "sourceTitle": "Samsung MZ-V9P4T0 (Samsung 990 PRO 4TB) 20250226 002.png",
       "reviewedAt": "2026-12-29"
     }
+  },
+  {
+    "id": "opendb-2ab00ac9-d91e-4250-9297-2bdd6f617d41",
+    "productImage": {
+      "path": "/hardware-images/ryzen-9-7900.webp",
+      "thumbnailPath": "/hardware-images/ryzen-9-7900-thumb.webp",
+      "alt": "AMD Ryzen 9 7900 processor with the model name visible on the heat spreader",
+      "width": 290,
+      "height": 291,
+      "source": "https://commons.wikimedia.org/wiki/File:AMD_Ryzen_7000-Serie_-_Der_ultimative_CPU_und_Mainboard_Vergleich_(Memory_PC)_05.png",
+      "license": "CC-BY-3.0",
+      "credit": "Memory PC",
+      "adaptation": "Cropped to the marked model, resized and encoded as WebP",
+      "origin": "photograph",
+      "sourceTitle": "AMD Ryzen 7000-Serie - Der ultimative CPU und Mainboard Vergleich (Memory PC) 05.png",
+      "reviewedAt": "2026-12-29"
+    }
+  },
+  {
+    "id": "opendb-01d3f811-ac26-4908-b121-ef43991f7066",
+    "productImage": {
+      "path": "/hardware-images/amd-radeon-rx-6800-xt.webp",
+      "thumbnailPath": "/hardware-images/amd-radeon-rx-6800-xt-thumb.webp",
+      "alt": "Front view of the AMD Radeon RX 6800 XT reference graphics card with three Radeon fans",
+      "width": 720,
+      "height": 344,
+      "source": "https://commons.wikimedia.org/wiki/File:Amd-radeon-rx6800xt-from2020year-front.jpg",
+      "license": "CC-BY-SA-4.0",
+      "credit": "Vitaly Zdanevich",
+      "adaptation": "Resized and encoded as WebP",
+      "origin": "photograph",
+      "sourceTitle": "Amd-radeon-rx6800xt-from2020year-front.jpg",
+      "reviewedAt": "2026-12-29"
+    }
   }
 ]

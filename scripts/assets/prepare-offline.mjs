@@ -40,6 +40,7 @@ for (const path of [
   "public/catalog-data/UPSTREAM-NOTICE.md",
   "data/hardware/images-v1.json",
   "data/hardware/reference-images-v1.json",
+  "data/hardware/generated-visuals-v1.json",
   "scripts/assets/illustrations.mjs",
 ])
   digest.update(await readFile(path));

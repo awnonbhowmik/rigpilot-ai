@@ -1,0 +1,14 @@
+[
+  {
+    "id": "opendb-47be70e3-d8c1-4ffe-b74a-9b0dcc71a7ee",
+    "path": "/hardware-images/ai-nh-d15-chromax-black.webp",
+    "thumbnailPath": "/hardware-images/ai-nh-d15-chromax-black-thumb.webp",
+    "alt": "the Noctua NH-D15 chromax.black dual-tower CPU cooler",
+    "width": 720,
+    "height": 480,
+    "source": "https://www.noctua.at/en/products/nh-d15-chromax-black/specifications",
+    "generator": "OpenAI ImageGen",
+    "reviewedAt": "2026-12-29",
+    "prompt": "Use case: product-mockup. Asset: a clearly labeled AI-generated catalog illustration, based on written specifications for a Noctua NH-D15 chromax.black desktop CPU air cooler. Create a new studio-style image, one cooler centered in a wide landscape frame. Show two parallel towers of thin matte-black metal cooling fins, two matching all-black round-frame 140 mm fans (one on the front, the other in the gap between the towers), black curved heat pipes meeting a small silver contact base, and realistic black-coated metal. Front three-quarter view from slightly below fin height so the distinction between the two towers is easy to see. Neutral cool-gray seamless background, soft lighting that keeps the dark fins distinct, generous clear border around the entire object. No use of an existing product photo as composition, no box, no computer, no text, no logos, no captions, no watermark. Use a clean, technically plausible form inspired by those documented features. This must read as a product illustration, with no claim that the rendering proves exact geometry."
+  }
+]
