@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import type { Component } from "@/types/domain";
+import { ImageCredit } from "./image-credit";
 import type { Accessory } from "@/lib/hardware/accessories";
 import {
   displayHardwareVisual,
@@ -14,21 +15,35 @@ export function HardwareFigure({
   visual,
   compact = false,
   className = "",
+  showCredit = false,
 }: {
   visual: HardwareVisual;
   compact?: boolean;
   className?: string;
+  showCredit?: boolean;
 }) {
-  const [unavailable, setUnavailable] = useState<string>();
-  const { path, alt, scope, label, shortLabel, width, height, fallback } =
-    displayHardwareVisual(visual, compact, unavailable);
+  const [unavailable, setUnavailable] = useState<ReadonlySet<string>>();
+  const {
+    path,
+    alt,
+    scope,
+    label,
+    shortLabel,
+    width,
+    height,
+    attribution,
+    fallback,
+  } = displayHardwareVisual(visual, compact, unavailable);
+  const markUnavailable = useCallback(() => {
+    setUnavailable((previous) => new Set(previous).add(path));
+  }, [path]);
   const checkLoadedImage = useCallback(
     (image: HTMLImageElement | null) => {
-      if (image?.complete && !image.naturalWidth) setUnavailable(path);
+      if (image?.complete && !image.naturalWidth) markUnavailable();
     },
-    [path],
+    [markUnavailable],
   );
-  return (
+  const figure = (
     <div
       className={`part-visual${compact ? " part-visual-compact" : ""}${className ? ` ${className}` : ""}`}
       data-visual={scope}
@@ -44,7 +59,7 @@ export function HardwareFigure({
         height={height}
         loading="lazy"
         decoding="async"
-        onError={!fallback ? () => setUnavailable(path) : undefined}
+        onError={!fallback ? markUnavailable : undefined}
       />
       {label && (
         <span className="part-visual-label" title={label}>
@@ -53,21 +68,36 @@ export function HardwareFigure({
       )}
     </div>
   );
+  return showCredit ? (
+    <figure className="hardware-image-detail">
+      {figure}
+      {attribution && (
+        <figcaption>
+          <ImageCredit attribution={attribution} />
+        </figcaption>
+      )}
+    </figure>
+  ) : (
+    figure
+  );
 }
 
 export function PartVisual({
   kind,
   part,
   compact = false,
+  showCredit = false,
 }: {
   kind: Component["kind"];
   part?: Component;
   compact?: boolean;
+  showCredit?: boolean;
 }) {
   return (
     <HardwareFigure
       visual={resolveHardwareVisual(kind, part)}
       compact={compact}
+      showCredit={showCredit}
     />
   );
 }

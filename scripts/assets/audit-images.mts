@@ -5,9 +5,11 @@ import sharp from "sharp";
 import { curatedParts } from "@/features/catalog/model/curated";
 import { groupVariants } from "@/features/catalog/model/variants";
 import { accessoryCatalog } from "@/lib/hardware/accessories";
+import { exactVisuals } from "@/lib/hardware/exact-visuals";
 import { generatedVisuals } from "@/lib/hardware/generated-visuals";
 import { renderedVisualIds } from "@/lib/hardware/rendered-visuals";
 import {
+  displayHardwareVisual,
   resolveAccessoryVisual,
   resolveHardwareVisual,
   type HardwareVisual,
@@ -44,11 +46,10 @@ const entries = [
 
 const known = new Set(entries.map(({ id }) => id));
 const manifested = new Set([
+  ...exactVisuals.map(({ id }) => id),
   ...renderedVisualIds,
   ...generatedVisuals.map(({ id }) => id),
 ]);
-if (manifested.size !== renderedVisualIds.length + generatedVisuals.length)
-  throw new Error("A hardware ID has multiple published illustrations.");
 for (const id of manifested) {
   if (!known.has(id)) throw new Error(`Unknown hardware ID: ${id}`);
 }
@@ -56,33 +57,34 @@ for (const id of manifested) {
 const paths = new Set<string>();
 const content = new Map<string, string>();
 
+async function checkAsset(path: string) {
+  if (paths.has(path)) throw new Error(`Shared image path: ${path}`);
+  paths.add(path);
+  const bytes = readFileSync("public" + path);
+  const digest = createHash("sha256").update(bytes).digest("hex");
+  const duplicate = content.get(digest);
+  if (duplicate)
+    throw new Error(`Duplicate image content: ${path} and ${duplicate}`);
+  content.set(digest, path);
+  return sharp(bytes).metadata();
+}
+
 async function check(visual: HardwareVisual) {
   if (!figures.has(visual.figure.path))
     throw new Error(`Missing fallback: ${visual.figure.path}`);
-  const image = visual.image;
-  if (!image) return;
-
-  for (const [path, width, height] of [
-    [image.path, image.width, image.height],
-    [image.thumbnailPath, 96, 64],
-  ] as const) {
-    if (paths.has(path)) throw new Error(`Shared image path: ${path}`);
-    paths.add(path);
-    const bytes = readFileSync("public" + path);
-    const metadata = await sharp(bytes).metadata();
+  for (const image of visual.images) {
+    const full = await checkAsset(image.path);
+    const thumb = await checkAsset(image.thumbnailPath);
     if (
-      metadata.width !== width ||
-      metadata.height !== height ||
-      metadata.format !== "webp"
+      full.format !== "webp" ||
+      full.width !== image.width ||
+      full.height !== image.height ||
+      thumb.format !== "webp" ||
+      Math.max(thumb.width, thumb.height) > 96
     )
-      throw new Error(`Invalid illustration dimensions or format: ${path}`);
-    const digest = createHash("sha256").update(bytes).digest("hex");
-    const duplicate = content.get(digest);
-    if (duplicate)
       throw new Error(
-        `Duplicate illustration content: ${path} and ${duplicate}`,
+        `Invalid local image format or dimensions: ${image.path}`,
       );
-    content.set(digest, path);
   }
 }
 
@@ -93,20 +95,29 @@ for (const path of readdirSync(root, { withFileTypes: true })) {
 }
 
 const missing = entries
-  .filter(({ visual }) => !visual.image)
+  .filter(({ visual }) => !visual.images.length)
   .map(({ id, name }) => ({ id, name }));
 const listed = groupVariants(curatedParts).filter((variants) =>
   variants.every((part) => manifested.has(part.id)),
 ).length;
 
+const selections = entries.map(
+  ({ visual }) => displayHardwareVisual(visual).scope,
+);
+const count = (scope: (typeof selections)[number]) =>
+  selections.filter((selection) => selection === scope).length;
 console.log(
   JSON.stringify(
     {
       groupedListings: listed,
       componentVariants: curatedParts.length,
       accessories: accessoryCatalog.length,
-      renderedIllustrations: renderedVisualIds.length,
-      aiIllustrations: generatedVisuals.length,
+      exactPhotographs: count("photograph"),
+      manufacturerRenders: count("manufacturer-render"),
+      renderedIllustrations: count("product-illustration"),
+      aiIllustrations: count("ai-illustration"),
+      representativeSvg: count("illustration"),
+      representativeSvgFiles: figures.size,
       distinctAssetFiles: paths.size,
       uncoveredModels: missing.length,
       assetBytes: [...paths, ...figures].reduce(

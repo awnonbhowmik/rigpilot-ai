@@ -15,7 +15,11 @@ RigPilot AI helps you plan a PC build around your workload and budget. Choose ha
 - **Evaluate upgrades.** Explore benchmarks by workload and test protocol, and compare estimated energy and ownership costs.
 - **Plan offline.** Install the app in a supported browser and keep editing your local draft with downloaded public data. [Offline planning](docs/architecture/offline-planning.md)
 
-The public workspace works without an account and keeps build drafts in the browser. An optionally configured owner workspace adds saved builds, inventory, purchase records, price watches, and approved retailer searches. [Production and owner setup](docs/production/README.md)
+The public workspace works without an account and keeps build drafts in the browser. Product images are labeled by type and compatibility relies on reviewed hardware evidence. An optionally configured owner workspace adds saved builds, inventory, purchase records, price watches, and approved retailer searches. [Production and owner setup](docs/production/README.md)
+
+## Release status
+
+The public demo runs the 1.0 release candidate. The [readiness checklist](docs/production/readiness.md) records the observed production revision, verification results and hosted gates for stable 1.0.
 
 ## Run locally
 

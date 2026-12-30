@@ -12,12 +12,15 @@ async function json(path) {
 
 const parts = await json("public/catalog-data/discovery.json");
 const accessories = await json("data/hardware/accessories-v1.json");
-const ai = new Set(
-  (await json("data/hardware/generated-visuals-v1.json")).map(({ id }) => id),
-);
+const published = new Set([
+  ...(await json("data/hardware/generated-visuals-v1.json")).map(
+    ({ id }) => id,
+  ),
+  ...(await json("data/hardware/exact-visuals-v1.json")).map(({ id }) => id),
+]);
 const catalogIds = [...parts, ...accessories]
   .map(({ id }) => id)
-  .filter((id) => !ai.has(id))
+  .filter((id) => !published.has(id))
   .sort();
 
 for (let index = 0; index < catalogIds.length; index += 8) {

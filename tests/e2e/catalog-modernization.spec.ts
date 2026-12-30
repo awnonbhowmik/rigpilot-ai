@@ -199,7 +199,7 @@ test("selects an exact processor variant, switches its illustration, and adds th
   const image = listing.getByRole("img");
   await expect(image).toHaveAttribute(
     "alt",
-    "3D illustration of AMD Ryzen 5 7600",
+    /^Exact product photo of AMD Ryzen 5 7600 processor/,
   );
   const original = await image.getAttribute("src");
   await listing

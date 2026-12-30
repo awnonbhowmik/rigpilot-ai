@@ -342,6 +342,11 @@ export async function CatalogPageView({
           </Link>
         )}
         {!demo && <CatalogAttribution />}
+        {!demo && (
+          <Link className="section-link" href="/catalog/photo-credits">
+            Image credits
+          </Link>
+        )}
         <Link
           className="section-link"
           href={catalogURL({ source: demo ? "hardware" : "demo" })}

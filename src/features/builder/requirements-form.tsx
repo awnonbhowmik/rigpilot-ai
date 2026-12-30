@@ -347,6 +347,9 @@ export function RequirementsForm({ owner = false }: { owner?: boolean }) {
   );
   const currentBudget =
     rows.budget?.value ?? previous.requirements?.budgetCents;
+  const exclusiveBudget =
+    rows.exclusive?.value ??
+    previous.requirements?.planning?.budgetCeilingExclusive;
 
   return (
     <div className="ai-workspace">
@@ -373,7 +376,11 @@ export function RequirementsForm({ owner = false }: { owner?: boolean }) {
           <div className="compatibility-overview">
             <Badge tone="accent">{modeNames[source]}</Badge>
             {typeof currentBudget === "number" && (
-              <strong>{formatCents(currentBudget)} maximum</strong>
+              <strong>
+                {exclusiveBudget
+                  ? `Under ${formatCents(currentBudget)}`
+                  : `${formatCents(currentBudget)} maximum`}
+              </strong>
             )}
           </div>
           <form className="feature-form" onSubmit={apply}>

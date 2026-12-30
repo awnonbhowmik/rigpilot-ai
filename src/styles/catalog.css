@@ -523,6 +523,18 @@
   align-items: center;
   gap: 22px;
 }
+.hardware-image-detail {
+  margin: 0;
+  min-width: 0;
+}
+
+.hardware-image-detail figcaption {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.83rem;
+  overflow-wrap: anywhere;
+}
+
 .product-detail-hero .part-visual {
   border: 1px solid var(--border);
   border-radius: 12px;

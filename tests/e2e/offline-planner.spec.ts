@@ -65,7 +65,7 @@ test("installs with local icons, plans offline and caches only public assets", a
   ).toBe(true);
   const imagePaths = [
     "/hardware-images/ai-nh-d15-chromax-black-thumb.webp",
-    "/hardware-images/rendered-opendb-6b03b443-7b22-491c-b301-7e2a285359df-thumb.webp",
+    "/hardware-images/ryzen-5-7600-thumb.webp",
   ];
   for (const path of imagePaths) {
     expect(
@@ -90,14 +90,16 @@ test("installs with local icons, plans offline and caches only public assets", a
   await expect(
     page.getByText("Local draft saved in this browser."),
   ).toBeVisible();
-  const cpuIllustration = page.getByRole("img", {
-    name: "3D illustration of AMD Ryzen 5 7600",
+  const cpuPhoto = page.getByRole("img", {
+    name: /^Exact product photo of AMD Ryzen 5 7600 processor/,
   });
   await expect
-    .poll(() =>
-      cpuIllustration.evaluate((img: HTMLImageElement) => img.naturalWidth),
-    )
+    .poll(() => cpuPhoto.evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBe(96);
+  await expect(page.getByRole("link", { name: "CC0-1.0" })).toHaveAttribute(
+    "href",
+    "https://creativecommons.org/publicdomain/zero/1.0/",
+  );
   await page
     .getByLabel("Describe your workload")
     .fill(

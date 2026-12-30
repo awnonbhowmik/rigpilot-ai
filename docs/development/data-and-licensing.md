@@ -14,11 +14,13 @@ The source-to-snapshot pipeline uses `npm run catalog:dry-run` with a pinned che
 
 The public benchmark archive tracks test protocol and hardware variant. Treat user measurements and saved workspace records as private and owner-scoped. Source provenance never replaces compatibility checks.
 
-## Catalog illustrations
+## Catalog images
 
-The catalog publishes original images for the bundled component variants and accessories. Each image is matched to a catalog ID. The site labels the images as 3D or AI illustrations. Use technical specifications and reviewed evidence for fit, clearance, connectors and purchasing decisions. Original SVG figures cover database-only parts, user-entered parts, demo fixtures, and failed image loads.
+The resolver selects a reviewed exact product photo first, then an authorized exact manufacturer render, a model-associated 3D illustration, an AI illustration, and a representative SVG. Each image is matched to a catalog ID and labeled by type. Use technical specifications and reviewed evidence for fit, clearance, connectors and compatibility.
 
-Most illustrations are generated locally in Blender from the hardware kind, available dimensions, model and published attributes in the bundled catalog. The generator uses simplified geometry. The [AI manifest](../../data/hardware/generated-visuals-v1.json) records the small set of ImageGen assets with their model IDs, prompts, and product information sources. The rendering process uses no third-party photos. OpenDB data retains its existing attribution and license.
+The [exact image manifest](../../data/hardware/exact-visuals-v1.json) records model identity, creator, source, redistribution terms, adaptations and review date. The catalog image credits page at `/catalog/photo-credits` and the individual product and offline views provide attribution. Share-alike adaptations retain the listed image license. An authorized manufacturer render needs a verifiable redistribution grant in its record.
+
+Blender renders use simplified geometry and available attributes in the bundled catalog. The [AI manifest](../../data/hardware/generated-visuals-v1.json) records the three generated assets and their prompts. The asset build skips 3D copies for models already covered by reviewed exact or retained AI images. Database-only, user-entered and demo hardware use local representative figures when a dedicated catalog image is unavailable. OpenDB data retains its existing attribution and license.
 
 ### Refresh the render set
 
@@ -32,4 +34,4 @@ npm run assets:pack-renders -- /tmp/rigpilot-renders
 npm run audit:images
 ```
 
-Use a fresh output directory for a full refresh. To split the render across workers, pass `--shard` with a zero-based worker index and `--shards` with the total worker count. The audit checks the existence, dimensions, coverage and byte uniqueness of the full-size images and thumbnails. Add `-- --missing` to print uncovered bundled model IDs.
+Use a fresh output directory for a full refresh. To split the render across workers, pass `--shard` with a zero-based worker index and `--shards` with the total worker count. The audit checks the existence, dimensions, classification, coverage and byte uniqueness of the full-size images and thumbnails. Add `-- --missing` to print uncovered bundled model IDs.

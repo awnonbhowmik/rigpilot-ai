@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Restored 18 licensed exact-model photos with credits. Kept distinct 3D and AI illustrations for the remaining bundled models and accessories.
+- Applied the offline shell and service-worker headers at Netlify’s static layer and included image contents in the offline cache version.
+- Clarified strict budget ceilings in AI Builder, prevented mobile sorting before the picker is interactive, and expanded CI to cover the public browser suite and hardware evidence audit.
+- Recorded the production baseline and remaining hosted gates for stable 1.0.
+
 - Added an installable offline planner using the same local draft, requirements and compatibility rules.
 - Published distinct original illustrations for each bundled component variant and accessory, with labeled AI and 3D assets and local visual fallbacks.
 
