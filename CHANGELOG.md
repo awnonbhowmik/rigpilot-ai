@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Organized hardware images, scripts and manifests by purpose, preserved legacy image links, and removed duplicate fallback artwork and the unused in-memory quota helper.
+- Grouped foundation and feature styles and removed retired layout rules, unused domain schemas, and a redundant optimizer catalog instance.
 
 - Restored 18 licensed exact-model photos with credits. Kept distinct 3D and AI illustrations for the remaining bundled models and accessories.
 - Applied the offline shell and service-worker headers at Netlify’s static layer and included image contents in the offline cache version.

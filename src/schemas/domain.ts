@@ -180,7 +180,6 @@ export const componentSchema = z.discriminatedUnion("kind", [
 ]);
 export const retailerSchema = z.object({ id, name: label });
 export const offerCondition = z.enum(["new", "used", "refurbished", "unknown"]);
-const ownedCondition = z.enum(["new", "used", "refurbished"]);
 export const retailerOfferSchema = z.object({
   id,
   componentId: id,
@@ -199,16 +198,6 @@ export const retailerOfferSchema = z.object({
   homeDelivery: z.boolean().nullable(),
   availability: z.enum(["in-stock", "out-of-stock", "unknown"]),
   url: httpsUrl.optional(),
-  source: sourceSchema,
-});
-export const priceHistorySchema = z.object({
-  componentId: id,
-  retailerId: id,
-  currency: z.literal("USD"),
-  priceCents: centsSchema,
-  shippingCents: centsSchema.nullable(),
-  condition: offerCondition,
-  observedAt: dateTime,
   source: sourceSchema,
 });
 export const benchmarkSchema = z
@@ -340,27 +329,4 @@ export const optimizationResultSchema = z.object({
     }),
   ),
   unresolvedConstraints: z.array(z.string().min(1).max(400)),
-});
-export const hardwareInventorySchema = z.object({
-  id,
-  componentId: id,
-  quantity,
-  condition: ownedCondition,
-  purchased: z.boolean(),
-  lockedForBuild: z.boolean(),
-});
-export const purchaseRecordSchema = z.object({
-  id,
-  componentId: id,
-  retailerId: id,
-  quantity,
-  purchasedAt: dateTime,
-  cost: costEstimateSchema,
-});
-export const providerUsageSchema = z.object({
-  provider: id,
-  periodStartsAt: dateTime,
-  periodEndsAt: dateTime,
-  requests: nonnegativeInteger,
-  requestLimit: nonnegativeInteger,
 });

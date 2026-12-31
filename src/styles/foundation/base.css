@@ -28,8 +28,7 @@ svg {
 }
 h1,
 h2,
-.brand,
-.stat-value {
+.brand {
   font-family: "Manrope Variable", Arial, sans-serif;
 }
 .muted {

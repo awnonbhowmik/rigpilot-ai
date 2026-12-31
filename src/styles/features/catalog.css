@@ -400,19 +400,6 @@
 .hardware-purchase-strip .section-link {
   font-size: 0.78rem;
 }
-.hardware-products-list .hardware-product {
-  grid-template-columns: minmax(110px, 165px) minmax(0, 1fr);
-  grid-template-rows: 1fr;
-}
-.hardware-products-list .part-visual {
-  height: 100%;
-  min-height: 100px;
-  border-bottom: 0;
-  border-right: 1px solid var(--border);
-}
-.hardware-products-list .hardware-product-body {
-  padding: 12px 16px;
-}
 .hardware-pagination {
   display: flex;
   flex-wrap: wrap;
@@ -721,12 +708,6 @@
   }
   .part-visual span {
     font-size: 0.62rem;
-  }
-  .hardware-products-list .hardware-product {
-    grid-template-columns: minmax(68px, 94px) minmax(0, 1fr);
-  }
-  .hardware-products-list .hardware-product-body {
-    padding: 9px;
   }
   .product-detail-hero {
     grid-template-columns: minmax(0, 1fr);
