@@ -1,27 +1,38 @@
-# Security
+# Security policy
 
-Report vulnerabilities privately to the repository owner. If the repository offers **Security → Report a vulnerability**, use that channel. Include the affected version and steps to reproduce the behavior. Keep credentials and personal information out of reports.
+## Report a vulnerability
 
-The public deployment serves demonstrations, the attributed hardware sample, and a minimal health endpoint. Live retailer endpoints require the configured GitHub owner and an unexpired database session. Every mutation validates same-origin JSON. Better Auth handles OAuth state, secure cookies, and revocation. The app requests no additional GitHub scopes and discards OAuth tokens.
+Use **Report a vulnerability** under the repository’s **Security and quality** tab when private reporting is available. If the button is unavailable, ask the repository owner for a private reporting channel. Keep the report and its technical details private. [GitHub’s private reporting guide](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately)
 
-The retailer service uses a fixed SerpApi host. It never requests retailer pages or owner-entered URLs. Database failures deny live searches. Shared quotas, a deployment switch, and an owner kill switch guard the provider. Keep the administrative database connection outside Netlify, and use distinct public reader and private runtime roles. [Owner and retailer operations](docs/architecture/retailer-search.md)
+Include the affected version or commit, what was affected, and enough sanitized detail for the maintainer to investigate. Remove credentials, session tokens, raw provider responses, and personal information from logs or screenshots.
 
-Documents use a per-request nonce script policy and baseline clickjacking, MIME-sniffing, referrer, and feature-permission headers. Deploy previews remain credential-free. Keep provider secrets in Netlify's production Functions environment only after verifying authorization, privileges, and the free quota controls.
+## Owner access and private data
 
-Compatibility requirements and submitted evidence are kept in browser storage. The checker validates and bounds settings and solver inputs locally. It treats evidence links as references and makes no server-side requests to their destinations. User evidence is rendered as text and cannot grant independently reviewed status. Avoid storing credentials or personal documents in browser evidence records.
+- Private operations require the configured GitHub owner identity and an unexpired PostgreSQL-backed session. Better Auth manages OAuth state, cookies, and revocation. Protected mutations validate same-origin JSON requests.
+- Saved builds, inventory, purchases, watchlists, and performance records are owner-scoped. The app serves private responses with `Cache-Control: private, no-store`. Sign-out revokes the database token and refreshes other browser tabs.
+- Private workspace exports cover owner-entered records and catalog facts. Provider quotes, account credentials, and session data stay outside the archive. Use synthetic records in fixtures and preview builds.
 
-The AI Builder defaults to browser-local interpretation. Optional inference endpoints require a verified owner session and reject cross-origin mutations. Ollama is restricted to a configured loopback development endpoint and a locally installed model. The Gemini adapter is policy-disabled for the personal workspace. Cloud paths minimize data, reserve quota in PostgreSQL before contacting the provider, and keep prompts and responses out of server persistence. See [AI interpretation boundaries](docs/architecture/ai-requirements.md).
+[Private tracking](docs/architecture/private-tracking.md) · [Performance workspace](docs/architecture/performance-ownership.md)
 
-The Build Optimizer loads its same-origin worker and catalog asset on demand. Briefs, owned quantities, reports and transient quotes are processed in the tab. Applying a build saves a reviewed hardware draft through the existing Manual Builder store. Owner-approved retailer lookups pass through the existing protected endpoint, quotas and retention policy.
+## Retailer and AI providers
 
-The private tracking API reuses owner sessions and same-origin JSON checks. Owner-scoped queries and composite foreign keys apply to private builds, allocations and purchase records. Private API responses use `Cache-Control: private, no-store`. Restored personal drafts and optimizer data remain in tab memory until explicitly saved. History archives contain purchase and catalog facts entered by the owner, and omit provider quotes, account credentials, and session data. Keep actual records out of deployment previews and test fixtures. [Private workspace deployment and permissions](docs/architecture/private-tracking.md)
+- Live retailer search uses the fixed SerpApi endpoint. It requires owner authorization, deployment and owner switches, and a shared quota reservation in PostgreSQL. Database failures deny searches. Catalog autocomplete and accessory browsing use catalog data.
+- Requirements interpretation runs locally by default. Ollama is limited to a configured loopback endpoint in development. The Gemini adapter is policy-disabled for the personal workspace. Cloud paths require owner authorization and quota controls and keep raw prompts and responses out of server persistence.
 
-The performance workspace requires the same database-backed owner authorization. System, measurement and energy records remain owner-scoped and use private, non-cacheable responses. The app only imports bounded JSON data after owner review. It does not execute benchmarks or upload benchmark data to outside services. The public Blender asset contains reviewed CC0 aggregates. [Performance data and rollout](docs/architecture/performance-ownership.md)
+[Retailer search](docs/architecture/retailer-search.md) · [AI requirements interpretation](docs/architecture/ai-requirements.md)
 
-Preview and branch builds disable private configuration even if runtime deploy metadata is missing. Signed-in document responses use private/no-store and noindex. Sign-out revokes the database token and refreshes other browser tabs. Operational failures report bounded categories and reference IDs. Keep account data and provider payloads out of incident reports. Use the [production security and recovery guide](docs/production/deployment.md) and [verification checklist](docs/production/readiness.md) before activating hosted services.
+## Browser data and offline access
 
-Shopping Plan uses existing owner sessions and ledger transactions. Its public version uses browser-local planning data. Owner-entered observations can enter history, while provider offers follow the existing retention controls. Product assets are local and require a reviewed license per exact model.
+- The service worker caches only allowlisted public assets from the same origin. Owner pages, authentication, private API responses, and retailer responses stay outside that cache.
+- Drafts, compatibility inputs, and custom evidence follow the browser-local planner’s storage rules. User evidence is treated as text or reference links, with independently reviewed evidence identified separately. Use synthetic records when sharing a draft or screenshot.
+- The optimizer runs in a same-origin worker. Transient quotes stay in tab memory, and applying a build saves its reviewed hardware selections through Manual Builder.
 
-Phase 11 keeps the public accessory inventory separate from private owner inventory and selection. Exact catalog accessory IDs remain validated in the existing owner records. Manual offer checks use the same session and origin controls as component checks. Product photos are reviewed local files. The application makes no retailer requests for accessory browsing or catalog autocomplete.
+[Offline planner](docs/architecture/offline-planning.md) · [Compatibility evidence](docs/architecture/hardware-compatibility.md) · [Build optimization](docs/architecture/build-optimization.md)
 
-The service worker stores only reviewed, same-origin public assets on its allowlist. Offline planning uses the browser-local anonymous draft. Owner documents, authentication, private APIs and retailer responses stay outside the cache. [Offline cache boundaries](docs/architecture/offline-planning.md)
+## Deployment and recovery
+
+Deploy previews and branch builds use the credential-free configuration. Production uses separate public read-only and private runtime database roles. Keep administrative database access outside Netlify and scope approved provider secrets to production Functions.
+
+App documents use a per-request script nonce and baseline security headers. Signed-in documents also use private cache directives and noindex. Operational logs use bounded categories and reference IDs.
+
+[Deployment and recovery](docs/production/deployment.md) · [Release readiness](docs/production/readiness.md)

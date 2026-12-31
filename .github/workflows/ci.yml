@@ -26,13 +26,23 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - run: npm run format:check
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run audit:images
-      - run: npm run audit:evidence
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e -- --workers=2
+      - name: Install dependencies
+        run: npm ci
+      - name: Check formatting
+        run: npm run format:check
+      - name: Lint source
+        run: npm run lint
+      - name: Check TypeScript
+        run: npm run typecheck
+      - name: Run unit and integration tests
+        run: npm test
+      - name: Audit catalog images
+        run: npm run audit:images
+      - name: Audit hardware evidence
+        run: npm run audit:evidence
+      - name: Build for production
+        run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run public browser tests
+        run: npm run test:e2e -- --workers=2
