@@ -1,13 +1,14 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative, sep } from "node:path";
 import { parseArgs } from "node:util";
 import sharp from "sharp";
 import { curatedParts } from "@/features/catalog/model/curated";
 import { groupVariants } from "@/features/catalog/model/variants";
 import { accessoryCatalog } from "@/lib/hardware/accessories";
-import { exactVisuals } from "@/lib/hardware/exact-visuals";
-import { generatedVisuals } from "@/lib/hardware/generated-visuals";
-import { renderedVisualIds } from "@/lib/hardware/rendered-visuals";
+import { exactVisuals } from "@/lib/hardware/visuals/exact";
+import { generatedVisuals } from "@/lib/hardware/visuals/generated";
+import { renderedVisualIds } from "@/lib/hardware/visuals/rendered";
 import {
   displayHardwareVisual,
   resolveAccessoryVisual,
@@ -17,6 +18,7 @@ import {
 
 const { values } = parseArgs({ options: { missing: { type: "boolean" } } });
 const root = "public/hardware-images";
+const figureSources = new Set<string>();
 const figures = new Set(
   readdirSync(`${root}/figures`)
     .filter((name) => name.endsWith(".svg"))
@@ -27,6 +29,9 @@ const figures = new Set(
         /<script|<foreignObject|https?:[^/]/i.test(file)
       )
         throw new Error(`Invalid fallback illustration ${name}`);
+      if (figureSources.has(file))
+        throw new Error(`Duplicate fallback illustration: ${name}`);
+      figureSources.add(file);
       return `/hardware-images/figures/${name}`;
     }),
 );
@@ -35,11 +40,13 @@ const entries = [
   ...curatedParts.map((part) => ({
     id: part.id,
     name: part.name,
+    kind: part.kind,
     visual: resolveHardwareVisual(part.kind, part),
   })),
   ...accessoryCatalog.map((part) => ({
     id: part.id,
     name: part.name,
+    kind: part.kind,
     visual: resolveAccessoryVisual(part),
   })),
 ];
@@ -69,10 +76,17 @@ async function checkAsset(path: string) {
   return sharp(bytes).metadata();
 }
 
-async function check(visual: HardwareVisual) {
+async function check(visual: HardwareVisual, kind: string) {
   if (!figures.has(visual.figure.path))
     throw new Error(`Missing fallback: ${visual.figure.path}`);
   for (const image of visual.images) {
+    if (
+      image.scope === "product-illustration" &&
+      !image.path.startsWith(`/hardware-images/renders/${kind}/`)
+    )
+      throw new Error(
+        `Render stored under the wrong hardware category: ${image.path}`,
+      );
     const full = await checkAsset(image.path);
     const thumb = await checkAsset(image.thumbnailPath);
     if (
@@ -88,10 +102,18 @@ async function check(visual: HardwareVisual) {
   }
 }
 
-for (const { visual } of entries) await check(visual);
-for (const path of readdirSync(root, { withFileTypes: true })) {
-  if (path.isFile() && !paths.has(`/hardware-images/${path.name}`))
-    throw new Error(`Unexpected public hardware asset: ${path.name}`);
+for (const { visual, kind } of entries) await check(visual, kind);
+for (const entry of readdirSync(root, {
+  recursive: true,
+  withFileTypes: true,
+})) {
+  if (entry.isDirectory()) continue;
+  const name = relative(root, join(entry.parentPath, entry.name))
+    .split(sep)
+    .join("/");
+  const path = `/hardware-images/${name}`;
+  if (!entry.isFile() || (!paths.has(path) && !figures.has(path)))
+    throw new Error(`Unexpected public hardware asset: ${name}`);
 }
 
 const missing = entries

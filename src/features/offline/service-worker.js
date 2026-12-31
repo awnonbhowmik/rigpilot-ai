@@ -36,7 +36,7 @@ const allowedNavigation = new Set([
   shell,
 ]);
 const imagePath =
-  /^\/hardware-images\/(?:[a-z0-9-]+\.webp|figures\/[a-z0-9-]+\.svg)$/;
+  /^\/hardware-images\/(?:exact|ai|renders\/[a-z-]+)\/[a-z0-9-]+\.webp$/;
 const runtimeLimit = 96;
 
 function expectedType(path) {

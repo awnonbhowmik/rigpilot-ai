@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { readFile, readdir } from "node:fs/promises";
+import { glob, readFile, readdir } from "node:fs/promises";
+import { sep } from "node:path";
 import { build } from "esbuild";
 
 const shared = {
@@ -26,10 +27,11 @@ const figures = (await readdir("public/hardware-images/figures"))
   .filter((name) => name.endsWith(".svg"))
   .sort()
   .map((name) => `/hardware-images/figures/${name}`);
-const images = (await readdir("public/hardware-images"))
-  .filter((name) => name.endsWith(".webp"))
-  .sort()
-  .map((name) => `/hardware-images/${name}`);
+const images = (
+  await Array.fromAsync(glob("**/*.webp", { cwd: "public/hardware-images" }))
+)
+  .map((name) => `/hardware-images/${name.split(sep).join("/")}`)
+  .sort();
 const digest = createHash("sha256");
 for (const path of [
   "src/features/offline/service-worker.js",
@@ -42,10 +44,9 @@ for (const path of [
   "public/catalog-data/discovery.json",
   "public/catalog-data/LICENSE.txt",
   "public/catalog-data/UPSTREAM-NOTICE.md",
-  "data/hardware/exact-visuals-v1.json",
-  "data/hardware/rendered-visuals-v1.json",
-  "data/hardware/generated-visuals-v1.json",
-  "scripts/assets/illustrations.mjs",
+  "data/hardware/visuals/exact-visuals-v1.json",
+  "data/hardware/visuals/rendered-visuals-v1.json",
+  "data/hardware/visuals/generated-visuals-v1.json",
 ])
   digest.update(await readFile(path));
 for (const path of [...figures, ...images]) {

@@ -1,8 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
-import {
-  createRequestBudget,
-  QuotaExhaustedError,
-} from "@/lib/security/request-budget";
+import { describe, expect, it } from "vitest";
 import { validateEnvironment } from "@/lib/validation/environment";
 
 describe("the server environment", () => {
@@ -17,7 +13,6 @@ describe("the server environment", () => {
       RETAILER_MONTHLY_REQUEST_LIMIT: 200,
       RETAILER_HOURLY_REQUEST_LIMIT: 20,
       RETAILER_LIVE_ENABLED: "false",
-      PROVIDER_CACHE_TTL_SECONDS: 0,
       DATABASE_URL: undefined,
       GEMINI_API_KEY: undefined,
     });
@@ -35,54 +30,5 @@ describe("the server environment", () => {
     expect(() =>
       validateEnvironment({ AI_MONTHLY_REQUEST_LIMIT: "1.5" }),
     ).toThrow("AI_MONTHLY_REQUEST_LIMIT");
-  });
-});
-
-describe("request budgets", () => {
-  it("deduplicates concurrent requests and caches successful responses until expiry", async () => {
-    let time = Date.UTC(2026, 11, 1);
-    const budget = createRequestBudget<string>(
-      { monthlyLimit: 2, cacheTtlMs: 1000 },
-      () => time,
-    );
-    const load = vi.fn(async () => "fixture");
-    expect(
-      await Promise.all([budget.run("same", load), budget.run("same", load)]),
-    ).toEqual(["fixture", "fixture"]);
-    expect(await budget.run("same", load)).toBe("fixture");
-    expect(load).toHaveBeenCalledTimes(1);
-    time += 1100;
-    await budget.run("same", load);
-    expect(load).toHaveBeenCalledTimes(2);
-    await expect(budget.run("different", load)).rejects.toBeInstanceOf(
-      QuotaExhaustedError,
-    );
-  });
-
-  it("counts failure toward the request limit and resets at a UTC month boundary", async () => {
-    let time = Date.UTC(2026, 11, 31);
-    const budget = createRequestBudget<string>(
-      { monthlyLimit: 1, cacheTtlMs: 0 },
-      () => time,
-    );
-    const failed = vi.fn(async () => {
-      throw new Error("provider error");
-    });
-    const load = vi.fn(async () => "fixture");
-    await expect(budget.run("same", failed)).rejects.toThrow("provider error");
-    await expect(budget.run("same", load)).rejects.toBeInstanceOf(
-      QuotaExhaustedError,
-    );
-    time = Date.UTC(2027, 0, 1);
-    await expect(budget.run("same", load)).resolves.toBe("fixture");
-  });
-
-  it("treats a zero limit as disabled", async () => {
-    const budget = createRequestBudget({ monthlyLimit: 0, cacheTtlMs: 0 });
-    const load = vi.fn();
-    await expect(budget.run("any", load)).rejects.toBeInstanceOf(
-      QuotaExhaustedError,
-    );
-    expect(load).not.toHaveBeenCalled();
   });
 });

@@ -1,13 +1,13 @@
 import { z } from "zod";
 import { productImageSchema } from "@/schemas/domain";
 import type { Component } from "@/types/domain";
-import manifest from "../../../data/hardware/generated-visuals-v1.json";
+import manifest from "../../../../data/hardware/visuals/generated-visuals-v1.json";
 
 const generatedVisualSchema = productImageSchema
   .omit({ license: true, credit: true })
   .extend({
     id: z.string().regex(/^opendb-[0-9a-f-]{36}$/),
-    path: z.string().regex(/^\/hardware-images\/ai-[a-z0-9-]+\.webp$/),
+    path: z.string().regex(/^\/hardware-images\/ai\/[a-z0-9-]+\.webp$/),
     thumbnailPath: productImageSchema.shape.thumbnailPath.unwrap(),
     generator: z.string().min(1).max(120),
     reviewedAt: z.iso.date(),

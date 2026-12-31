@@ -23,7 +23,7 @@ test("restores credited exact product photos and keeps board evidence visible", 
     "https://creativecommons.org/publicdomain/zero/1.0/",
   );
 
-  await page.route("**/hardware-images/ryzen-5-5600g.webp", (route) =>
+  await page.route("**/hardware-images/exact/ryzen-5-5600g.webp", (route) =>
     route.abort(),
   );
   await page.reload();
@@ -54,7 +54,7 @@ test("identifies a generated illustration and falls back if its asset fails", as
     .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBe(720);
 
-  await page.route("**/hardware-images/ai-nh-d15-chromax-black.webp", (route) =>
+  await page.route("**/hardware-images/ai/nh-d15-chromax-black.webp", (route) =>
     route.abort(),
   );
   await page.reload();
@@ -141,18 +141,37 @@ test("plans a real accessory on mobile and separates unpriced from already-owned
   }
 });
 
-test("preserves the catalog image and app icon aliases", async ({
-  request,
-}) => {
+test("preserves legacy image and icon URLs", async ({ request }) => {
   for (const [legacy, current] of [
     [
       "/catalog-data/images/ryzen-5-5600g.webp",
-      "/hardware-images/ryzen-5-5600g.webp",
+      "/hardware-images/exact/ryzen-5-5600g.webp",
     ],
     [
       "/hardware-images/rendered-opendb-7564da71-725e-4a56-9d79-d80377b7a92f.webp",
-      "/hardware-images/ryzen-5-5600g.webp",
+      "/hardware-images/exact/ryzen-5-5600g.webp",
     ],
+    [
+      "/hardware-images/ryzen-5-5600g.webp",
+      "/hardware-images/exact/ryzen-5-5600g.webp",
+    ],
+    [
+      "/hardware-images/rendered-opendb-103ad632-4a9b-4126-9ed9-9d7ef4793060-thumb.webp",
+      "/hardware-images/renders/cpu/opendb-103ad632-4a9b-4126-9ed9-9d7ef4793060-thumb.webp",
+    ],
+    [
+      "/hardware-images/ai-nh-d15-chromax-black-thumb.webp",
+      "/hardware-images/ai/nh-d15-chromax-black-thumb.webp",
+    ],
+    [
+      "/hardware-images/figures/ssd-sata.svg",
+      "/hardware-images/figures/storage.svg",
+    ],
+    [
+      "/hardware-images/figures/accessory.svg",
+      "/hardware-images/figures/adapter.svg",
+    ],
+    ["/workstation.webp", "/images/workstation.webp"],
     ["/icon.svg", "/icons/rigpilot.svg"],
   ]) {
     const alias = await request.get(legacy, { maxRedirects: 0 });
@@ -166,4 +185,7 @@ test("preserves the catalog image and app icon aliases", async ({
     await expect(relocated).toBeOK();
     expect(await original.body()).toEqual(await relocated.body());
   }
+  expect(
+    (await request.get("/hardware-images/unknown-model.webp")).status(),
+  ).toBe(404);
 });

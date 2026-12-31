@@ -176,7 +176,6 @@ const figures = {
   sodimm: memory(true, false),
   "sodimm-kit": memory(true, true),
   hdd: drive(false),
-  "ssd-sata": drive(true),
   "ssd-m2": stick(false),
   "ssd-msata": stick(true),
   storage: drive(true),
@@ -205,7 +204,6 @@ const figures = {
       .join(""),
   monitor: panel(false),
   "pen-display": panel(true),
-  accessory: cable("adapter"),
   adapter: cable("adapter"),
   cable: cable("video"),
   "cable-usbc": cable("usb-c"),
@@ -226,7 +224,7 @@ const figures = {
     block(139, 48, 30, 21, colors.dark),
 };
 const directory = new URL(
-  "../../public/hardware-images/figures/",
+  "../../../public/hardware-images/figures/",
   import.meta.url,
 );
 await mkdir(directory, { recursive: true });

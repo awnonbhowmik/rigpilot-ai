@@ -1,13 +1,5 @@
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
-import exactVisuals from "./data/hardware/exact-visuals-v1.json";
-import renderedVisualIds from "./data/hardware/rendered-visuals-v1.json";
-import legacyImageModels from "./data/hardware/legacy-image-models.json";
-
-const exactPaths = new Map(
-  exactVisuals.map(({ id, productImage }) => [id, productImage]),
-);
-const renderedIds = new Set(renderedVisualIds);
 
 export default function config(phase: string): NextConfig {
   const revision = process.env.COMMIT_REF ?? process.env.GITHUB_SHA;
@@ -36,27 +28,21 @@ export default function config(phase: string): NextConfig {
           destination: "/icons/rigpilot.svg",
           permanent: false,
         },
-        ...Object.entries(legacyImageModels).flatMap(([name, id]) => {
-          const exact = exactPaths.get(id);
-          return ["", "-thumb"].flatMap((suffix) => {
-            const rendered = `/hardware-images/rendered-${id}${suffix}.webp`;
-            const destination =
-              (suffix ? exact?.thumbnailPath : exact?.path) ?? rendered;
-            const legacy = `${name}${suffix}.webp`;
-            const sources = [
-              `/catalog-data/images/${legacy}`,
-              `/hardware-images/${legacy}`,
-            ];
-            if (exact && !renderedIds.has(id)) sources.push(rendered);
-            return sources
-              .filter((source) => source !== destination)
-              .map((source) => ({
-                source,
-                destination,
-                permanent: false,
-              }));
-          });
-        }),
+        {
+          source: "/workstation.webp",
+          destination: "/images/workstation.webp",
+          permanent: false,
+        },
+        {
+          source: "/hardware-images/figures/ssd-sata.svg",
+          destination: "/hardware-images/figures/storage.svg",
+          permanent: false,
+        },
+        {
+          source: "/hardware-images/figures/accessory.svg",
+          destination: "/hardware-images/figures/adapter.svg",
+          permanent: false,
+        },
       ];
     },
     async headers() {

@@ -4,7 +4,7 @@ import { PageHeading } from "@/components/layout/page-heading";
 import { Card } from "@/components/ui/card";
 import { ImageCredit } from "@/features/catalog/image-credit";
 import { curatedParts } from "@/features/catalog/model/curated";
-import { exactVisualCredit, exactVisuals } from "@/lib/hardware/exact-visuals";
+import { exactVisualCredit, exactVisuals } from "@/lib/hardware/visuals/exact";
 
 export const metadata: Metadata = { title: "Catalog Image Credits" };
 

@@ -18,9 +18,9 @@ The public benchmark archive tracks test protocol and hardware variant. Treat us
 
 The resolver selects a reviewed exact product photo first, then an authorized exact manufacturer render, a model-associated 3D illustration, an AI illustration, and a representative SVG. Each image is matched to a catalog ID and labeled by type. Use technical specifications and reviewed evidence for fit, clearance, connectors and compatibility.
 
-The [exact image manifest](../../data/hardware/exact-visuals-v1.json) records model identity, creator, source, redistribution terms, adaptations and review date. The catalog image credits page at `/catalog/photo-credits` and the individual product and offline views provide attribution. Share-alike adaptations retain the listed image license. An authorized manufacturer render needs a verifiable redistribution grant in its record.
+The [exact image manifest](../../data/hardware/visuals/exact-visuals-v1.json) records model identity, creator, source, redistribution terms, adaptations and review date. The catalog image credits page at `/catalog/photo-credits` and the individual product and offline views provide attribution. Share-alike adaptations retain the listed image license. An authorized manufacturer render needs a verifiable redistribution grant in its record.
 
-Blender renders use simplified geometry and available attributes in the bundled catalog. The [AI manifest](../../data/hardware/generated-visuals-v1.json) records the three generated assets and their prompts. The asset build skips 3D copies for models already covered by reviewed exact or retained AI images. Database-only, user-entered and demo hardware use local representative figures when a dedicated catalog image is unavailable. OpenDB data retains its existing attribution and license.
+Blender renders use simplified geometry and available attributes in the bundled catalog. The [AI manifest](../../data/hardware/visuals/generated-visuals-v1.json) records the three generated assets and their prompts. The asset build skips 3D copies for models already covered by reviewed exact or retained AI images. Database-only, user-entered and demo hardware use local representative figures when a dedicated catalog image is unavailable. OpenDB data retains its existing attribution and license.
 
 ### Refresh the render set
 

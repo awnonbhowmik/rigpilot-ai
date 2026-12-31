@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { productImageSchema } from "@/schemas/domain";
 import type { Component } from "@/types/domain";
-import manifest from "../../../data/hardware/exact-visuals-v1.json";
+import manifest from "../../../../data/hardware/visuals/exact-visuals-v1.json";
 
 const licenses = {
   "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -20,7 +20,7 @@ const allowedLicenses = [
 
 const exactVisualSchema = productImageSchema
   .extend({
-    path: z.string().regex(/^\/hardware-images\/[a-z0-9-]+\.webp$/),
+    path: z.string().regex(/^\/hardware-images\/exact\/[a-z0-9-]+\.webp$/),
     thumbnailPath: productImageSchema.shape.thumbnailPath.unwrap(),
     origin: z.enum(["photograph", "manufacturer-render"]),
     license: z.enum(allowedLicenses),

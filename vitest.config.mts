@@ -10,9 +10,9 @@ export default defineConfig({
     coverage: {
       include: [
         "src/schemas/**/*.ts",
-        "src/lib/catalog/*.ts",
+        "src/features/catalog/model/*.ts",
         "src/lib/auth/{config,owner}.ts",
-        "src/lib/compatibility/*.ts",
+        "src/features/compatibility/model/**/*.ts",
         "scripts/catalog/{normalize,pipeline,store}.ts",
         "src/lib/retailers/**/*.ts",
         "src/lib/security/**/*.ts",

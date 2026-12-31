@@ -32,12 +32,12 @@ export const productImageSchema = z.object({
   path: z
     .string()
     .regex(
-      /^\/(?:hardware-images|catalog-data\/images)\/[a-z0-9-]+\.(webp|avif|png|jpg)$/,
+      /^\/(?:hardware-images(?:\/(?:exact|ai|renders\/[a-z-]+))?|catalog-data\/images)\/[a-z0-9-]+\.(webp|avif|png|jpg)$/,
     ),
   thumbnailPath: z
     .string()
     .regex(
-      /^\/(?:hardware-images|catalog-data\/images)\/[a-z0-9-]+-thumb\.webp$/,
+      /^\/(?:hardware-images(?:\/(?:exact|ai|renders\/[a-z-]+))?|catalog-data\/images)\/[a-z0-9-]+-thumb\.webp$/,
     )
     .optional(),
   alt: label,

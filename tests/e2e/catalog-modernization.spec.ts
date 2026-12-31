@@ -214,7 +214,7 @@ test("selects an exact processor variant, switches its illustration, and adds th
   );
   await expect(image).toHaveAttribute(
     "src",
-    /rendered-opendb-103ad632-4a9b-4126-9ed9-9d7ef4793060-thumb\.webp$/,
+    /\/renders\/cpu\/opendb-103ad632-4a9b-4126-9ed9-9d7ef4793060-thumb\.webp$/,
   );
   expect(await image.getAttribute("src")).not.toBe(original);
   await expect(listing.getByText("3D", { exact: true })).toBeVisible();

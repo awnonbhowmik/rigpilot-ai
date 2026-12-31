@@ -109,7 +109,7 @@ it("assigns a distinct catalog visual to every listed variant and accessory", ()
   const photo = resolveHardwareVisual(cpu.kind, cpu);
   expect(displayHardwareVisual(photo)).toMatchObject({
     scope: "photograph",
-    path: "/hardware-images/ryzen-5-5600g.webp",
+    path: "/hardware-images/exact/ryzen-5-5600g.webp",
     attribution: {
       license: "CC0-1.0",
       credit: expect.stringContaining("FritzchensFritz"),
@@ -119,7 +119,7 @@ it("assigns a distinct catalog visual to every listed variant and accessory", ()
     displayHardwareVisual(
       photo,
       false,
-      new Set(["/hardware-images/ryzen-5-5600g.webp"]),
+      new Set(["/hardware-images/exact/ryzen-5-5600g.webp"]),
     ),
   ).toMatchObject({ scope: "illustration", attribution: undefined });
   const cooler = part("47be70e3");
@@ -128,7 +128,7 @@ it("assigns a distinct catalog visual to every listed variant and accessory", ()
   ).toMatchObject({
     scope: "ai-illustration",
     label: "AI illustration",
-    path: "/hardware-images/ai-nh-d15-chromax-black-thumb.webp",
+    path: "/hardware-images/ai/nh-d15-chromax-black-thumb.webp",
   });
 });
 
@@ -151,7 +151,10 @@ it("provides specific original figures for database-only, custom and demo hardwa
     source: { ...cpu.source, mode: "demonstration" },
   });
   expect(demo).toMatchObject({ demonstration: true, images: [] });
-  expect(resolveAccessoryVisual().figure.path).toMatch(/\/accessory\.svg$/);
+  expect(resolveAccessoryVisual().figure).toMatchObject({
+    path: "/hardware-images/figures/adapter.svg",
+    alt: "generic computer accessory",
+  });
 });
 
 it("keeps exact listed CPU support distinct from known firmware and neighboring board models", () => {

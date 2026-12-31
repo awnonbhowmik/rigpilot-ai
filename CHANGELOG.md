@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Organized hardware images, scripts and manifests by purpose, preserved legacy image links, and removed duplicate fallback artwork and the unused in-memory quota helper.
+
 - Restored 18 licensed exact-model photos with credits. Kept distinct 3D and AI illustrations for the remaining bundled models and accessories.
 - Applied the offline shell and service-worker headers at Netlify’s static layer and included image contents in the offline cache version.
 - Clarified strict budget ceilings in AI Builder, prevented mobile sorting before the picker is interactive, and expanded CI to cover the public browser suite and hardware evidence audit.

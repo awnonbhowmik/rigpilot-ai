@@ -64,15 +64,26 @@ test("installs with local icons, plans offline and caches only public assets", a
     ),
   ).toBe(true);
   const imagePaths = [
-    "/hardware-images/ai-nh-d15-chromax-black-thumb.webp",
-    "/hardware-images/ryzen-5-7600-thumb.webp",
+    "/hardware-images/ai/nh-d15-chromax-black-thumb.webp",
+    "/hardware-images/exact/ryzen-5-7600-thumb.webp",
+    "/hardware-images/renders/cpu/opendb-103ad632-4a9b-4126-9ed9-9d7ef4793060-thumb.webp",
   ];
   for (const path of imagePaths) {
     expect(
       await page.evaluate(async (url) => (await fetch(url)).ok, path),
     ).toBe(true);
   }
+  const redirectedPhoto = await page.evaluate(async () => {
+    const response = await fetch("/hardware-images/ryzen-5-7600-thumb.webp");
+    return { status: response.status, path: new URL(response.url).pathname };
+  });
+  expect(redirectedPhoto).toEqual({ status: 200, path: imagePaths[1] });
   await context.setOffline(true);
+  for (const path of imagePaths) {
+    expect(
+      await page.evaluate(async (url) => (await fetch(url)).ok, path),
+    ).toBe(true);
+  }
   await page.goto("/builder/manual");
   await expect(
     page.getByRole("heading", { name: "Offline Planner" }),

@@ -25,7 +25,7 @@
     "catalog:import": "node --import tsx scripts/catalog/cli.ts import",
     "catalog:stats": "node --import tsx scripts/catalog/cli.ts stats",
     "test:owner": "bash scripts/testing/run-owner-smoke.sh",
-    "audit:images": "node --import tsx scripts/assets/audit-images.mts",
+    "audit:images": "node --import tsx scripts/audits/audit-images.mts",
     "audit:evidence": "node --import tsx scripts/audits/audit-evidence.ts",
     "bench:compatibility": "node --import tsx scripts/benchmarks/benchmark-compatibility.ts",
     "bench:optimizer": "node --import tsx scripts/benchmarks/benchmark-optimizer.ts",

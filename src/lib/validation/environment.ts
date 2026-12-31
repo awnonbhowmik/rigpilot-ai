@@ -74,7 +74,6 @@ const environmentSchema = z.object({
       .regex(/^[1-9][0-9]{0,19}$/)
       .optional(),
   ),
-  PROVIDER_CACHE_TTL_SECONDS: setting(86_400),
   CATALOG_BACKEND: z.enum(["sample", "demo", "postgres"]).default("sample"),
   DATABASE_URL: databaseUrl,
   DATABASE_ADMIN_URL: databaseUrl,

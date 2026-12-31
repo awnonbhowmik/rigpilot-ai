@@ -1,7 +1,7 @@
-import type { Accessory } from "./accessories";
-import { exactVisual, exactVisualCredit } from "./exact-visuals";
-import { generatedVisual } from "./generated-visuals";
-import { renderedVisual } from "./rendered-visuals";
+import type { Accessory } from "../accessories";
+import { exactVisual, exactVisualCredit } from "./exact";
+import { generatedVisual } from "./generated";
+import { renderedVisual } from "./rendered";
 import type { Component } from "@/types/domain";
 
 type HardwareImage = {
@@ -65,7 +65,7 @@ function componentFigure(part: Component): Figure {
       if (part.formFactor?.startsWith("M.2"))
         return ["ssd-m2", "M.2 solid-state drive"];
       if (part.formFactor?.startsWith("2.5") && part.storageType === "SSD")
-        return ["ssd-sata", "2.5-inch solid-state drive"];
+        return ["storage", "2.5-inch solid-state drive"];
       return figures.storage;
     case "psu":
       return part.formFactor?.startsWith("SFX")
@@ -142,7 +142,7 @@ export function resolveAccessoryVisual(part?: Accessory) {
       ? ["cable-usbc", "USB-C video cable"]
       : part
         ? accessories[part.kind]
-        : ["accessory", "generic computer accessory"];
+        : ["adapter", "generic computer accessory"];
   const image = part && renderedVisual(part);
   return visual(figure, image ? [image] : []);
 }

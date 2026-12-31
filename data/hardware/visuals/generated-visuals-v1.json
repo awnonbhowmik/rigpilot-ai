@@ -1,8 +1,8 @@
 [
   {
     "id": "opendb-47be70e3-d8c1-4ffe-b74a-9b0dcc71a7ee",
-    "path": "/hardware-images/ai-nh-d15-chromax-black.webp",
-    "thumbnailPath": "/hardware-images/ai-nh-d15-chromax-black-thumb.webp",
+    "path": "/hardware-images/ai/nh-d15-chromax-black.webp",
+    "thumbnailPath": "/hardware-images/ai/nh-d15-chromax-black-thumb.webp",
     "alt": "the Noctua NH-D15 chromax.black dual-tower CPU cooler",
     "width": 720,
     "height": 480,
@@ -13,8 +13,8 @@
   },
   {
     "id": "opendb-e19f2f10-a072-4360-b592-14c1edf6c49f",
-    "path": "/hardware-images/ai-fractal-north-chalk-white.webp",
-    "thumbnailPath": "/hardware-images/ai-fractal-north-chalk-white-thumb.webp",
+    "path": "/hardware-images/ai/fractal-north-chalk-white.webp",
+    "thumbnailPath": "/hardware-images/ai/fractal-north-chalk-white-thumb.webp",
     "alt": "the Fractal Design North Chalk White PC case with oak front slats and a clear side panel",
     "width": 720,
     "height": 480,
@@ -25,8 +25,8 @@
   },
   {
     "id": "opendb-c52fca1d-a5a6-4fe3-82f7-1ee25bab24f9",
-    "path": "/hardware-images/ai-asus-dual-rtx-4060.webp",
-    "thumbnailPath": "/hardware-images/ai-asus-dual-rtx-4060-thumb.webp",
+    "path": "/hardware-images/ai/asus-dual-rtx-4060.webp",
+    "thumbnailPath": "/hardware-images/ai/asus-dual-rtx-4060-thumb.webp",
     "alt": "the ASUS Dual GeForce RTX 4060 graphics card with two cooling fans",
     "width": 720,
     "height": 480,

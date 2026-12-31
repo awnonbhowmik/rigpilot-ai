@@ -1,4 +1,4 @@
-import type { exactVisualCredit } from "@/lib/hardware/exact-visuals";
+import type { exactVisualCredit } from "@/lib/hardware/visuals/exact";
 
 export function ImageCredit({
   attribution,
